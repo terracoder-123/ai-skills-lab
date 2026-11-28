@@ -56,6 +56,13 @@ const allBeginner = Object.fromEntries(lessons.filter((l) => l.level === "beginn
 const b = badges({ ...allBeginner, _game: { best: 12, total: 14 } });
 assert.ok(b.find((x) => x.name === "Beginner graduate").on && b.find((x) => x.name === "Safety star").on && !b.find((x) => x.name === "AI Pro").on);
 
+// No emojis anywhere in the site code or content (owner wants a professional look)
+import { readFileSync } from "node:fs";
+for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html"]) {
+  const hit = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8").replace(/©/g, "").match(/\p{Extended_Pictographic}/u);
+  assert.ok(!hit, `${f}: contains emoji ${hit}`);
+}
+
 // Misc
 assert.deepEqual([...shuffle([1, 2, 3, 4])].sort(), [1, 2, 3, 4]);
 assert.equal(cover("abc"), cover("abc"), "covers must be stable per post");

@@ -328,7 +328,7 @@ Context: home bakery, weekend orders. Role: social media marketer. Ask: write 3 
       },
       good: {
         prompt: "I run a small home bakery and want more weekend orders. You are a social media marketer. Write 3 Instagram captions for our new chocolate cake. Each under 40 words with 2 hashtags. Warm and fun, at most one emoji.",
-        reply: "1. Weekend plans? Ours involve a lot of chocolate. Order our new chocolate cake by Friday and make Saturday sweeter 🍫 #HomeBaked #WeekendTreat\n2. Baked in small batches, gone in big bites. Pre-order now for this weekend. #ChocolateCake #SupportLocal\n3. ...",
+        reply: "1. Weekend plans? Ours involve a lot of chocolate. Order our new chocolate cake by Friday and make Saturday sweeter. #HomeBaked #WeekendTreat\n2. Baked in small batches, gone in big bites. Pre-order now for this weekend. #ChocolateCake #SupportLocal\n3. ...",
         note: "Specific, on-brand and ready to post.",
       },
     },

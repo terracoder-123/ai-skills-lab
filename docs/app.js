@@ -177,8 +177,20 @@ const ICON = {
   wand: '<path d="M15 4V2M15 10V8M11 6h2M17 6h2M3 21l12-12"/>',
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+  student: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6"/>',
+  users: '<path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  circle: '<circle cx="12" cy="12" r="8"/>',
+  volume: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5h.01"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 };
-const icon = (k) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const icon = (k, s = 24, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${s < 18 ? 2.6 : 1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const LISTEN_BTN = () => `${icon("volume", 18)} Listen to this lesson`;
+const STOP_BTN = () => `${icon("stop", 18)} Stop reading`;
 
 function view(html, title) {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
@@ -277,9 +289,9 @@ async function runDemo() {
 }
 
 const AUDIENCE = [
-  ["🧒", "Kids and students", "Simple words, a robot guide called Bit, a read-aloud button and fun games."],
-  ["👩‍🏫", "Parents and teachers", "Family rules, conversation starters and ready-made classroom activities."],
-  ["💼", "Adults and professionals", "Prompt engineering, templates, workflows and using AI safely at work."],
+  ["student", "Kids and students", "Simple words, a robot guide called Bit, a read-aloud button and fun games."],
+  ["users", "Parents and teachers", "Family rules, conversation starters and ready-made classroom activities."],
+  ["briefcase", "Adults and professionals", "Prompt engineering, templates, workflows and using AI safely at work."],
 ];
 const RULES = [
   ["Keep secrets secret", "Never share passwords, codes, ID or bank numbers."],
@@ -318,7 +330,7 @@ function home() {
   view(`
   <section class="hero">
     <div>
-      <span class="pill">✨ Free · For kids, students and adults · No sign-up</span>
+      <span class="pill">Free · For kids, students and adults · No sign-up</span>
       <h1>Learn to use AI <span class="grad shine">safely and smartly</span></h1>
       <p class="lead">Bite-sized lessons from Beginner to Pro. Learn what to share, what to ask and how to write prompts that work, with quizzes, games and an AI tutor.</p>
       <div class="row">
@@ -337,7 +349,7 @@ function home() {
   <section class="card tipcard">${MINI}<div><b>Bit's tip of the day</b><p>${esc(tip)}</p></div></section>
   <section>
     <h2>Who it's for</h2>
-    <div class="grid3">${AUDIENCE.map(([e, h, d]) => `<div class="card aud"><span class="emoji" aria-hidden="true">${e}</span><h3>${h}</h3><p>${d}</p></div>`).join("")}</div>
+    <div class="grid3">${AUDIENCE.map(([ic, h, d]) => tile(ic, h, d)).join("")}</div>
   </section>
   <section>
     <h2>The 5 golden rules of AI safety</h2>
@@ -429,7 +441,7 @@ function lesson(id) {
   const p0 = progress.get();
   const toc = `<aside class="toc card" aria-label="Course contents"><b>Course contents</b>${levels.map((v) => `
     <p class="toc-lv"><span class="tag lvl ${v.id}">${v.name}</span></p>
-    ${lessons.filter((x) => x.level === v.id).map((x) => `<a class="${x.id === l.id ? "cur" : ""}" href="#/lesson/${x.id}"><span class="st${passed(p0, x.id) ? " ok" : ""}">${passed(p0, x.id) ? "✓" : ""}</span>${esc(x.title)}</a>`).join("")}`).join("")}
+    ${lessons.filter((x) => x.level === v.id).map((x) => `<a class="${x.id === l.id ? "cur" : ""}" href="#/lesson/${x.id}"><span class="st${passed(p0, x.id) ? " ok" : ""}">${passed(p0, x.id) ? icon("check", 11) : ""}</span>${esc(x.title)}</a>`).join("")}`).join("")}
   </aside>`;
   view(`
   <div class="lesson-layout">
@@ -439,7 +451,7 @@ function lesson(id) {
         <p class="crumb"><a href="#/learn">Course</a> <span class="tag lvl ${l.level}">${lv.name}</span> Lesson ${i + 1} of ${lessons.length} · ${l.mins} min</p>
         <h1>${esc(l.title)}</h1>
         <p class="lead">${esc(l.intro)}</p>
-        ${canSpeak ? `<button class="btn small" id="listen" type="button">🔊 Listen to this lesson</button>` : ""}
+        ${canSpeak ? `<button class="btn small" id="listen" type="button">${LISTEN_BTN()}</button>` : ""}
       </div>
       ${ART[l.level]}
     </div>
@@ -466,9 +478,9 @@ function lesson(id) {
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 0.95;
     u.lang = "en-GB";
-    u.onend = u.onerror = () => (b.textContent = "🔊 Listen to this lesson");
+    u.onend = u.onerror = () => (b.innerHTML = LISTEN_BTN());
     speechSynthesis.speak(u);
-    b.textContent = "■ Stop reading";
+    b.innerHTML = STOP_BTN();
   };
   W?.mount?.();
   onQuiz(l.quiz, (score) => {
@@ -478,7 +490,7 @@ function lesson(id) {
     const ok = score / l.quiz.length >= PASS;
     result(ok, `${score}/${l.quiz.length} · ${ok ? "Lesson passed! Great work." : "Read the explanations and try again."}`);
     const st = $(".toc a.cur .st");
-    if (ok && st) st.className = "st ok", (st.textContent = "✓");
+    if (ok && st) st.className = "st ok", (st.innerHTML = icon("check", 11));
   });
 }
 
@@ -498,7 +510,7 @@ function playGame() {
       <div class="row between small muted"><span>Situation ${i + 1} of ${order.length}</span><span>Score: ${score}</span></div>
       <div class="meter"><i style="width:${(i / order.length) * 100}%"></i></div>
       <p class="situation">${esc(game[order[i]][0])}</p>
-      <div class="choices"><button class="btn choice safe" data-a="1" type="button">✅ Safe</button><button class="btn choice unsafe" data-a="0" type="button">⛔ Not safe</button></div>
+      <div class="choices"><button class="btn choice safe" data-a="1" type="button">${icon("check", 20)} Safe</button><button class="btn choice unsafe" data-a="0" type="button">${icon("x", 20)} Not safe</button></div>
       <div id="fb" role="status"></div>`;
     box.querySelectorAll(".choice").forEach((b) => (b.onclick = () => answer(b.dataset.a === "1")));
   };
@@ -518,7 +530,7 @@ function playGame() {
     progress.set(p);
     const stars = score >= 13 ? 3 : score >= 10 ? 2 : 1;
     box.innerHTML = `<div class="center">
-      <div class="stars" role="img" aria-label="${stars} out of 3 stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
+      <div class="stars" role="img" aria-label="${stars} out of 3 stars">${[0, 1, 2].map((n) => icon("star", 40, n < stars ? "on" : "off")).join("")}</div>
       <h2>You scored ${score} out of ${order.length}</h2>
       <p class="lead">${score >= 12 ? "Amazing! You earned the Safety star badge." : "Good try! Read the explanations and play again. Score 12 or more to earn the Safety star badge."}</p>
       <div class="row center"><button class="btn primary" id="again" type="button">Play again</button><a class="btn" href="#/learn">See my badges</a></div></div>`;
@@ -585,8 +597,8 @@ function checkHtml(r) {
   if (!r.words) return `<p class="muted small">Your prompt score will show here.</p>`;
   return `
     <div class="score"><div class="meter"><i style="width:${r.score}%"></i></div><b>${r.score}/100</b></div>
-    ${r.warnings.length ? `<p class="warn">⚠ This looks like it contains ${r.warnings.join(", ")}. Remove it before you send this to any AI.</p>` : ""}
-    <ul class="checks">${r.checks.map((c) => `<li class="${c.ok ? "ok" : ""}">${c.ok ? "✓" : "○"} <b>${c.name}</b><span>${esc(c.tip)}</span></li>`).join("")}</ul>`;
+    ${r.warnings.length ? `<p class="warn">${icon("alert", 18)}<span>This looks like it contains ${r.warnings.join(", ")}. Remove it before you send this to any AI.</span></p>` : ""}
+    <ul class="checks">${r.checks.map((c) => `<li class="${c.ok ? "ok" : ""}">${icon(c.ok ? "check" : "circle", 16)} <b>${c.name}</b><span>${esc(c.tip)}</span></li>`).join("")}</ul>`;
 }
 
 function builder() {

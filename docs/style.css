@@ -383,7 +383,15 @@ textarea:focus, .input:focus, .ask input:focus { outline: none; border-color: va
 .feedback { margin: 16px 0 12px; padding: 14px 16px; border-radius: 14px; font-size: 1.02rem; animation: pop 0.25s ease; }
 .feedback.ok { background: #ecfdf5; color: #065f46; }
 .feedback.no { background: #fef2f2; color: #991b1b; }
-.stars { font-size: 2.6rem; letter-spacing: 8px; color: #f59e0b; }
+.stars { display: flex; justify-content: center; gap: 8px; }
+.stars .on { fill: #f59e0b; stroke: #f59e0b; }
+.stars .off { stroke: #d6d0ef; }
+.warn { display: flex; gap: 8px; align-items: flex-start; }
+.warn svg { flex: none; margin-top: 3px; }
+.checks svg { vertical-align: -3px; margin-right: 4px; color: #b9b6d3; }
+.checks li.ok svg { color: var(--ok); }
+.part svg { vertical-align: -1px; margin-right: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Library, glossary search, final challenge */
 .lib-card h3 { margin: 0 0 4px; font-size: 1.08rem; }

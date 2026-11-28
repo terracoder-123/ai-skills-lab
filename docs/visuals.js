@@ -166,7 +166,8 @@ export const nextWord = {
 
 // CRAFT lesson: what the prompt checker thinks of the weak vs strong prompt
 export function craftScoreHtml(weak, strong) {
-  const parts = (r) => r.checks.map((c) => `<span class="part${c.ok ? " ok" : ""}">${c.ok ? "✓" : "✗"} ${c.name}</span>`).join("");
+  const mark = (ok) => `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ok ? "M5 12.5l4.5 4.5L19 7.5" : "M6 6l12 12M18 6L6 18"}"/></svg>`;
+  const parts = (r) => r.checks.map((c) => `<span class="part${c.ok ? " ok" : ""}">${mark(c.ok)} ${c.name}<span class="sr"> ${c.ok ? "(present)" : "(missing)"}</span></span>`).join("");
   const has = (r) => r.checks.filter((c) => c.ok).map((c) => c.name).join(", ") || "no CRAFT parts";
   return `
   <section class="widget">
