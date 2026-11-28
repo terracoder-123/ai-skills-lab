@@ -365,7 +365,8 @@ function home() {
 function lessonCard(l, p) {
   const r = p[l.id], ok = passed(p, l.id);
   const status = ok ? `<span class="badge ok">Passed ${r.best}/${r.total}</span>` : r ? `<span class="badge">Best ${r.best}/${r.total}</span>` : `<span class="badge dim">${l.mins} min</span>`;
-  return `<a class="card lesson-card lvl ${l.level}" href="#/lesson/${l.id}"><span class="num">${String(lessons.indexOf(l) + 1).padStart(2, "0")}</span><span class="t">${esc(l.title)}</span>${status}</a>`;
+  const keys = esc([l.title, l.intro, ...l.takeaways, ...l.sections.map((s) => s.h)].join(" ").toLowerCase());
+  return `<a class="card lesson-card lvl ${l.level}" data-k="${keys}" href="#/lesson/${l.id}"><span class="num">${String(lessons.indexOf(l) + 1).padStart(2, "0")}</span><span class="t">${esc(l.title)}</span>${status}</a>`;
 }
 
 function learn() {
@@ -401,7 +402,7 @@ function learn() {
     `All ${lessons.length} free AI lessons from Beginner to Pro: safe AI use, what to ask, prompt engineering and more, each with a quiz.`);
   $("#ls").oninput = (e) => {
     const q = e.target.value.trim().toLowerCase();
-    document.querySelectorAll(".lesson-card").forEach((c) => (c.hidden = !c.textContent.toLowerCase().includes(q)));
+    document.querySelectorAll(".lesson-card").forEach((c) => (c.hidden = !c.dataset.k.includes(q)));
     document.querySelectorAll(".level").forEach((s) => (s.hidden = !s.querySelector(".lesson-card:not([hidden])")));
     $("#ls-none").hidden = !!document.querySelector(".lesson-card:not([hidden])");
   };
