@@ -1,0 +1,199 @@
+// Generates crawlable, shareable HTML pages for search engines from the course content.
+// Run after any content change:  node build.mjs   (then node test.mjs, then deploy)
+// ponytail: pages for deleted lessons/posts are not removed; delete their folders by hand if that ever happens.
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { AUTHOR, AUTHOR_URL, levels, lessons, posts, kids } from "./docs/content.js";
+import { glossary, parents } from "./docs/extras.js";
+import { esc, md, simBlock } from "./docs/app.js";
+import { ART, MINI, FIGS, cover } from "./docs/visuals.js";
+
+export const BASE = "https://ai-skills-lab-ar26.web.app"; // canonical host (GitHub Pages is a mirror)
+const DOCS = new URL("./docs/", import.meta.url);
+const today = new Date().toISOString().slice(0, 10);
+const SITE = "AI Skills Lab";
+const COURSE = "AI Skills Lab: Beginner to Pro";
+const author = { "@type": "Person", name: AUTHOR, url: AUTHOR_URL };
+const slug = (s) => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const ld = (o) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...o }).replace(/</g, "\\u003c")}</script>`;
+
+const FAVICON = readFileSync(new URL("index.html", DOCS), "utf8").match(/<link rel="icon"[^>]+>/)[0];
+
+function footer(pre) {
+  return `
+  <footer class="foot">
+    <div class="wrap">
+      ${lessonLinks(pre)}
+      <nav class="foot-links" aria-label="Footer">
+        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}#/library">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/blog">Blog</a>
+      </nav>
+      <p class="muted small">Free to use. Lessons are general guidance, not professional advice.</p>
+    </div>
+    <div class="credit"><div class="wrap">© 2026 AI Skills Lab <span aria-hidden="true">·</span> Designed and developed by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a></div></div>
+  </footer>`;
+}
+
+// Footer "sitemap": every lesson, grouped by level, linking to its crawlable page
+function lessonLinks(pre) {
+  return `<div class="foot-lessons">${levels.map((v) => `
+        <div><b>${v.name}</b>${lessons.filter((l) => l.level === v.id).map((l) => `<a href="${pre}lesson/${l.id}/">${esc(l.title)}</a>`).join("")}</div>`).join("")}
+      </div>`;
+}
+
+function page({ path, title, desc, type = "article", body, schema, image = `${BASE}/og-image.png` }) {
+  const depth = path.split("/").filter(Boolean).length;
+  const pre = "../".repeat(depth);
+  const url = `${BASE}/${path}`;
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)} | ${SITE}</title>
+  <meta name="description" content="${esc(desc)}">
+  <meta name="author" content="${AUTHOR}">
+  <link rel="canonical" href="${url}">
+  <meta property="og:type" content="${type}">
+  <meta property="og:site_name" content="${SITE}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(desc)}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${image}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#7c3aed">
+  ${FAVICON}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="${pre}style.css">
+  ${schema.map(ld).join("\n  ")}
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="${pre}">
+        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#fff"/></svg>
+        <span>AI Skills <span class="grad">Lab</span></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="${pre}">Home</a><a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/tutor">AI Tutor</a><a href="${pre}#/blog">Blog</a><a href="${pre}parents/">For Parents</a>
+      </nav>
+      <a class="btn primary small cta" href="${pre}#/learn">Start learning</a>
+    </div>
+  </header>
+  <main class="wrap">${body(pre)}</main>
+  ${footer(pre)}
+</body>
+</html>
+`;
+  const dir = new URL(path, DOCS);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(new URL("index.html", dir), html);
+  return path;
+}
+
+const urls = [""];
+
+// Lessons
+for (const [i, l] of lessons.entries()) {
+  const lv = levels.find((v) => v.id === l.level);
+  const prev = lessons[i - 1], next = lessons[i + 1];
+  urls.push(page({
+    path: `lesson/${l.id}/`,
+    title: l.title,
+    desc: l.intro.length > 158 ? l.intro.slice(0, 155).replace(/\s+\S*$/, "") + "..." : l.intro,
+    schema: [
+      { "@type": "LearningResource", name: l.title, description: l.intro, learningResourceType: "Lesson", educationalLevel: lv.name, timeRequired: `PT${l.mins}M`, inLanguage: "en", isAccessibleForFree: true, author, teaches: l.takeaways, isPartOf: { "@type": "Course", name: COURSE, url: `${BASE}/` } },
+      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Course", item: `${BASE}/` }, { "@type": "ListItem", position: 2, name: l.title, item: `${BASE}/lesson/${l.id}/` }] },
+    ],
+    body: (pre) => `
+    <article class="lesson">
+      <div class="lesson-head">
+        <div>
+          <p class="crumb"><a href="${pre}#/learn">Course</a> <span class="tag lvl ${l.level}">${lv.name}</span> Lesson ${i + 1} of ${lessons.length} · ${l.mins} min</p>
+          <h1>${esc(l.title)}</h1>
+          <p class="lead">${esc(l.intro)}</p>
+          <a class="btn primary" href="${pre}#/lesson/${l.id}">Open the interactive lesson and quiz</a>
+        </div>
+        ${ART[l.level]}
+      </div>
+      ${kids[l.id] ? `<aside class="kids">${MINI}<div><b>In simple words</b><p>${esc(kids[l.id])}</p></div></aside>` : ""}
+      ${l.sections.map((s) => `<section><h2>${esc(s.h)}</h2>${md(s.body)}${FIGS[l.id + "|" + s.h]?.() || ""}</section>`).join("")}
+      ${simBlock(l.sim)}
+      <aside class="callout"><strong>Key takeaways</strong><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></aside>
+      <aside class="callout try"><strong>Test yourself</strong>
+        <ul>${l.quiz.map((q) => `<li>${esc(q.q)}</li>`).join("")}</ul>
+        <p>Answer these in the interactive lesson to get instant feedback and earn progress.</p>
+        <a class="btn primary small" href="${pre}#/lesson/${l.id}">Take the quiz</a>
+      </aside>
+      <nav class="pager">
+        ${prev ? `<a class="btn" href="${pre}lesson/${prev.id}/">← ${esc(prev.title)}</a>` : "<span></span>"}
+        ${next ? `<a class="btn" href="${pre}lesson/${next.id}/">${esc(next.title)} →</a>` : `<a class="btn" href="${pre}#/learn">Back to the course →</a>`}
+      </nav>
+    </article>`,
+  }));
+}
+
+// Blog posts
+for (const p of posts) {
+  const desc = p.body.split("\n")[0].slice(0, 155).replace(/\s+\S*$/, "") + "...";
+  urls.push(page({
+    path: `blog/${p.slug}/`,
+    title: p.title,
+    desc,
+    schema: [{ "@type": "BlogPosting", headline: p.title, description: desc, datePublished: p.date, dateModified: p.date, author, image: `${BASE}/og-image.png`, mainEntityOfPage: `${BASE}/blog/${p.slug}/`, publisher: { "@type": "Organization", name: SITE, url: `${BASE}/` } }],
+    body: (pre) => `
+    <article class="post">
+      <p class="crumb"><a href="${pre}#/blog">← All posts</a></p>
+      <h1>${esc(p.title)}</h1>
+      <div class="byline"><span class="avatar">AR</span><span>By <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a> · <time datetime="${p.date}">${new Date(p.date + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></span></div>
+      ${cover(p.slug)}
+      ${md(p.body)}
+      <aside class="callout try"><strong>Want to practise?</strong><p>The free course goes from Beginner to Pro, with a quiz in every lesson.</p><a class="btn small" href="${pre}#/learn">Open the course</a></aside>
+    </article>`,
+  }));
+}
+
+// Glossary
+urls.push(page({
+  path: "glossary/",
+  title: "AI glossary: AI words explained simply",
+  desc: `${glossary.length} AI terms explained in plain English for kids, students and adults: prompt, hallucination, deepfake, prompt injection, multimodal AI and more.`,
+  schema: [{ "@type": "DefinedTermSet", name: "AI Skills Lab glossary", hasDefinedTerm: glossary.map(([t, d]) => ({ "@type": "DefinedTerm", name: t, description: d, url: `${BASE}/glossary/#${slug(t)}` })) }],
+  body: () => `
+    <section class="page-head with-art"><div><h1>AI glossary</h1><p class="lead">${glossary.length} AI words explained in simple language, for every age.</p></div>${ART.beginner}</section>
+    <dl class="gloss">${glossary.map(([t, d]) => `<div class="card" id="${slug(t)}"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`,
+}));
+
+// Parents & teachers
+urls.push(page({
+  path: "parents/",
+  title: "AI safety for parents and teachers",
+  desc: parents.lead,
+  schema: [{ "@type": "Article", headline: parents.title, description: parents.lead, author, inLanguage: "en" }],
+  body: () => `
+    <section class="page-head with-art"><div><h1>${parents.title}</h1><p class="lead">${parents.lead}</p></div>${ART.family}</section>
+    <article class="lesson doc">${md(parents.body)}</article>`,
+}));
+
+// Sitemap + robots
+writeFileSync(new URL("sitemap.xml", DOCS), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${BASE}/${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
+</urlset>
+`);
+writeFileSync(new URL("robots.txt", DOCS), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
+
+// Home page: structured data + footer lesson links, between markers
+const mins = lessons.reduce((n, l) => n + l.mins, 0);
+const homeSchema = [
+  { "@type": "WebSite", name: SITE, url: `${BASE}/`, inLanguage: "en" },
+  { "@type": "Course", name: COURSE, description: "Free course on using AI safely and writing better prompts, from Beginner to Pro, with quizzes, games and a prompt library.", url: `${BASE}/`, provider: { "@type": "Person", name: AUTHOR, url: AUTHOR_URL }, inLanguage: "en", isAccessibleForFree: true, educationalLevel: "Beginner to advanced", offers: { "@type": "Offer", price: 0, priceCurrency: "USD", category: "Free" }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: `PT${mins}M` }, hasPart: lessons.map((l) => ({ "@type": "LearningResource", name: l.title, url: `${BASE}/lesson/${l.id}/` })) },
+];
+const swap = (html, name, inner) => html.replace(new RegExp(`(<!--${name}-->)[\\s\\S]*?(<!--/${name}-->)`), `$1${inner}$2`);
+let index = readFileSync(new URL("index.html", DOCS), "utf8");
+index = swap(index, "seo:jsonld", "\n  " + homeSchema.map(ld).join("\n  ") + "\n  ");
+index = swap(index, "seo:lessons", lessonLinks(""));
+writeFileSync(new URL("index.html", DOCS), index);
+
+console.log(`built ${urls.length - 1} pages + sitemap.xml (${urls.length} URLs) + robots.txt`);

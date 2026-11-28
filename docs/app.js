@@ -5,6 +5,8 @@ import { esc, icon, ART, MINI, NET, cover, medal, nextWord, craftScoreHtml, scor
 export { esc };
 
 const PASS = 2 / 3; // share of quiz questions needed to pass a lesson
+const GAME_PASS = 0.85; // share of Safe or Not rounds needed for the Safety star badge
+const SITE_DESC = "Free course on using AI safely and writing better prompts, from Beginner to Pro. Lessons, quizzes, games and a prompt library for kids, students, parents and professionals.";
 const KEY = "asl-progress-v1";
 
 // ---------- pure helpers (checked by test.mjs) ----------
@@ -85,7 +87,7 @@ export function badges(p) {
     ["Prompt crafter", "Pass every Intermediate lesson", level("intermediate")],
     ["Results expert", "Pass every Advanced lesson", level("advanced")],
     ["AI Pro", "Pass every Pro lesson", level("pro")],
-    ["Safety star", "Score 12 or more in Safe or Not", (p._game?.best || 0) >= 12],
+    ["Safety star", "Score 85% or more in Safe or Not", !!p._game && p._game.best / p._game.total >= GAME_PASS],
     ["Challenge champion", "Score 8 or more in the Final Challenge", (p._final?.best || 0) >= 8],
   ].map(([name, how, on]) => ({ name, how, on }));
 }
@@ -170,11 +172,12 @@ const progress = {
 const LISTEN_BTN = () => `${icon("volume", 18)} Listen to this lesson`;
 const STOP_BTN = () => `${icon("stop", 18)} Stop reading`;
 
-function view(html, title) {
+function view(html, title, desc) {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   const app = $("#app");
   app.innerHTML = html;
   document.title = (title ? title + " · " : "") + "AI Skills Lab";
+  document.querySelector('meta[name="description"]')?.setAttribute("content", desc || SITE_DESC);
   scrollTo(0, 0);
   app.classList.remove("enter");
   void app.offsetWidth;
@@ -386,12 +389,22 @@ function learn() {
   <div class="badges">${b.map((x) => `<div class="card bdg${x.on ? "" : " off"}" tabindex="0" data-tip="${esc(x.how)}">${medal(x.on)}<b>${esc(x.name)}</b><span>${x.on ? "Earned!" : esc(x.how)}</span></div>`).join("")}</div>
   <h2>Your scores</h2>
   ${scoreChart(lessons, p, passed)}
+  <h2>All lessons</h2>
+  <input class="input search" id="ls" type="search" placeholder="Search ${lessons.length} lessons..." aria-label="Search lessons">
+  <p class="muted small" id="ls-none" hidden>No lessons match that search.</p>
   ${levels.map((lv, i) => `
   <section class="level">
     <div class="level-head"><div><h2><span class="tag lvl ${lv.id}">Level ${i + 1}</span> ${lv.name}</h2><p class="muted">${lv.blurb}</p></div>${ART[lv.id]}</div>
     <div class="lessons">${lessons.filter((l) => l.level === lv.id).map((l) => lessonCard(l, p)).join("")}</div>
   </section>`).join("")}
-  <p class="center"><a class="btn${done === lessons.length ? " primary" : ""}" href="#/certificate">${done === lessons.length ? "Get your certificate" : "Certificate (unlocks at the end)"}</a></p>`, "Course map");
+  <p class="center"><a class="btn${done === lessons.length ? " primary" : ""}" href="#/certificate">${done === lessons.length ? "Get your certificate" : "Certificate (unlocks at the end)"}</a></p>`, "Course map",
+    `All ${lessons.length} free AI lessons from Beginner to Pro: safe AI use, what to ask, prompt engineering and more, each with a quiz.`);
+  $("#ls").oninput = (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll(".lesson-card").forEach((c) => (c.hidden = !c.textContent.toLowerCase().includes(q)));
+    document.querySelectorAll(".level").forEach((s) => (s.hidden = !s.querySelector(".lesson-card:not([hidden])")));
+    $("#ls-none").hidden = !!document.querySelector(".lesson-card:not([hidden])");
+  };
 }
 
 // ----- Lesson -----
@@ -400,7 +413,7 @@ const WIDGETS = {
   "craft-score": { html: (l) => craftScoreHtml(scorePrompt(l.sim.bad.prompt), scorePrompt(l.sim.good.prompt)) },
 };
 
-function simBlock(sim) {
+export function simBlock(sim) {
   const side = (k, label) => `
     <div class="sim-col ${k}"><div class="sim-label">${label}</div>
       <div class="msg user">${esc(sim[k].prompt)}</div>
@@ -447,7 +460,7 @@ function lesson(id) {
     </nav>
   </article>
   ${toc}
-  </div>`, l.title);
+  </div>`, l.title, l.intro);
 
   if (canSpeak) $("#listen").onclick = (e) => {
     const b = e.currentTarget;
@@ -470,6 +483,10 @@ function lesson(id) {
     result(ok, `${score}/${l.quiz.length} · ${ok ? "Lesson passed! Great work." : "Read the explanations and try again."}`);
     const st = $(".toc a.cur .st");
     if (ok && st) st.className = "st ok", (st.innerHTML = icon("check", 11));
+    if (ok && !$("#nextcta"))
+      $("#qform .row").insertAdjacentHTML("beforeend", next
+        ? `<a class="btn small" id="nextcta" href="#/lesson/${next.id}">Next lesson: ${esc(next.title)} →</a>`
+        : `<a class="btn small" id="nextcta" href="#/certificate">Get your certificate →</a>`);
   });
 }
 
@@ -482,7 +499,7 @@ function playGame() {
   const order = shuffle(game.map((_, i) => i));
   let i = 0, score = 0;
   const results = [];
-  view(`${head("Safe or Not?", "Read each situation and decide: is it safe? You'll find out why after every answer.", "practice")}<div class="game card" id="g"></div>`, "Safe or Not?");
+  view(`${head("Safe or Not?", "Read each situation and decide: is it safe? You'll find out why after every answer.", "practice")}<div class="game card" id="g"></div>`, "Safe or Not?", "A quick game: decide whether everyday AI situations are safe, and learn why after every answer.");
   const box = $("#g");
   const show = () => {
     if (i === order.length) return end();
@@ -509,15 +526,16 @@ function playGame() {
     const p = progress.get();
     p._game = { best: Math.max(p._game?.best || 0, score), total: order.length };
     progress.set(p);
-    const stars = score >= 13 ? 3 : score >= 10 ? 2 : 1;
+    const need = Math.ceil(order.length * GAME_PASS);
+    const stars = score >= order.length * 0.9 ? 3 : score >= order.length * 0.7 ? 2 : 1;
     box.innerHTML = `<div class="center">
       <div class="stars" role="img" aria-label="${stars} out of 3 stars">${[0, 1, 2].map((n) => icon("star", 40, n < stars ? "on" : "off")).join("")}</div>
       <h2>You scored ${score} out of ${order.length}</h2>
-      <p class="lead">${score >= 12 ? "Amazing! You earned the Safety star badge." : "Good try! Read the explanations and play again. Score 12 or more to earn the Safety star badge."}</p>
+      <p class="lead">${score >= need ? "Amazing! You earned the Safety star badge." : `Good try! Read the explanations and play again. Score ${need} or more to earn the Safety star badge.`}</p>
       ${roundsChart(results)}
       <div class="row center"><button class="btn primary" id="again" type="button">Play again</button><a class="btn" href="#/learn">See my badges</a></div></div>`;
     $("#again").onclick = playGame;
-    if (score >= 12) confetti();
+    if (score >= need) confetti();
   };
   show();
 }
@@ -539,7 +557,7 @@ function libraryPage() {
   view(`${head("Prompt Library", `${promptCount} ready-made prompts. Copy one, replace the [BRACKETS] with your own details, and paste it into any AI tool.`, "intermediate")}
     <aside class="callout"><strong>Safety reminder</strong><p>Never put passwords, ID numbers or other people's private details into the brackets.</p></aside>
     <div class="chips flat" id="cats"><button class="chip on" data-c="" type="button">All</button>${library.map((c) => `<button class="chip" data-c="${esc(c.cat)}" type="button">${esc(c.cat)}</button>`).join("")}</div>
-    <div id="lib"></div>`, "Prompt Library");
+    <div id="lib"></div>`, "Prompt Library", `${promptCount} free, copy-ready AI prompts for study, writing, work, research and family, with [BLANKS] to fill in.`);
   const draw = (cat) => {
     $("#lib").innerHTML = library.filter((c) => !cat || c.cat === cat).map((c) => `
       <h2>${esc(c.cat)}</h2>
@@ -556,7 +574,7 @@ function libraryPage() {
 function glossaryPage() {
   view(`${head("AI glossary", `${glossary.length} AI words explained in simple language, for every age.`, "beginner")}
     <input class="input search" id="gq" type="search" placeholder="Search for a word..." aria-label="Search the glossary">
-    <dl class="gloss" id="gl"></dl>`, "Glossary");
+    <dl class="gloss" id="gl"></dl>`, "Glossary", `${glossary.length} AI words explained in simple language: prompt, hallucination, deepfake, prompt injection and more.`);
   const draw = (q = "") => {
     const s = q.toLowerCase();
     $("#gl").innerHTML = glossary.filter(([t, d]) => (t + " " + d).toLowerCase().includes(s))
@@ -674,13 +692,13 @@ function post(slug) {
     ${cover(p.slug)}
     ${md(p.body)}
     <aside class="callout try"><strong>Want to practise?</strong><p>The free course goes from Beginner to Pro, with a quiz in every lesson.</p><a class="btn small" href="#/learn">Open the course</a></aside>
-  </article>`, p.title);
+  </article>`, p.title, p.body.split("\n")[0].slice(0, 155));
 }
 
 // ----- Parents & teachers -----
 function parentsPage() {
   view(`${head(parents.title, parents.lead, "family")}
-    <article class="lesson doc">${md(parents.body)}<p class="no-print"><button class="btn" id="pp" type="button">Print this page</button></p></article>`, "Parents & teachers");
+    <article class="lesson doc">${md(parents.body)}<p class="no-print"><button class="btn" id="pp" type="button">Print this page</button></p></article>`, "Parents & teachers", parents.lead);
   $("#pp").onclick = () => print();
 }
 

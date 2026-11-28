@@ -23,6 +23,12 @@ export const glossary = [
   ["Custom instructions", "Settings that tell an AI your preferences for every chat."],
   ["Prompt injection", "Hidden instructions in a web page, file or email that try to trick an AI."],
   ["AI agent", "An AI that can take actions for you, like browsing websites, filling in forms or sending emails."],
+  ["Multimodal AI", "AI that can work with more than one kind of input, like text, pictures, sound and video."],
+  ["Metadata", "Hidden information inside a file, such as when and where a photo was taken."],
+  ["AI companion", "An app that offers an AI \"friend\" to chat with. It can feel friendly, but it can't replace real relationships."],
+  ["Custom assistant", "An AI helper you set up with your own instructions and files for one kind of job."],
+  ["Rubric", "A list of criteria used to judge whether a piece of work is good."],
+  ["Red-teaming", "Deliberately looking for weaknesses or mistakes in something, like an AI answer or a prompt."],
 ];
 
 export const library = [
@@ -43,6 +49,13 @@ export const library = [
     ["Compare options", "Compare [OPTION A], [OPTION B] and [OPTION C] in a table with columns: cost, pros, cons, best for. Then recommend one for [SITUATION]."],
     ["Draft, then critique", "Write a first draft of [DOCUMENT] for [AUDIENCE]. Then list the 3 weakest parts of your draft and how to fix them."],
     ["Explain the jargon", "Explain these terms from my [INDUSTRY] document in plain English, one line each: [TERMS]"],
+    ["Assistant instructions", "Write instructions for a custom AI assistant that helps [AUDIENCE] with [JOB]. Cover its role, the steps it should follow, its tone, and what it must never do."],
+  ] },
+  { cat: "Research & data", items: [
+    ["Research overview", "Give me a beginner's overview of [TOPIC] in 5 bullet points, then list the key terms I should search and the kinds of trusted sources to check."],
+    ["Both sides", "What are the strongest arguments for and against [TOPIC]? Present each side fairly and say what kind of evidence supports each one."],
+    ["Spreadsheet formula", "Write a [EXCEL OR GOOGLE SHEETS] formula that [WHAT YOU NEED]. My data is in columns [COLUMNS]. Explain how it works in one sentence."],
+    ["Check my numbers", "Here are my numbers: [NUMBERS, NO NAMES]. Calculate [WHAT YOU NEED] step by step so I can check each step."],
   ] },
   { cat: "Creativity", items: [
     ["Name ideas", "Give me 10 name ideas for [PROJECT, CLUB OR BUSINESS]. It should feel [MOOD]. Avoid names that are hard to spell."],
@@ -80,6 +93,12 @@ export const game = [
   ["Pasting your friend's private messages into AI to get advice.", false, "Those messages belong to your friend. Describe the situation without their private words."],
   ["Telling your teacher that AI helped you brainstorm ideas.", true, "Being honest about AI help is the right thing to do."],
   ["Uploading a photo of your passport so AI can fill in a form for you.", false, "ID documents should never go into AI chats."],
+  ["Cropping your name out of a homework photo before asking AI for help.", true, "Smart! Removing personal details keeps you safe and you still get help."],
+  ["Chatting with an AI companion until 2am instead of sleeping.", false, "Sleep matters more. Set a time limit and spend time with real people."],
+  ["Asking AI for both sides of an argument before writing your essay.", true, "Seeing different viewpoints makes your thinking stronger."],
+  ["Adding the class phone list to a shared AI helper.", false, "Private data in a shared assistant can leak. Only add files that are safe for anyone to see."],
+  ["Asking AI to show its working on a maths answer, then checking one step.", true, "Checking the steps is exactly what careful users do."],
+  ["Saying your bank details out loud in a voice chat with AI in a busy cafe.", false, "Voice chats can be overheard and stored. Never say private details."],
 ];
 
 export const parents = {

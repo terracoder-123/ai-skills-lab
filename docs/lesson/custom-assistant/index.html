@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build your own AI helper | AI Skills Lab</title>
+  <meta name="description" content="Many AI tools let you set up a custom assistant with its own instructions and reference files. Done well, it saves time. Done carelessly, it can leak...">
+  <meta name="author" content="Althaf Rismy">
+  <link rel="canonical" href="https://ai-skills-lab-ar26.web.app/lesson/custom-assistant/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AI Skills Lab">
+  <meta property="og:title" content="Build your own AI helper">
+  <meta property="og:description" content="Many AI tools let you set up a custom assistant with its own instructions and reference files. Done well, it saves time. Done carelessly, it can leak...">
+  <meta property="og:url" content="https://ai-skills-lab-ar26.web.app/lesson/custom-assistant/">
+  <meta property="og:image" content="https://ai-skills-lab-ar26.web.app/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="../../style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Build your own AI helper","description":"Many AI tools let you set up a custom assistant with its own instructions and reference files. Done well, it saves time. Done carelessly, it can leak information.","learningResourceType":"Lesson","educationalLevel":"Pro","timeRequired":"PT6M","inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"Althaf Rismy","url":"https://terracoder-123.github.io/"},"teaches":["Custom assistants reuse your instructions and reference files.","Strong instructions cover role, audience, steps, style and limits.","Never add private files, and test before you share."],"isPartOf":{"@type":"Course","name":"AI Skills Lab: Beginner to Pro","url":"https://ai-skills-lab-ar26.web.app/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Course","item":"https://ai-skills-lab-ar26.web.app/"},{"@type":"ListItem","position":2,"name":"Build your own AI helper","item":"https://ai-skills-lab-ar26.web.app/lesson/custom-assistant/"}]}</script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="../../">
+        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#fff"/></svg>
+        <span>AI Skills <span class="grad">Lab</span></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="../../">Home</a><a href="../../#/learn">Course</a><a href="../../#/practice">Practice</a><a href="../../#/tutor">AI Tutor</a><a href="../../#/blog">Blog</a><a href="../../parents/">For Parents</a>
+      </nav>
+      <a class="btn primary small cta" href="../../#/learn">Start learning</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <article class="lesson">
+      <div class="lesson-head">
+        <div>
+          <p class="crumb"><a href="../../#/learn">Course</a> <span class="tag lvl pro">Pro</span> Lesson 20 of 24 · 6 min</p>
+          <h1>Build your own AI helper</h1>
+          <p class="lead">Many AI tools let you set up a custom assistant with its own instructions and reference files. Done well, it saves time. Done carelessly, it can leak information.</p>
+          <a class="btn primary" href="../../#/lesson/custom-assistant">Open the interactive lesson and quiz</a>
+        </div>
+        <svg class="art" viewBox="0 0 200 140" aria-hidden="true"><defs><linearGradient id="gP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+    <g class="spin">
+      <circle cx="100" cy="70" r="60" fill="none" stroke="#7c3aed" stroke-opacity=".4" stroke-dasharray="3 7" stroke-width="1.5"/>
+      <circle cx="160" cy="70" r="5" fill="#06b6d4"/><circle cx="40" cy="70" r="4" fill="#a78bfa"/><circle cx="100" cy="10" r="3.5" fill="#7c3aed"/>
+    </g>
+    <g class="float">
+      <path d="M100 24l34 12v26c0 24-15 38-34 45-19-7-34-21-34-45V36z" fill="url(#gP)"/>
+      <path d="M93 64v-6a7 7 0 0 1 14 0v6" stroke="#1e1b4b" stroke-width="4" fill="none"/>
+      <rect x="87" y="63" width="26" height="21" rx="5" fill="#1e1b4b"/>
+      <circle class="pulse" cx="100" cy="73" r="3.5" fill="#67e8f9"/>
+    </g></svg>
+      </div>
+      <aside class="kids"><svg class="art" viewBox="40 8 80 90" aria-hidden="true"><defs><linearGradient id="gM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+  <line x1="80" y1="20" x2="80" y2="34" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+  <circle class="pulse" cx="80" cy="16" r="5" fill="#06b6d4"/>
+  <rect x="45" y="34" width="70" height="58" rx="18" fill="url(#gM)"/>
+  <rect x="55" y="46" width="50" height="30" rx="10" fill="#1e1b4b"/>
+  <g class="blink"><circle cx="69" cy="61" r="5" fill="#67e8f9"/><circle cx="91" cy="61" r="5" fill="#67e8f9"/></g>
+  <path d="M71 84q9 6 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><div><b>In simple words</b><p>You can set up your own AI helper with special rules, like &quot;give hints, not answers&quot;. It&#39;s like writing instructions for a robot assistant. Only give it safe information, never private stuff, and test it to make sure it follows the rules.</p></div></aside>
+      <section><h2>What a custom assistant is</h2><p>A custom assistant goes by different names in different apps, such as custom GPTs, Gems or Projects. The idea is the same: you write standing instructions (its job, tone and rules), optionally add reference files, and reuse it whenever you need that kind of help.</p>
+  <figure class="fig flow ">
+    <ol><li style="--d:0s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></span><b>Instructions</b><small>Role, steps, style, limits</small></li><li style="--d:0.12s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><b>Safe files</b><small>Nothing private</small></li><li style="--d:0.24s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><b>Test</b><small>Normal and tricky questions</small></li><li style="--d:0.36s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/></svg></span><b>Share carefully</b><small>Only when it's ready</small></li></ol>
+    <figcaption>Setting up a custom assistant</figcaption>
+  </figure></section><section><h2>Write strong instructions</h2><div class="prompt-box"><pre>You are a revision coach for Grade 10 science. Ask me one question at a time. Give hints before answers. Use simple English and short paragraphs. If I ask about something other than science, say so politely. Never ask for my personal details.</pre><button class="copy-btn" type="button">Copy</button></div><p>Good instructions cover the role, the audience, the steps, the style and what it must not do.</p></section><section><h2>Reference files: share carefully</h2><p>Only add files you&#39;d be comfortable sharing. If you make an assistant public or share it with others, people may be able to get it to reveal its instructions or the contents of its files. Never put passwords, private data or confidential documents in a custom assistant.</p></section><section><h2>Test it before you trust it</h2><ul><li>Try normal questions and check the answers</li><li>Try tricky ones: off-topic questions and requests to break its rules</li><li>Ask it to reveal its instructions, and see what happens</li><li>Fix the instructions and test again</li></ul></section>
+      <section class="sim"><h2>See the difference</h2><p class="muted small">Simulated AI replies, written to show typical behaviour.</p><div class="sim-grid">
+    <div class="sim-col bad"><div class="sim-label">Weak prompt</div>
+      <div class="msg user">Be a helpful class assistant. [Files: the full class list with phone numbers]</div>
+      <div class="msg ai">(Later, a classmate asks for everyone&#39;s numbers.)
+Assistant: Of course! Here they are...</div>
+      <p class="sim-note">Vague instructions plus private files is a leak waiting to happen.</p>
+    </div>
+    <div class="sim-col good"><div class="sim-label">Strong prompt</div>
+      <div class="msg user">You are a homework helper for our Grade 8 class. Explain topics simply and give hints, not answers. Never share personal information. [Files: the class syllabus only]</div>
+      <div class="msg ai">(Later, a classmate asks for everyone&#39;s numbers.)
+Assistant: I can&#39;t share personal information, but I&#39;m happy to help with homework. Which topic are you working on?</div>
+      <p class="sim-note">Clear rules and only safe files.</p>
+    </div></div></section>
+      <aside class="callout"><strong>Key takeaways</strong><ul><li>Custom assistants reuse your instructions and reference files.</li><li>Strong instructions cover role, audience, steps, style and limits.</li><li>Never add private files, and test before you share.</li></ul></aside>
+      <aside class="callout try"><strong>Test yourself</strong>
+        <ul><li>What should good assistant instructions include?</li><li>Which file is safe to add to a shared class assistant?</li><li>Why test your assistant with tricky questions?</li></ul>
+        <p>Answer these in the interactive lesson to get instant feedback and earn progress.</p>
+        <a class="btn primary small" href="../../#/lesson/custom-assistant">Take the quiz</a>
+      </aside>
+      <nav class="pager">
+        <a class="btn" href="../../lesson/templates/">← Reusable prompts and custom instructions</a>
+        <a class="btn" href="../../lesson/structured/">Structured outputs and AI workflows →</a>
+      </nav>
+    </article></main>
+  
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-lessons">
+        <div><b>Beginner</b><a href="../../lesson/ai-around-you/">AI is all around you</a><a href="../../lesson/what-is-ai/">What AI is (and isn&#39;t)</a><a href="../../lesson/first-chat/">Your first conversation with AI</a><a href="../../lesson/safe-use/">Using AI safely: the golden rules</a><a href="../../lesson/what-to-ask/">What to ask AI (and what not to)</a><a href="../../lesson/healthy-habits/">Healthy AI habits</a></div>
+        <div><b>Intermediate</b><a href="../../lesson/craft/">The CRAFT formula for prompts</a><a href="../../lesson/iterate/">Talk back: iterate and refine</a><a href="../../lesson/fact-check/">Fact-checking AI answers</a><a href="../../lesson/study-with-ai/">Study smarter with AI</a><a href="../../lesson/photos-files-voice/">Photos, files and voice</a><a href="../../lesson/writing-with-ai/">Writing with AI, in your own voice</a></div>
+        <div><b>Advanced</b><a href="../../lesson/examples/">Show, don&#39;t tell: using examples</a><a href="../../lesson/big-tasks/">Step by step: reasoning and big tasks</a><a href="../../lesson/research-with-ai/">Research with AI: sources and viewpoints</a><a href="../../lesson/data-with-ai/">Numbers, tables and charts with AI</a><a href="../../lesson/images-voice-video/">AI pictures, voices and videos</a><a href="../../lesson/ethics/">Bias, honesty and responsible use</a></div>
+        <div><b>Pro</b><a href="../../lesson/templates/">Reusable prompts and custom instructions</a><a href="../../lesson/custom-assistant/">Build your own AI helper</a><a href="../../lesson/structured/">Structured outputs and AI workflows</a><a href="../../lesson/evaluate-output/">Judge AI output like a pro</a><a href="../../lesson/ai-at-work/">AI at work and in your future career</a><a href="../../lesson/pro-safety/">Pro safety: prompt injection and AI agents</a></div>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="../../#/learn">Course</a><a href="../../#/practice">Practice</a><a href="../../#/game">Safe or Not?</a><a href="../../#/library">Prompt Library</a><a href="../../glossary/">Glossary</a><a href="../../parents/">Parents &amp; Teachers</a><a href="../../#/blog">Blog</a>
+      </nav>
+      <p class="muted small">Free to use. Lessons are general guidance, not professional advice.</p>
+    </div>
+    <div class="credit"><div class="wrap">© 2026 AI Skills Lab <span aria-hidden="true">·</span> Designed and developed by <a href="https://terracoder-123.github.io/" target="_blank" rel="noopener">Althaf Rismy</a></div></div>
+  </footer>
+</body>
+</html>

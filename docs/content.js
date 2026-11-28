@@ -148,6 +148,76 @@ It isn't searching a database of checked facts, and it doesn't "know" things the
     ],
   },
   {
+    id: "first-chat",
+    level: "beginner",
+    title: "Your first conversation with AI",
+    mins: 5,
+    intro: "Never used a chatbot before? Here's a calm, step-by-step walkthrough of a first conversation, from opening the app to checking the answer.",
+    sections: [
+      {
+        h: "Step 1: Pick a tool and check the age rules",
+        body: `Popular assistants include ChatGPT, Gemini, Claude and Microsoft Copilot, and most have a free version. Many set a minimum age, often 13, so younger children should use AI with a parent or teacher. Always use the official app or website, not a lookalike.`,
+      },
+      {
+        h: "Step 2: Start small",
+        body: `Begin with something low-stakes that you already know a little about, so you can judge the answer:
+
+~~~
+Explain how rainbows form in 3 short sentences, for a 12-year-old.
+~~~`,
+      },
+      {
+        h: "Step 3: Read, question, follow up",
+        body: `- Read the whole reply before you trust any of it
+- Ask a follow-up: "Can you give an example?" or "Make it simpler"
+- Ask: "Which part of that are you least sure about?"
+- Check one fact somewhere else`,
+      },
+      {
+        h: "Step 4: Finish safely",
+        body: `Nothing private should be in the chat, but if something slipped in, delete that conversation. Log out on shared computers. A good first chat is one where you learned something and checked it.`,
+      },
+    ],
+    sim: {
+      bad: {
+        prompt: "hi",
+        reply: "Hello! How can I help you today?",
+        note: "Nothing wrong with saying hi, but the AI can't help until you say what you need.",
+      },
+      good: {
+        prompt: "Hi! I'm 12 and curious about rainbows. Explain how they form in 3 short sentences.",
+        reply: "Rainbows happen when sunlight shines through raindrops. Each drop bends the light and splits it into colours, like a tiny prism. You see a rainbow when the sun is behind you and the rain is in front of you.",
+        note: "Saying who you are and what you want gets a clear, useful answer straight away.",
+      },
+    },
+    tryIt: "Try the rainbow prompt (with a parent or teacher if you're under 13), then ask one follow-up question.",
+    takeaways: [
+      "Use the official app and check the age rules.",
+      "Start with low-stakes questions you can judge.",
+      "Follow up, ask what it's unsure about, and check one fact.",
+    ],
+    quiz: [
+      {
+        q: "What's a good first question to ask a chatbot?",
+        options: ["Your bank account balance", "Something low-stakes you can check, like how rainbows form", "Your friend's secrets", "Which medicine to take"],
+        answer: 1,
+        why: "Starting with something you can check shows you how reliable the answers are.",
+      },
+      {
+        q: "Many AI chatbots set a minimum age. What is it often?",
+        options: ["5", "13", "25", "There are never age rules"],
+        answer: 1,
+        why: "Many popular chatbots require users to be at least 13, and some need a parent's permission for teenagers.",
+      },
+      {
+        q: "After reading an AI reply, what should you do?",
+        options: ["Trust all of it", "Ask a follow-up and check one fact elsewhere", "Copy it into your homework", "Close the app forever"],
+        answer: 1,
+        why: "Following up and checking turns a quick answer into real learning.",
+      },
+    ],
+  },
+  {
     id: "safe-use",
     level: "beginner",
     title: "Using AI safely: the golden rules",
@@ -287,6 +357,72 @@ It isn't searching a database of checked facts, and it doesn't "know" things the
         options: ["\"Tell me about history\"", "\"History stuff please\"", "\"Explain the 4 main causes of WWI simply for a 15-year-old, then quiz me\"", "\"WWI?\""],
         answer: 2,
         why: "It says who it's for, what to cover and what to do next.",
+      },
+    ],
+  },
+  {
+    id: "healthy-habits",
+    level: "beginner",
+    title: "Healthy AI habits",
+    mins: 5,
+    intro: "AI is useful, but it shouldn't replace sleep, friends or your own thinking. These habits keep AI working for you.",
+    sections: [
+      {
+        h: "Use AI on purpose",
+        body: `Before you open a chatbot, know what you want from it. "Help me plan my essay" is a purpose. Scrolling through endless AI chats or AI-made videos isn't. When the job is done, close the app.`,
+      },
+      {
+        h: "Keep people at the centre",
+        body: `Some apps offer AI friends or companions that are always available and always agree with you. They can feel comforting, but they can't replace real relationships. If you feel down, lonely or worried, talk to someone you trust: a friend, a family member, a teacher or a counsellor. If you're ever in danger or thinking about hurting yourself, contact local emergency services or a helpline straight away.`,
+      },
+      {
+        h: "Keep your own brain in the game",
+        body: `- Try a problem yourself before asking AI
+- Use AI to check your work, not to skip it
+- Take breaks from screens, especially before bed
+- Notice if you feel you can't make small decisions without asking AI`,
+      },
+      {
+        h: "Signs it's time for a break",
+        body: `Losing sleep to late-night chats, feeling anxious without the app, hiding how much you use it, or preferring the AI to people. If any of these sound familiar, cut back and talk to someone about it.`,
+      },
+    ],
+    sim: {
+      bad: {
+        prompt: "Decide what I should do this weekend.",
+        reply: "You should go to the museum on Saturday and stay home on Sunday.",
+        note: "The AI made the choice for you, without knowing what you actually enjoy.",
+      },
+      good: {
+        prompt: "I'm choosing between football practice and a museum trip this weekend. List the pros and cons of each so I can decide.",
+        reply: "Football practice: time with your team and good exercise, but it's outdoors if it rains.\nMuseum trip: something new to learn, but it takes most of the day.\nWhich matters more to you this weekend?",
+        note: "You get help thinking it through, and you stay in charge of the decision.",
+      },
+    },
+    tryIt: "Pick one healthy AI habit to try this week, like a 20-minute limit or trying homework yourself first.",
+    takeaways: [
+      "Open AI with a purpose and close it when you're done.",
+      "AI companions can't replace real people. Talk to someone you trust.",
+      "Think first, then use AI to check and improve.",
+    ],
+    quiz: [
+      {
+        q: "What's a healthy way to use AI?",
+        options: ["Chatting all night instead of sleeping", "Opening it for a specific job, then closing it", "Letting it make all your decisions", "Using it instead of talking to friends"],
+        answer: 1,
+        why: "Using AI on purpose keeps it a tool, not a habit you can't stop.",
+      },
+      {
+        q: "You're feeling sad and lonely. What's the best step?",
+        options: ["Only talk to an AI companion", "Talk to someone you trust, like a friend, family member or counsellor", "Keep it to yourself", "Ask AI to decide how you feel"],
+        answer: 1,
+        why: "AI can't replace real support. People who care about you can help, and so can trained counsellors.",
+      },
+      {
+        q: "Which is a sign it's time for a break from AI?",
+        options: ["Using it to check one fact", "Losing sleep to late-night chats", "Asking it for a recipe", "Using it for 10 minutes of homework help"],
+        answer: 1,
+        why: "When AI starts costing you sleep or time with people, it's time to cut back.",
       },
     ],
   },
@@ -568,6 +704,142 @@ Save this one. It turns any chatbot into a tutor that makes you think.`,
       },
     ],
   },
+  {
+    id: "photos-files-voice",
+    level: "intermediate",
+    title: "Photos, files and voice",
+    mins: 5,
+    intro: "Many AI tools can now look at pictures, read documents and listen to your voice. That's powerful, and it means you need to think about what you share.",
+    sections: [
+      {
+        h: "What multimodal AI can do",
+        body: `- Explain a diagram or a photo of your maths problem
+- Read a PDF and summarise it
+- Describe a picture for someone who can't see it
+- Translate a sign or a menu from a photo
+- Hold a spoken conversation, or turn speech into notes`,
+      },
+      {
+        h: "Check the picture before you share it",
+        body: `Photos often show more than you think: faces, your school uniform, house numbers, car plates, screens with messages, or location data hidden inside the file. Crop or blur anything private before you upload, and don't upload photos of other people without their permission.`,
+      },
+      {
+        h: "Files and documents",
+        body: `Before you upload a document, remove names, ID numbers, addresses and anything confidential. Upload only the part you need help with. For work files, use only the tools your workplace approves.`,
+      },
+      {
+        h: "Voice tips",
+        body: `Voice chats are great for practising a language or talking through an idea. Use them somewhere private, remember the recording may be stored, and check the settings for voice history.`,
+      },
+    ],
+    sim: {
+      bad: {
+        prompt: "[Uploads a photo of a homework page with a full name, school and class written at the top] Check my answers.",
+        reply: "Sure! Looking at Nimal Perera's Grade 8 homework from...",
+        note: "The AI read everything on the page, including your name and school.",
+      },
+      good: {
+        prompt: "[Uploads a cropped photo showing only the 3 maths questions] Check my working on these 3 questions and tell me where I went wrong. Don't give the final answers.",
+        reply: "Question 1 looks right. In question 2, you added the bottom numbers of the fractions. Try finding a common denominator first. Question 3 is close: check your last subtraction.",
+        note: "The same help, and nothing personal in the picture.",
+      },
+    },
+    tryIt: "Take any photo on your phone and list everything in it that could identify you or where you live.",
+    takeaways: [
+      "AI can now understand photos, files and voice.",
+      "Crop or blur faces, names, addresses and screens before uploading.",
+      "Upload only the part you need help with.",
+    ],
+    quiz: [
+      {
+        q: "Before uploading a photo of your homework, what should you do?",
+        options: ["Nothing, just upload it", "Crop out your name, school and anything private", "Add more personal details", "Upload your whole photo gallery"],
+        answer: 1,
+        why: "Cropping keeps the help and removes the risk.",
+      },
+      {
+        q: "Which of these could a photo reveal without you noticing?",
+        options: ["Your house number or location", "Nothing at all", "Only the weather", "The AI's password"],
+        answer: 0,
+        why: "Backgrounds and hidden file data can reveal where you are.",
+      },
+      {
+        q: "Is it OK to upload a photo of your friend to an AI app?",
+        options: ["Yes, always", "Only with their permission", "Only if it's a funny photo", "Only at night"],
+        answer: 1,
+        why: "Their face is their personal information. Ask first.",
+      },
+    ],
+  },
+  {
+    id: "writing-with-ai",
+    level: "intermediate",
+    title: "Writing with AI, in your own voice",
+    mins: 6,
+    intro: "AI can help you write faster and better. The trick is to use it as an editor and coach, so the ideas and the voice stay yours.",
+    sections: [
+      {
+        h: "Where AI helps most",
+        body: `- **Getting unstuck:** "Give me 5 ways to start this paragraph."
+- **Structure:** "Suggest an outline for a persuasive essay on school uniforms."
+- **Feedback:** "Which sentences are confusing?"
+- **Polishing:** "Fix grammar and spelling only. Don't change my wording."
+- **Tone:** "Make this email friendlier but still professional."`,
+      },
+      {
+        h: "Keep your voice",
+        body: `Paste a sample of your own writing and ask the AI to match it, or ask for suggestions instead of a rewrite. Read every change. If a sentence doesn't sound like something you'd say, change it back.`,
+      },
+      {
+        h: "The editor prompt",
+        body: `~~~
+Here is my draft: [PASTE]. Act as a kind but honest editor. List the 3 biggest improvements I could make, with one example each. Don't rewrite the whole thing.
+~~~`,
+      },
+      {
+        h: "Be honest about it",
+        body: `For school, follow your teacher's rules about AI. At work, check your company's policy. Never hand in AI-written work as entirely your own when that isn't allowed, and never ask AI to copy someone else's work.`,
+      },
+    ],
+    sim: {
+      bad: {
+        prompt: "Write a story about a dragon.",
+        reply: "Once upon a time, in a land far away, there lived a mighty dragon who guarded a mountain of gold...",
+        note: "Generic, and none of it is yours.",
+      },
+      good: {
+        prompt: "Here's my story opening about a dragon who's afraid of fire: [draft]. Give me 3 ideas to make the opening more exciting, but keep my characters and my style.",
+        reply: "1. Start in the middle of the action: open with the moment the dragon sneezes and nothing comes out.\n2. Let the reader hear the other dragons laughing.\n3. End the first paragraph with a question the reader wants answered.",
+        note: "The story stays yours, and it gets better.",
+      },
+    },
+    tryIt: "Take something you wrote recently and use the editor prompt on it. Accept only the changes you agree with.",
+    takeaways: [
+      "Use AI to get unstuck, plan, get feedback and polish.",
+      "Ask for suggestions, not rewrites, to keep your voice.",
+      "Follow the rules and be honest about AI help.",
+    ],
+    quiz: [
+      {
+        q: "Which prompt keeps your writing voice?",
+        options: ["\"Rewrite my essay completely\"", "\"Fix grammar and spelling only, don't change my wording\"", "\"Write it for me\"", "\"Make it sound like a robot\""],
+        answer: 1,
+        why: "Limiting the AI to small fixes keeps the words yours.",
+      },
+      {
+        q: "AI changed a sentence so it no longer sounds like you. What should you do?",
+        options: ["Keep it anyway", "Change it back or rewrite it in your own words", "Delete the whole essay", "Ask AI to make it longer"],
+        answer: 1,
+        why: "You decide what stays. Your voice matters more than polish.",
+      },
+      {
+        q: "Your teacher doesn't allow AI writing for an essay. What's OK?",
+        options: ["Asking AI to write it", "Writing it yourself", "Rewording an AI essay", "Using a tool to hide AI text"],
+        answer: 1,
+        why: "Following the rules protects your grade and your learning.",
+      },
+    ],
+  },
 
   // ---------------- ADVANCED ----------------
   {
@@ -708,6 +980,146 @@ Approve or fix the plan, then ask for one section at a time. You stay in control
         options: ["\"Write a poem\"", "\"Review your answer for mistakes and fix them\"", "\"Use more emojis\"", "\"Be quick\""],
         answer: 1,
         why: "Self-review prompts often catch errors in the first draft.",
+      },
+    ],
+  },
+  {
+    id: "research-with-ai",
+    level: "advanced",
+    title: "Research with AI: sources and viewpoints",
+    mins: 6,
+    intro: "AI can speed up research a lot, if you use it to find and understand sources rather than to replace them.",
+    sections: [
+      {
+        h: "Use AI as a research assistant",
+        body: `- **Get an overview:** "Give me a beginner's overview of renewable energy in Sri Lanka, with key terms to search."
+- **Find angles:** "What questions do experts disagree about on this topic?"
+- **Understand a source:** "Explain this paragraph from a research article in simple words."
+- **Plan:** "Suggest 5 sub-questions for my project on plastic pollution."`,
+      },
+      {
+        h: "Chatbots vs AI search tools",
+        body: `Some tools search the web and show links next to their answers. Those links help, but they still need checking: the AI can misread a page or cite one that doesn't support the claim. A chatbot without search answers from what it learned in training, which can be out of date or wrong.`,
+      },
+      {
+        h: "Always go to the source",
+        body: `Open the original page, article or report. Check who wrote it, when, and why. Prefer official sites, published research, reputable news and textbooks. Quote and cite the original, not the chatbot.`,
+      },
+      {
+        h: "Look for more than one viewpoint",
+        body: `~~~
+What are the strongest arguments for and against [TOPIC]? Present each side fairly, and tell me what kinds of sources support each one.
+~~~
+
+Then read sources from both sides yourself.`,
+      },
+    ],
+    sim: {
+      bad: {
+        prompt: "Give me facts about climate change for my project.",
+        reply: "Here are some facts:\n1. Global temperatures have risen significantly...\n2. Sea levels are rising...\n3. ...",
+        note: "No sources, and you can't tell which facts are current or correct.",
+      },
+      good: {
+        prompt: "I'm doing a school project on climate change in Sri Lanka. Give me an overview in 5 bullet points, then list the kinds of trusted sources I should check for each point, and some search terms.",
+        reply: "Overview: rising temperatures, changing monsoon patterns, coastal erosion, effects on farming, and adaptation plans.\nSources to check: the Department of Meteorology, government climate reports, university research and reputable news.\nSearch terms: \"Sri Lanka monsoon change\", \"coastal erosion Sri Lanka report\".",
+        note: "Now you have a plan to find and check real sources.",
+      },
+    },
+    tryIt: "Pick a topic you're curious about. Ask AI for an overview and search terms, then find two real sources yourself.",
+    takeaways: [
+      "Use AI for overviews, angles and understanding sources.",
+      "Open and check every source, even when the AI shows links.",
+      "Look for more than one viewpoint, and cite the original.",
+    ],
+    quiz: [
+      {
+        q: "An AI search tool shows a link next to its answer. What should you do?",
+        options: ["Trust it because there's a link", "Open the link and check it supports the claim", "Ignore all links", "Copy the AI answer as your source"],
+        answer: 1,
+        why: "AI can misread or mis-cite pages. Only the source itself counts.",
+      },
+      {
+        q: "What should you cite in your project?",
+        options: ["The chatbot", "The original source you read", "Nothing", "A random website"],
+        answer: 1,
+        why: "Cite where the information really comes from.",
+      },
+      {
+        q: "Why ask AI for arguments on both sides?",
+        options: ["To get a fuller picture before reading sources yourself", "To avoid reading anything", "Because AI is always neutral", "To make the essay longer"],
+        answer: 0,
+        why: "Seeing both sides helps you search fairly. AI isn't always neutral, so read the sources.",
+      },
+    ],
+  },
+  {
+    id: "data-with-ai",
+    level: "advanced",
+    title: "Numbers, tables and charts with AI",
+    mins: 6,
+    intro: "AI can help you understand data, build formulas and plan charts. It can also make confident mistakes with numbers, so you need a few checking habits.",
+    sections: [
+      {
+        h: "Good jobs for AI with data",
+        body: `- Explaining what a table shows in plain words
+- Writing spreadsheet formulas: "Write a formula that averages column B, ignoring blanks."
+- Suggesting the right chart: "What chart best shows sales over 12 months?"
+- Cleaning messy data: "Split these full names into first and last name columns."
+- Spotting patterns worth investigating`,
+      },
+      {
+        h: "Where it goes wrong",
+        body: `Chatbots can add up wrongly, misread a column, round numbers oddly or invent a figure that isn't in your data. Some tools run real calculations in the background, which helps, but you should still check.`,
+      },
+      {
+        h: "Check the numbers",
+        body: `- Spot-check two or three results by hand or with a calculator
+- Ask: "Show your working step by step"
+- Compare totals with the original data
+- If a number looks surprising, check it before you share it`,
+      },
+      {
+        h: "Keep data safe",
+        body: `Remove names, phone numbers and other personal details before you paste a table into AI. Use made-up example rows when you only need help with a formula.`,
+      },
+    ],
+    sim: {
+      bad: {
+        prompt: "Here are our class test scores: [table with every student's name]. What's the average?",
+        reply: "The average is 74.6.",
+        note: "Real names were shared, and you can't see how it got 74.6.",
+      },
+      good: {
+        prompt: "Here are 10 test scores, no names: 62, 75, 81, 90, 58, 77, 84, 69, 73, 88. Work out the average step by step, then tell me the highest and lowest.",
+        reply: "Step 1: add them up: 62 + 75 + 81 + 90 + 58 + 77 + 84 + 69 + 73 + 88 = 757.\nStep 2: divide by 10: 757 ÷ 10 = 75.7.\nHighest: 90. Lowest: 58.",
+        note: "No names, and you can check every step.",
+      },
+    },
+    tryIt: "Give AI five numbers, ask for the average step by step, and check the answer with a calculator.",
+    takeaways: [
+      "AI is great for formulas, explanations and chart ideas.",
+      "Spot-check numbers and ask for step-by-step working.",
+      "Remove personal details before sharing any data.",
+    ],
+    quiz: [
+      {
+        q: "AI says the average of your data is 74.6. What's the best next step?",
+        options: ["Share it right away", "Ask for the working and spot-check it", "Assume it's right", "Round it to 100"],
+        answer: 1,
+        why: "Numbers can be wrong even when they look precise.",
+      },
+      {
+        q: "You need help with a spreadsheet formula. What's the safest way?",
+        options: ["Paste the full customer list", "Use made-up example rows", "Share your password", "Upload your whole drive"],
+        answer: 1,
+        why: "The formula works the same on example data, and nothing private is shared.",
+      },
+      {
+        q: "Which is a good data job for AI?",
+        options: ["Inventing missing numbers", "Suggesting which chart best shows change over time", "Deciding grades with no checking", "Guessing personal details"],
+        answer: 1,
+        why: "Chart advice is low-risk and useful. Inventing data never is.",
       },
     ],
   },
@@ -926,6 +1338,76 @@ Never put passwords or private data in these settings either.`,
     ],
   },
   {
+    id: "custom-assistant",
+    level: "pro",
+    title: "Build your own AI helper",
+    mins: 6,
+    intro: "Many AI tools let you set up a custom assistant with its own instructions and reference files. Done well, it saves time. Done carelessly, it can leak information.",
+    sections: [
+      {
+        h: "What a custom assistant is",
+        body: `A custom assistant goes by different names in different apps, such as custom GPTs, Gems or Projects. The idea is the same: you write standing instructions (its job, tone and rules), optionally add reference files, and reuse it whenever you need that kind of help.`,
+      },
+      {
+        h: "Write strong instructions",
+        body: `~~~
+You are a revision coach for Grade 10 science. Ask me one question at a time. Give hints before answers. Use simple English and short paragraphs. If I ask about something other than science, say so politely. Never ask for my personal details.
+~~~
+
+Good instructions cover the role, the audience, the steps, the style and what it must not do.`,
+      },
+      {
+        h: "Reference files: share carefully",
+        body: `Only add files you'd be comfortable sharing. If you make an assistant public or share it with others, people may be able to get it to reveal its instructions or the contents of its files. Never put passwords, private data or confidential documents in a custom assistant.`,
+      },
+      {
+        h: "Test it before you trust it",
+        body: `- Try normal questions and check the answers
+- Try tricky ones: off-topic questions and requests to break its rules
+- Ask it to reveal its instructions, and see what happens
+- Fix the instructions and test again`,
+      },
+    ],
+    sim: {
+      bad: {
+        prompt: "Be a helpful class assistant. [Files: the full class list with phone numbers]",
+        reply: "(Later, a classmate asks for everyone's numbers.)\nAssistant: Of course! Here they are...",
+        note: "Vague instructions plus private files is a leak waiting to happen.",
+      },
+      good: {
+        prompt: "You are a homework helper for our Grade 8 class. Explain topics simply and give hints, not answers. Never share personal information. [Files: the class syllabus only]",
+        reply: "(Later, a classmate asks for everyone's numbers.)\nAssistant: I can't share personal information, but I'm happy to help with homework. Which topic are you working on?",
+        note: "Clear rules and only safe files.",
+      },
+    },
+    tryIt: "Write instructions for a study helper using the pattern: role, audience, steps, style and rules.",
+    takeaways: [
+      "Custom assistants reuse your instructions and reference files.",
+      "Strong instructions cover role, audience, steps, style and limits.",
+      "Never add private files, and test before you share.",
+    ],
+    quiz: [
+      {
+        q: "What should good assistant instructions include?",
+        options: ["Only \"be helpful\"", "Role, audience, steps, style and what not to do", "Your password", "As many jokes as possible"],
+        answer: 1,
+        why: "Specific instructions make the assistant useful and safe.",
+      },
+      {
+        q: "Which file is safe to add to a shared class assistant?",
+        options: ["The class list with phone numbers", "The public syllabus", "Your exam answers", "Your parents' bank details"],
+        answer: 1,
+        why: "Only add information you'd be happy for anyone to see.",
+      },
+      {
+        q: "Why test your assistant with tricky questions?",
+        options: ["To find weak spots before others do", "To waste time", "Because the law requires it", "To make it slower"],
+        answer: 0,
+        why: "Testing shows you where the instructions need fixing.",
+      },
+    ],
+  },
+  {
     id: "structured",
     level: "pro",
     title: "Structured outputs and AI workflows",
@@ -1003,6 +1485,76 @@ AI speeds up each step. You make the decisions between them.`,
         options: ["The AI", "You", "Nobody", "The app store"],
         answer: 1,
         why: "AI does the heavy lifting. You keep the judgment.",
+      },
+    ],
+  },
+  {
+    id: "evaluate-output",
+    level: "pro",
+    title: "Judge AI output like a pro",
+    mins: 6,
+    intro: "Professionals don't just ask \"is this good?\" They decide what good means first, then check against it.",
+    sections: [
+      {
+        h: "Decide what good looks like",
+        body: `Before you prompt, write down 3 to 5 criteria. For a report: accurate, clear, under 500 words, cites sources, suits the audience. Now you can judge the output instead of just reacting to it.`,
+      },
+      {
+        h: "Compare versions",
+        body: `- Ask for 2 or 3 versions and compare them against your criteria
+- Try the same prompt twice, because answers vary
+- Change one thing in your prompt at a time so you know what helped
+- Save the prompt that wins`,
+      },
+      {
+        h: "Red-team your own work",
+        body: `~~~
+Act as a tough reviewer. Find every factual claim in this text that could be wrong, every place a reader might be confused, and anything that could be unfair or biased. List them as bullet points.
+~~~
+
+Then check the claims yourself. The reviewer is still an AI.`,
+      },
+      {
+        h: "Know when not to use AI",
+        body: `If you can't check the result, if the stakes are high, or if the work needs real experience or accountability, AI should play a small role or none at all. Knowing when to step back is a pro skill too.`,
+      },
+    ],
+    sim: {
+      bad: {
+        prompt: "Is this essay good? [essay]",
+        reply: "Yes, this is a well-written essay with strong arguments and a clear structure!",
+        note: "A vague question gets a flattering answer. You learn nothing.",
+      },
+      good: {
+        prompt: "Score this essay from 1 to 5 on accuracy, clarity, use of evidence and conclusion. Explain each score in one sentence and quote the weakest sentence.",
+        reply: "Accuracy 4: mostly correct, but check the date in paragraph 2.\nClarity 3: paragraphs 3 and 4 repeat the same point.\nEvidence 2: most claims have no example or source.\nConclusion 3: it summarises but adds no final thought.\nWeakest sentence: \"Everyone agrees that this is the best solution.\"",
+        note: "Specific criteria give specific, useful feedback.",
+      },
+    },
+    tryIt: "Before your next AI task, write 3 criteria for a good answer. Then score the reply against them.",
+    takeaways: [
+      "Set your criteria before you prompt.",
+      "Compare versions and change one thing at a time.",
+      "Ask AI to critique, then verify, and know when not to use AI.",
+    ],
+    quiz: [
+      {
+        q: "What should you do before asking AI for a report?",
+        options: ["Nothing", "Decide your criteria for a good answer", "Ask for 100 versions", "Hide the topic"],
+        answer: 1,
+        why: "Criteria turn \"I like it\" into a fair judgment.",
+      },
+      {
+        q: "You want to know which prompt change helped. What's the best approach?",
+        options: ["Change everything at once", "Change one thing at a time", "Never change prompts", "Switch to a different topic"],
+        answer: 1,
+        why: "One change at a time shows you what made the difference.",
+      },
+      {
+        q: "When should AI play a small role or none at all?",
+        options: ["When you can't check the result and the stakes are high", "When writing a shopping list", "When brainstorming party games", "When fixing spelling"],
+        answer: 0,
+        why: "High stakes plus no way to check is where AI mistakes hurt most.",
       },
     ],
   },
@@ -1169,6 +1721,14 @@ export const kids = {
   structured: "You can ask AI to answer in a table or a list, like a neat chart in your notebook. It makes things much easier to compare.",
   "ai-at-work": "Grown-ups use AI at work to write, plan and solve problems faster. The skills that will matter most when you grow up are asking good questions, checking facts, being kind and making good choices. You can practise all of those now!",
   "pro-safety": "Some websites hide sneaky messages to trick AI helpers. If an AI suddenly tells you to download something or click a link, don't! Ask a trusted adult first.",
+  "first-chat": "Your first AI chat is like meeting a new helper. Use the real app, ask something simple you can check, like how rainbows work, and then ask \"can you explain that more simply?\" Always check one fact with a book or a grown-up.",
+  "healthy-habits": "AI is a tool, like a calculator, not a best friend. Use it for a job, then put it away. If you feel sad or worried, talk to a real person who cares about you. And try things yourself first, because your brain grows when you use it!",
+  "photos-files-voice": "Some AI can look at photos and listen to your voice. Before you share a picture, check it like a detective: are there faces, your name, your school or your house number in it? Crop them out, and never share photos of friends without asking them.",
+  "writing-with-ai": "AI can be a friendly writing coach. Write your own story first, then ask the AI for ideas to make it better. Keep the parts that sound like you, and change back anything that doesn't. Your ideas are the best part!",
+  "research-with-ai": "AI can help you start a project by explaining the topic and suggesting what to look up. But the real facts should come from books, trusted websites or your teacher. Find the real source, and write the answer in your own words.",
+  "data-with-ai": "AI can help with maths and tables, like a calculator that explains itself. But it can still get sums wrong! Ask it to show the steps, check one or two answers yourself, and never share other people's names or marks.",
+  "custom-assistant": "You can set up your own AI helper with special rules, like \"give hints, not answers\". It's like writing instructions for a robot assistant. Only give it safe information, never private stuff, and test it to make sure it follows the rules.",
+  "evaluate-output": "Before you ask AI for help, decide what a great answer looks like, like a checklist. Then check the answer against your list. If it's important and you can't check it, ask a real expert instead.",
 };
 
 // Extra answers for the offline AI tutor. "q" holds the words people tend to use.
@@ -1178,12 +1738,12 @@ export const faq = [
   { q: "what is prompt engineering prompting write good better prompt", a: "Prompt engineering means writing instructions that get AI to give you useful answers. Start with CRAFT: Context, Role, Ask, Format, Tone. The Intermediate lesson on CRAFT walks you through it.", lesson: "craft" },
   { q: "where should start begin first beginner new", a: "Start with the Beginner level, lesson 1: What AI is (and isn't). It takes about 5 minutes, and each lesson ends with a short quiz.", lesson: "what-is-ai" },
   { q: "are you real ai chatgpt model work how tutor bot", a: "I'm a lightweight tutor that runs entirely in your browser. I match your question to this course's lessons, so nothing you type is sent anywhere. Real chatbots generate new text; I pick the best answer from the course." },
-  { q: "certificate badge finish complete completion", a: "Pass all 16 lesson quizzes (2 out of 3 or better) and your certificate unlocks on the Certificate page. You also earn badges for each level, the Safe or Not game and the Final Challenge." },
+  { q: "certificate badge finish complete completion", a: "Pass every lesson quiz (2 out of 3 or better) and your certificate unlocks on the Certificate page. You also earn badges for each level, the Safe or Not game and the Final Challenge." },
   { q: "kid kids child children young parent parents teacher teachers family school classroom", a: "Every lesson has an \"In simple words\" box from Bit the robot, written for younger learners, and a Listen button that reads the lesson aloud. Parents and teachers can find family rules and classroom activities on the Parents & Teachers page." },
-  { q: "game play fun practise practice exercise", a: "Try the Safe or Not game in the Practice area: decide whether 14 everyday AI situations are safe, and see why. There's also a Prompt Library and a Final Challenge." },
+  { q: "game play fun practise practice exercise", a: "Try the Safe or Not game in the Practice area: decide whether everyday AI situations are safe, and see why. There's also a Prompt Library and a Final Challenge." },
   { q: "free cost price pay account sign signup login register", a: "Everything here is free. There's no account and no sign-up. Your progress is saved in this browser only." },
   { q: "which best ai tool app chatgpt gemini claude copilot choose", a: "The big assistants (ChatGPT, Gemini, Claude, Copilot) are all good for learning and everyday tasks, and the skills in this course work with any of them. Pick one your school or workplace allows, and check its privacy settings." },
-  { q: "safe safely privacy private data share personal information secure", a: "Treat every chat as if a stranger could read it. Never paste passwords, codes, ID or bank numbers, or other people's private information. Remove personal details and keep the problem.", lesson: "safe-use" },
+  { q: "safe safely privacy private data share never paste tell ai personal information secure", a: "Treat every chat as if a stranger could read it. Never paste passwords, codes, ID or bank numbers, or other people's private information. Remove personal details and keep the problem.", lesson: "safe-use" },
 ];
 
 export const posts = [
@@ -1195,7 +1755,7 @@ export const posts = [
 
 I wanted a place where someone could start from zero and end up properly good at this. I don't mean memorising magic prompts. Those go stale every few months. I mean the habits underneath: knowing what to share and what to keep private, knowing what to ask, and knowing when to double check.
 
-So that's what this site is. Sixteen short lessons across four levels, from Beginner to Pro. Every lesson ends with a quiz, because reading about prompts and writing them are very different skills. There's a prompt builder you can use with any AI tool, a game for spotting unsafe situations, and a small tutor that answers questions about the course right in your browser.
+So that's what this site is. Twenty-four short lessons across four levels, from Beginner to Pro. Every lesson ends with a quiz, because reading about prompts and writing them are very different skills. There's a prompt builder you can use with any AI tool, a game for spotting unsafe situations, and a small tutor that answers questions about the course right in your browser.
 
 It's free. There are no accounts, and your progress stays on your own device. I'd rather you spend five minutes learning something than five minutes filling in a sign-up form.
 

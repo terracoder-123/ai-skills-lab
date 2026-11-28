@@ -9,37 +9,28 @@ Developed by **[Althaf Rismy](https://terracoder-123.github.io/)**.
 
 ## What's inside
 
-- 16 lessons in 4 levels, each with an "In simple words" box, a read-aloud button, a weak-vs-strong prompt comparison and a quiz (48 questions)
-- Practice: Safe or Not? game, Prompt Library (24 prompts), Prompt Builder with a CRAFT checker and private-data warnings, a random Final Challenge, and a 22-word glossary
+- 24 lessons in 4 levels, each with an "In simple words" box, read-aloud, diagrams, a weak-vs-strong prompt comparison and a quiz (72 questions)
+- Practice: Safe or Not? game (20 rounds), Prompt Library (29 prompts), Prompt Builder with a CRAFT checker and private-data warnings, a random Final Challenge, and a 28-word glossary
 - An offline AI tutor ("Bit") that answers from the course content in the browser
-- Progress dashboard with badges and a score chart, plus a printable certificate
+- Progress dashboard with badges and charts, plus a printable certificate
 - Blog posts and a Parents & Teachers page
+- SEO: a crawlable page for every lesson, post, the glossary and the Parents page, with canonical URLs, Open Graph tags, schema.org data, `sitemap.xml` and `robots.txt`
 
 No accounts, no tracking, no backend. Progress is saved in the visitor's browser.
 
-## Run locally
+## Workflow
 
 ```
-python -m http.server 5180 -d docs
-```
-
-Then open http://localhost:5180.
-
-## Check
-
-```
-node test.mjs
-```
-
-## Deploy
-
-```
+node build.mjs      # regenerate SEO pages, sitemap and home-page schema after any content change
+node test.mjs       # content, logic and SEO checks
 firebase deploy --only hosting
+git push            # GitHub Pages updates from docs/ on main
 ```
 
-GitHub Pages serves the `docs/` folder of the `main` branch automatically on every push.
+Run locally: `python -m http.server 5180 -d docs`, then open http://localhost:5180.
 
 ## Edit content
 
 - Lessons, kid summaries, tutor answers and blog posts: `docs/content.js`
 - Glossary, prompt library, game and the Parents & Teachers page: `docs/extras.js`
+- Diagrams and charts: `docs/visuals.js`
