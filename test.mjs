@@ -72,6 +72,7 @@ for (const l of lessons) assert.ok(sitemap.includes(`/lesson/${l.id}/`) && exist
 for (const p of posts) assert.ok(sitemap.includes(`/blog/${p.slug}/`) && existsSync(new URL(`./docs/blog/${p.slug}/index.html`, import.meta.url)), `${p.slug}: SEO page missing, run node build.mjs`);
 const home = readFileSync(new URL("./docs/index.html", import.meta.url), "utf8");
 assert.ok(home.includes('"@type":"Course"') && home.includes(`lesson/${lessons.at(-1).id}/`) && home.includes(`"courseWorkload":"PT${lessons.reduce((n, l) => n + l.mins, 0)}M"`), "home page SEO block is stale, run node build.mjs");
+assert.ok(home.includes('name="google-site-verification"'), "Search Console verification tag removed from index.html; keep it or the site loses verification");
 for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html"]) {
   const hit = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8").replace(/©/g, "").match(/\p{Extended_Pictographic}/u);
   assert.ok(!hit, `${f}: contains emoji ${hit}`);
