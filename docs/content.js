@@ -2,6 +2,7 @@
 // "## " = heading, **bold**, and lines between ~~~ fences = a copyable prompt box.
 
 export const AUTHOR = "Althaf Rismy";
+export const AUTHOR_URL = "https://terracoder-123.github.io/";
 
 export const levels = [
   { id: "beginner", name: "Beginner", blurb: "Meet AI and use it safely" },

@@ -1,4 +1,4 @@
-import { AUTHOR, levels, lessons, posts, faq, kids } from "./content.js";
+import { AUTHOR, AUTHOR_URL, levels, lessons, posts, faq, kids } from "./content.js";
 import { glossary, library, game, parents } from "./extras.js";
 import { esc, ART, MINI, NET, cover, medal, nextWord, craftScoreHtml, scoreChart, tooltips, reveal, confetti } from "./visuals.js";
 
@@ -678,7 +678,7 @@ function tutor() {
 
 // ----- Blog -----
 function blog() {
-  view(`${head("Blog", `Short, honest notes on using AI well, by ${AUTHOR}.`, "")}<div class="grid3">${posts.map(postCard).join("")}</div>`, "Blog");
+  view(`${head("Blog", `Short, honest notes on using AI well, by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a>.`, "")}<div class="grid3">${posts.map(postCard).join("")}</div>`, "Blog");
 }
 
 function post(slug) {
@@ -688,7 +688,7 @@ function post(slug) {
   <article class="post">
     <p class="crumb"><a href="#/blog">← All posts</a></p>
     <h1>${esc(p.title)}</h1>
-    <div class="byline"><span class="avatar">AR</span><span>By <strong>${AUTHOR}</strong> · ${fmtDate(p.date)} · ${readMins(p.body)} min read</span></div>
+    <div class="byline"><span class="avatar">AR</span><span>By <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a> · ${fmtDate(p.date)} · ${readMins(p.body)} min read</span></div>
     ${cover(p.slug)}
     ${md(p.body)}
     <aside class="callout try"><strong>Want to practise?</strong><p>The free course goes from Beginner to Pro, with a quiz in every lesson.</p><a class="btn small" href="#/learn">Open the course</a></aside>

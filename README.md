@@ -2,7 +2,7 @@
 
 A free, friendly course on using AI safely and writing better prompts, from Beginner to Pro. Built for kids, students, parents, teachers and professionals.
 
-Developed by **Althaf Rismy**.
+Developed by **[Althaf Rismy](https://terracoder-123.github.io/)**.
 
 - Live (Firebase Hosting): https://ai-skills-lab-ar26.web.app
 - Mirror (GitHub Pages): https://terracoder-123.github.io/ai-skills-lab/

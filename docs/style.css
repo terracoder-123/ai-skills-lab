@@ -349,8 +349,12 @@ textarea:focus, .input:focus, .ask input:focus { outline: none; border-color: va
 .fab:hover { text-decoration: none; transform: translateY(-2px); }
 [data-sec="tutor"] .fab { display: none; }
 @media (max-width: 640px) { .fab { padding: 14px; } .fab span { display: none; } }
-.foot { border-top: 1px solid var(--line); padding: 26px 16px 86px; text-align: center; color: var(--soft); background: rgba(255, 255, 255, 0.6); }
+.foot { border-top: 1px solid var(--line); padding-top: 26px; text-align: center; color: var(--soft); background: rgba(255, 255, 255, 0.6); }
 .foot p { margin: 4px 0; }
+.credit { margin-top: 20px; padding: 14px 0 18px; border-top: 1px solid var(--line); font-size: 0.78rem; letter-spacing: 0.02em; color: var(--muted); }
+.credit a { color: var(--soft); font-weight: 700; border-bottom: 1px solid #cfc7f2; }
+.credit a:hover { color: var(--a1); text-decoration: none; border-bottom-color: var(--a1); }
+@media (max-width: 640px) { .credit { padding-bottom: 84px; } }
 
 /* Small pictures inside other parts */
 .chat-head > .art { width: 30px; height: 30px; flex: none; }
