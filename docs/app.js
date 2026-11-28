@@ -1,6 +1,6 @@
 import { AUTHOR, AUTHOR_URL, levels, lessons, posts, faq, kids } from "./content.js";
 import { glossary, library, game, parents } from "./extras.js";
-import { esc, ART, MINI, NET, cover, medal, nextWord, craftScoreHtml, scoreChart, tooltips, reveal, confetti } from "./visuals.js";
+import { esc, icon, ART, MINI, NET, cover, medal, nextWord, craftScoreHtml, scoreChart, courseChart, roundsChart, FIGS, tooltips, reveal, confetti } from "./visuals.js";
 
 export { esc };
 
@@ -167,28 +167,6 @@ const progress = {
   set(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} },
 };
 
-const ICON = {
-  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
-  ask: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16.5h.01"/>',
-  spark: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
-  medal: '<circle cx="12" cy="8" r="5"/><path d="M8.5 12.5L7 21l5-3 5 3-1.5-8.5"/>',
-  game: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/>',
-  list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
-  wand: '<path d="M15 4V2M15 10V8M11 6h2M17 6h2M3 21l12-12"/>',
-  trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
-  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
-  student: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6"/>',
-  users: '<path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/>',
-  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  x: '<path d="M6 6l12 12M18 6L6 18"/>',
-  circle: '<circle cx="12" cy="12" r="8"/>',
-  volume: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
-  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
-  alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5h.01"/>',
-  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-};
-const icon = (k, s = 24, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${s < 18 ? 2.6 : 1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const LISTEN_BTN = () => `${icon("volume", 18)} Listen to this lesson`;
 const STOP_BTN = () => `${icon("stop", 18)} Stop reading`;
 
@@ -367,6 +345,7 @@ function home() {
   <section>
     <h2>Your path: Beginner to Pro</h2>
     <div class="path">${levels.map((lv, i) => levelCard(lv, p, i)).join("")}</div>
+    ${courseChart(levels, lessons)}
   </section>
   <section>
     <div class="row between"><h2>Practise what you learn</h2><a href="#/practice">All practice →</a></div>
@@ -456,7 +435,7 @@ function lesson(id) {
       ${ART[l.level]}
     </div>
     ${kids[l.id] ? `<aside class="kids">${MINI}<div><b>In simple words</b><p>${esc(kids[l.id])}</p></div></aside>` : ""}
-    ${l.sections.map((s) => `<section><h2>${esc(s.h)}</h2>${md(s.body)}</section>`).join("")}
+    ${l.sections.map((s) => `<section><h2>${esc(s.h)}</h2>${md(s.body)}${FIGS[l.id + "|" + s.h]?.() || ""}</section>`).join("")}
     ${W ? W.html(l) : ""}
     ${simBlock(l.sim)}
     <aside class="callout try"><strong>Try it</strong><p>${esc(l.tryIt)}</p><a class="btn small" href="#/builder">Open Prompt Builder</a></aside>
@@ -502,6 +481,7 @@ function practice() {
 function playGame() {
   const order = shuffle(game.map((_, i) => i));
   let i = 0, score = 0;
+  const results = [];
   view(`${head("Safe or Not?", "Read each situation and decide: is it safe? You'll find out why after every answer.", "practice")}<div class="game card" id="g"></div>`, "Safe or Not?");
   const box = $("#g");
   const show = () => {
@@ -518,6 +498,7 @@ function playGame() {
     const [, safe, why] = game[order[i]];
     const ok = said === safe;
     score += ok;
+    results.push({ text: game[order[i]][0], safe, ok });
     box.querySelectorAll(".choice").forEach((b) => (b.disabled = true));
     $("#fb").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}"><b>${ok ? "Correct!" : "Not quite."}</b> It's ${safe ? "safe" : "not safe"}. ${esc(why)}</div>
       <button class="btn primary" id="next" type="button">${i + 1 === order.length ? "See my score" : "Next"} →</button>`;
@@ -533,6 +514,7 @@ function playGame() {
       <div class="stars" role="img" aria-label="${stars} out of 3 stars">${[0, 1, 2].map((n) => icon("star", 40, n < stars ? "on" : "off")).join("")}</div>
       <h2>You scored ${score} out of ${order.length}</h2>
       <p class="lead">${score >= 12 ? "Amazing! You earned the Safety star badge." : "Good try! Read the explanations and play again. Score 12 or more to earn the Safety star badge."}</p>
+      ${roundsChart(results)}
       <div class="row center"><button class="btn primary" id="again" type="button">Play again</button><a class="btn" href="#/learn">See my badges</a></div></div>`;
     $("#again").onclick = playGame;
     if (score >= 12) confetti();
@@ -740,6 +722,7 @@ function notFound() {
 }
 
 // ----- Router -----
+const PRACTICE_TABS = [["#/practice", "Overview"], ["#/game", "Safe or Not?"], ["#/library", "Prompt Library"], ["#/builder", "Prompt Builder"], ["#/final", "Final Challenge"], ["#/glossary", "Glossary"]];
 const routes = [
   [/^#?\/?$/, home, ""],
   [/^#\/learn$/, learn, "learn"],
@@ -762,6 +745,9 @@ function route() {
   const hit = routes.find(([re]) => re.test(h));
   hit ? hit[1](h.match(hit[0])[1]) : notFound();
   const sec = hit ? hit[2] : "";
+  if (sec === "practice")
+    $("#app").insertAdjacentHTML("afterbegin", `<nav class="subnav" aria-label="Practice tools">${PRACTICE_TABS.map(([href, t]) =>
+      `<a href="${href}"${href === (h || "#/") ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`);
   document.body.dataset.sec = sec;
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.sec === sec));
 }

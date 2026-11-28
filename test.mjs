@@ -3,7 +3,14 @@ import assert from "node:assert/strict";
 import { lessons, levels, posts, kids } from "./docs/content.js";
 import { glossary, library, game } from "./docs/extras.js";
 import { scorePrompt, findSensitive, tutorAnswer, buildPrompt, md, badges, shuffle } from "./docs/app.js";
-import { cover, NEXT } from "./docs/visuals.js";
+import { cover, NEXT, FIGS } from "./docs/visuals.js";
+
+// Every lesson diagram still points at a real lesson section
+for (const key of Object.keys(FIGS)) {
+  const [id, h] = key.split("|");
+  assert.ok(lessons.find((l) => l.id === id)?.sections.some((s) => s.h === h), `diagram "${key}" has no matching section`);
+  assert.ok(FIGS[key]().includes("<figure"), `diagram "${key}" renders nothing`);
+}
 
 // Course content is well formed
 assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length, "duplicate lesson id");
