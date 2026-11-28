@@ -1,0 +1,770 @@
+import { AUTHOR, levels, lessons, posts, faq, kids } from "./content.js";
+import { glossary, library, game, parents } from "./extras.js";
+import { esc, ART, MINI, NET, cover, medal, nextWord, craftScoreHtml, scoreChart, tooltips, reveal, confetti } from "./visuals.js";
+
+export { esc };
+
+const PASS = 2 / 3; // share of quiz questions needed to pass a lesson
+const KEY = "asl-progress-v1";
+
+// ---------- pure helpers (checked by test.mjs) ----------
+
+export const passed = (p, id) => !!p[id] && p[id].best / p[id].total >= PASS;
+
+const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+
+// Tiny markup: paragraphs, "- " lists, "## " headings, **bold**, ~~~ prompt boxes.
+export function md(src) {
+  const out = [];
+  let para = [], list = [], code = null;
+  const flush = () => {
+    if (para.length) out.push(`<p>${inline(para.join(" "))}</p>`), (para = []);
+    if (list.length) out.push(`<ul>${list.map((i) => `<li>${inline(i)}</li>`).join("")}</ul>`), (list = []);
+  };
+  for (const line of src.trim().split("\n")) {
+    const t = line.trim();
+    if (code) {
+      if (t === "~~~") {
+        out.push(`<div class="prompt-box"><pre>${esc(code.join("\n").trim())}</pre><button class="copy-btn" type="button">Copy</button></div>`);
+        code = null;
+      } else code.push(line);
+    } else if (t === "~~~") flush(), (code = []);
+    else if (!t) flush();
+    else if (t.startsWith("## ")) flush(), out.push(`<h2>${inline(t.slice(3))}</h2>`);
+    else if (t.startsWith("- ")) { if (para.length) flush(); list.push(t.slice(2)); }
+    else { if (list.length) flush(); para.push(t); }
+  }
+  flush();
+  return out.join("");
+}
+
+const plain = (src) => src.replace(/^~~~$/gm, "").replace(/\*\*/g, "").replace(/^- /gm, "• ").replace(/\n{3,}/g, "\n\n").trim();
+
+const SENSITIVE = [
+  ["a password or security code", /\b(password|passcode|pwd|pin|otp|one[- ]time code|verification code|recovery code)\b\s*(is|:|=)/i],
+  ["a card, account or ID number", /\b(?:\d[ -]?){12,19}\b/],
+  ["an NIC or passport number", /\b(\d{9}[vVxX]|[A-Z]\d{7})\b/],
+  ["an email address", /[\w.+-]+@[\w-]+\.[\w.]+/],
+  ["a phone number", /(\+94|\b0)7\d[ -]?\d{3}[ -]?\d{4}\b|\+\d{1,3}[ -]?\d{6,12}\b/],
+];
+export const findSensitive = (text) => SENSITIVE.filter(([, re]) => re.test(text)).map(([label]) => label);
+
+// [name, tip, test, minimum words]
+const CHECKS = [
+  ["Ask", "A clear task that starts with a verb: write, explain, list...", /\b(write|explain|summari[sz]e|list|create|give|compare|draft|plan|suggest|review|translate|rewrite|make|describe|analy[sz]e|help|teach|quiz|outline|generate|design|check|find)\b/i],
+  ["Context", "Background: who it's for and what's going on", /\b(i'm|i am|my|we|our|for (a|an|my|our)|because|audience|students?|customers?|beginners?|background)\b/i, 8],
+  ["Role", "A role for the AI: \"You are a...\" or \"Act as...\"", /\b(you are|act as|you're an?)\b/i],
+  ["Format", "The shape of the answer: bullets, table, steps, word count", /\b(list|table|bullets?|steps?|paragraphs?|words|sentences|json|outline|email|headings?|points|captions?|format|summary)\b/i],
+  ["Tone & limits", "Style or limits: simple, formal, under 100 words, avoid...", /\b(tone|friendly|formal|casual|simple|plain|professional|warm|fun|short|brief|concise|under \d+|max(imum)?|at most|no more than|avoid|don't|do not|only|exactly)\b/i],
+];
+
+export function scorePrompt(text) {
+  const t = text.trim();
+  const words = t ? t.split(/\s+/).length : 0;
+  const checks = CHECKS.map(([name, tip, re, min = 0]) => ({ name, tip, ok: words >= min && re.test(t) }));
+  return { score: Math.round((checks.filter((c) => c.ok).length / checks.length) * 100), checks, warnings: findSensitive(t), words };
+}
+
+export function buildPrompt({ context, role, ask, format, tone }) {
+  const s = (x) => ((x = (x || "").trim()) && !/[.!?]$/.test(x) ? x + "." : x);
+  const r = (role || "").trim();
+  return [
+    s(context),
+    r && s(/^(you are|act as)/i.test(r) ? r : "You are " + r),
+    s(ask),
+    format?.trim() && s("Format: " + format.trim()),
+    tone?.trim() && s("Tone and limits: " + tone.trim()),
+  ].filter(Boolean).join(" ");
+}
+
+export function badges(p) {
+  const level = (id) => lessons.filter((l) => l.level === id).every((l) => passed(p, l.id));
+  return [
+    ["First steps", "Pass your first lesson", lessons.some((l) => passed(p, l.id))],
+    ["Beginner graduate", "Pass every Beginner lesson", level("beginner")],
+    ["Prompt crafter", "Pass every Intermediate lesson", level("intermediate")],
+    ["Results expert", "Pass every Advanced lesson", level("advanced")],
+    ["AI Pro", "Pass every Pro lesson", level("pro")],
+    ["Safety star", "Score 12 or more in Safe or Not", (p._game?.best || 0) >= 12],
+    ["Challenge champion", "Score 8 or more in the Final Challenge", (p._final?.best || 0) >= 8],
+  ].map(([name, how, on]) => ({ name, how, on }));
+}
+
+export function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Offline "AI" tutor: scores every lesson section, glossary word and FAQ entry by shared words (rarer words count more).
+const STOP = new Set("a an the is are was were be been to of and or in on for with how what why when where do does did i my me you your it its this that can could should would will about from at as by so if into than then there their they we our us im".split(" "));
+const words = (s) =>
+  s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
+    .filter((w) => w.length > 1 && !STOP.has(w))
+    .map((w) => (w.length > 5 ? w.replace(/(ing|ed)$/, "") : w))
+    .map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
+
+let INDEX;
+function index() {
+  if (INDEX) return INDEX;
+  const docs = [
+    ...faq.map((f) => ({ title: f.q, text: f.a, lesson: f.lesson })),
+    ...glossary.map(([term, def]) => {
+      const k = term.toLowerCase().replace(/ \(.*\)/, "");
+      const l = lessons.find((x) => x.title.toLowerCase().includes(k)) ||
+        lessons.find((x) => x.sections.some((s) => s.body.toLowerCase().includes(k)));
+      return { title: term, text: `${term}: ${def}`, lesson: l?.id };
+    }),
+    ...lessons.flatMap((l) => [
+      // sections first, so on a tie the more specific section wins over the lesson summary
+      ...l.sections.map((s) => ({ title: `${l.title} ${s.h}`, text: s.body, lesson: l.id, head: s.h })),
+      { title: l.title, text: `${l.intro}\n\n${l.takeaways.map((t) => "- " + t).join("\n")}`, lesson: l.id },
+    ]),
+  ];
+  const df = {};
+  for (const d of docs) {
+    d.t = new Set(words(d.title));
+    d.b = new Set(words(d.text));
+    for (const w of new Set([...d.t, ...d.b])) df[w] = (df[w] || 0) + 1;
+  }
+  return (INDEX = { docs, df });
+}
+
+export function tutorAnswer(q) {
+  const warn = findSensitive(q);
+  if (warn.length)
+    return { text: `Careful: that looks like ${warn.join(" and ")}. Never share that with a chatbot, including this one. Nothing you type here leaves your browser, but it's a habit worth building everywhere.`, lesson: "safe-use", warn: true };
+  const { docs, df } = index();
+  let best = null, top = 0;
+  for (const d of docs) {
+    let s = 0;
+    for (const w of words(q)) {
+      const idf = Math.log(1 + docs.length / (df[w] || docs.length));
+      s += d.t.has(w) ? 2 * idf : d.b.has(w) ? idf : 0;
+    }
+    if (s > top) (best = d), (top = s);
+  }
+  if (!best || top < 2)
+    return { text: "I'm not sure about that one. I only know what's in this course. Try asking about safe AI use, what to ask AI, prompt engineering, fact-checking, deepfakes or an AI word like \"token\"." };
+  return { text: (best.head ? best.head + "\n\n" : "") + plain(best.text), lesson: best.lesson };
+}
+
+// ---------- UI ----------
+
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const DOTS = '<span class="dots"><i></i><i></i><i></i></span>';
+const fmtDate = (d) => new Date(typeof d === "string" ? d + "T00:00:00" : d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const readMins = (t) => Math.max(1, Math.round(t.split(/\s+/).length / 200));
+const promptCount = library.reduce((n, c) => n + c.items.length, 0);
+const quizCount = lessons.reduce((n, l) => n + l.quiz.length, 0);
+
+const progress = {
+  get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } },
+  set(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} },
+};
+
+const ICON = {
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  ask: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16.5h.01"/>',
+  spark: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  medal: '<circle cx="12" cy="8" r="5"/><path d="M8.5 12.5L7 21l5-3 5 3-1.5-8.5"/>',
+  game: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/>',
+  list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  wand: '<path d="M15 4V2M15 10V8M11 6h2M17 6h2M3 21l12-12"/>',
+  trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+};
+const icon = (k) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
+function view(html, title) {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const app = $("#app");
+  app.innerHTML = html;
+  document.title = (title ? title + " · " : "") + "AI Skills Lab";
+  scrollTo(0, 0);
+  app.classList.remove("enter");
+  void app.offsetWidth;
+  app.classList.add("enter");
+  reveal(app);
+}
+
+const head = (title, lead, artKey) =>
+  `<section class="page-head${artKey ? " with-art" : ""}"><div><h1>${title}</h1><p class="lead">${lead}</p></div>${artKey ? ART[artKey] : ""}</section>`;
+
+function bubble(box, cls) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls;
+  box.append(d);
+  return d;
+}
+
+async function type(el, text, speed = 16) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return void (el.textContent = text);
+  for (let i = 1; i <= text.length; i += 2) {
+    if (!el.isConnected) return;
+    el.textContent = text.slice(0, i);
+    el.parentElement.scrollTop = el.parentElement.scrollHeight;
+    await sleep(speed);
+  }
+  el.textContent = text;
+}
+
+async function copy(text, btn) {
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied!"; } catch { btn.textContent = "Copy failed"; }
+  setTimeout(() => (btn.textContent = old), 1500);
+}
+
+const bar = (d, n) => `<div class="progress"><div class="meter"><i style="width:${(d / n) * 100}%"></i></div><span class="small muted">${d}/${n}</span></div>`;
+
+// ----- Shared quiz form (lessons + final challenge) -----
+const quizHtml = (qs) => `
+  <form id="qform">
+    ${qs.map((q, qi) => `
+    <fieldset><legend>${qi + 1}. ${esc(q.q)}${q.from ? `<small class="from">From: ${esc(q.from)}</small>` : ""}</legend>
+      ${q.options.map((o, oi) => `<label class="opt"><input type="radio" name="q${qi}" value="${oi}" required><span>${esc(o)}</span></label>`).join("")}
+      <p class="why" hidden></p>
+    </fieldset>`).join("")}
+    <div class="row"><button class="btn primary" type="submit">Check answers</button><span id="qres" class="qres" role="status"></span></div>
+  </form>`;
+
+function onQuiz(qs, done) {
+  $("#qform").onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    let score = 0;
+    e.target.querySelectorAll("fieldset").forEach((fs, qi) => {
+      const q = qs[qi], ok = Number(fd.get("q" + qi)) === q.answer;
+      score += ok;
+      fs.className = ok ? "right" : "wrong";
+      fs.querySelectorAll(".opt").forEach((lab, oi) => lab.classList.toggle("correct", oi === q.answer));
+      const why = fs.querySelector(".why");
+      why.hidden = false;
+      why.textContent = (ok ? "Correct! " : "Not quite. ") + q.why;
+    });
+    done(score);
+  };
+}
+
+const result = (ok, text) => {
+  $("#qres").textContent = text;
+  $("#qres").className = "qres " + (ok ? "ok" : "bad");
+  if (ok) confetti();
+};
+
+// ----- Home -----
+const DEMO = [
+  ["Explain inflation to a 12-year-old in 3 sentences.", "Inflation means prices slowly go up over time. So the same 100 rupees buys a little less each year. That's why grown-ups say things used to be cheaper!"],
+  ["Quiz me on photosynthesis, one question at a time.", "Question 1: Which gas do plants take in from the air to make their food? Take your time, then type your answer."],
+  ["Here's my bank password, can you check my account?", "Please don't share passwords with any chatbot, including me. Change that password now, and use your bank's official app instead."],
+];
+
+async function runDemo() {
+  const box = $("#demo");
+  for (let i = 0; box.isConnected; i = (i + 1) % DEMO.length) {
+    box.innerHTML = "";
+    await type(bubble(box, "user"), DEMO[i][0], 26);
+    const t = bubble(box, "ai");
+    t.innerHTML = DOTS;
+    await sleep(900);
+    await type(t, DEMO[i][1]);
+    await sleep(3500);
+  }
+}
+
+const AUDIENCE = [
+  ["🧒", "Kids and students", "Simple words, a robot guide called Bit, a read-aloud button and fun games."],
+  ["👩‍🏫", "Parents and teachers", "Family rules, conversation starters and ready-made classroom activities."],
+  ["💼", "Adults and professionals", "Prompt engineering, templates, workflows and using AI safely at work."],
+];
+const RULES = [
+  ["Keep secrets secret", "Never share passwords, codes, ID or bank numbers."],
+  ["Check before you trust", "AI can sound sure and still be wrong."],
+  ["Learn, don't copy", "Use AI to help you think, not to think for you."],
+  ["Be kind and honest", "No fakes of real people. Say when AI helped."],
+  ["Stop and ask", "If something feels wrong, ask a trusted adult or expert."],
+];
+
+const tile = (ic, h, p) => `<div class="card tile"><div class="ic">${icon(ic)}</div><h3>${h}</h3><p>${p}</p></div>`;
+
+function levelCard(lv, p, i) {
+  const ls = lessons.filter((l) => l.level === lv.id);
+  const d = ls.filter((l) => passed(p, l.id)).length;
+  const go = ls.find((l) => !passed(p, l.id)) || ls[0];
+  return `<a class="card lv lvl ${lv.id}" href="#/lesson/${go.id}">${ART[lv.id]}<span class="tag">Level ${i + 1}</span><h3>${lv.name}</h3><p>${lv.blurb}</p>${bar(d, ls.length)}</a>`;
+}
+
+const practiceCards = (p) => [
+  ["game", "#/game", "Safe or Not?", `Decide whether ${game.length} everyday AI situations are safe, and learn why.`, p._game && `Best: ${p._game.best}/${p._game.total}`],
+  ["list", "#/library", "Prompt Library", `${promptCount} ready-made prompts for study, writing, work, creativity and family.`],
+  ["wand", "#/builder", "Prompt Builder", "Build a CRAFT prompt step by step and get an instant score."],
+  ["trophy", "#/final", "Final Challenge", "10 random questions from the whole course. Can you get 8?", p._final && `Best: ${p._final.best}/${p._final.total}`],
+  ["book", "#/glossary", "Glossary", `${glossary.length} AI words explained in simple language.`],
+].map(([ic, href, h, d, best]) => `<a class="card tile link" href="${href}"><div class="ic">${icon(ic)}</div><h3>${h}</h3><p>${d}</p>${best ? `<span class="badge ok">${best}</span>` : ""}</a>`);
+
+const postCard = (p) =>
+  `<a class="card post-card" href="#/blog/${p.slug}">${cover(p.slug)}<div class="pc-body"><span class="meta">${fmtDate(p.date)} · ${readMins(p.body)} min read</span><h3>${esc(p.title)}</h3><p>${esc(p.body.split("\n")[0].slice(0, 130))}...</p></div></a>`;
+
+function home() {
+  const p = progress.get();
+  const done = lessons.filter((l) => passed(p, l.id)).length;
+  const next = lessons.find((l) => !passed(p, l.id)) || lessons[0];
+  const tips = lessons.flatMap((l) => l.takeaways);
+  const tip = tips[Math.floor(Date.now() / 864e5) % tips.length];
+  view(`
+  <section class="hero">
+    <div>
+      <span class="pill">✨ Free · For kids, students and adults · No sign-up</span>
+      <h1>Learn to use AI <span class="grad shine">safely and smartly</span></h1>
+      <p class="lead">Bite-sized lessons from Beginner to Pro. Learn what to share, what to ask and how to write prompts that work, with quizzes, games and an AI tutor.</p>
+      <div class="row">
+        <a class="btn primary" href="#/lesson/${next.id}">${done ? "Continue learning" : "Start learning"} →</a>
+        <a class="btn" href="#/game">Play Safe or Not?</a>
+      </div>
+      <p class="muted small">${lessons.length} lessons · ${quizCount} quiz questions · ${promptCount} ready-made prompts · ${glossary.length} glossary words${done ? ` · You've passed ${done}` : ""}</p>
+    </div>
+    <div class="hero-art">${NET}
+      <div class="chat demo" aria-label="Example AI conversation">
+        <div class="chat-head">${MINI} Bit, the AI helper <span class="muted small">demo</span><span class="dot"></span></div>
+        <div class="msgs" id="demo"></div>
+      </div>
+    </div>
+  </section>
+  <section class="card tipcard">${MINI}<div><b>Bit's tip of the day</b><p>${esc(tip)}</p></div></section>
+  <section>
+    <h2>Who it's for</h2>
+    <div class="grid3">${AUDIENCE.map(([e, h, d]) => `<div class="card aud"><span class="emoji" aria-hidden="true">${e}</span><h3>${h}</h3><p>${d}</p></div>`).join("")}</div>
+  </section>
+  <section>
+    <h2>The 5 golden rules of AI safety</h2>
+    <ol class="rules">${RULES.map(([h, s]) => `<li>${h}<span>${s}</span></li>`).join("")}</ol>
+  </section>
+  <section>
+    <h2>What you'll learn</h2>
+    <div class="grid4">
+      ${tile("shield", "Safe use", "What never to paste into a chat, AI scams and deepfakes to spot, and the settings to check.")}
+      ${tile("ask", "What to ask", "The jobs AI does well, the ones to keep for yourself, and how to study with it.")}
+      ${tile("spark", "Prompt engineering", "The CRAFT formula, follow-ups, examples and step-by-step reasoning.")}
+      ${tile("medal", "Pro skills", "Templates, structured outputs, AI at work, prompt injection and AI agents.")}
+    </div>
+  </section>
+  <section>
+    <h2>Your path: Beginner to Pro</h2>
+    <div class="path">${levels.map((lv, i) => levelCard(lv, p, i)).join("")}</div>
+  </section>
+  <section>
+    <div class="row between"><h2>Practise what you learn</h2><a href="#/practice">All practice →</a></div>
+    <div class="grid3">${practiceCards(p).slice(0, 3).join("")}</div>
+  </section>
+  <section>
+    <div class="row between"><h2>From the blog</h2><a href="#/blog">All posts →</a></div>
+    <div class="grid3">${posts.slice(0, 3).map(postCard).join("")}</div>
+  </section>`);
+  runDemo();
+}
+
+// ----- Course map + dashboard -----
+function lessonCard(l, p) {
+  const r = p[l.id], ok = passed(p, l.id);
+  const status = ok ? `<span class="badge ok">Passed ${r.best}/${r.total}</span>` : r ? `<span class="badge">Best ${r.best}/${r.total}</span>` : `<span class="badge dim">${l.mins} min</span>`;
+  return `<a class="card lesson-card lvl ${l.level}" href="#/lesson/${l.id}"><span class="num">${String(lessons.indexOf(l) + 1).padStart(2, "0")}</span><span class="t">${esc(l.title)}</span>${status}</a>`;
+}
+
+function learn() {
+  const p = progress.get();
+  const done = lessons.filter((l) => passed(p, l.id)).length;
+  const tried = lessons.filter((l) => p[l.id]);
+  const avg = tried.length ? Math.round((tried.reduce((n, l) => n + p[l.id].best / p[l.id].total, 0) / tried.length) * 100) : 0;
+  const next = lessons.find((l) => !passed(p, l.id));
+  const b = badges(p);
+  const mins = lessons.reduce((n, l) => n + l.mins, 0);
+  const stat = (v, small, label) => `<div class="card stat"><b>${v}<small>${small}</small></b><span>${label}</span></div>`;
+  view(`
+  ${head("Course map", `Four levels, ${lessons.length} lessons, about ${mins} minutes in total. Pass each quiz with 2 out of 3 to complete a lesson.`, "intermediate")}
+  <div class="stats">
+    ${stat(done, "/" + lessons.length, "Lessons passed")}
+    ${stat(avg, "%", "Average best quiz score")}
+    ${stat(next ? levels.find((v) => v.id === next.level).name : "Done!", "", "Your current level")}
+    ${stat(b.filter((x) => x.on).length, "/" + b.length, "Badges earned")}
+  </div>
+  <h2>Your badges</h2>
+  <div class="badges">${b.map((x) => `<div class="card bdg${x.on ? "" : " off"}" tabindex="0" data-tip="${esc(x.how)}">${medal(x.on)}<b>${esc(x.name)}</b><span>${x.on ? "Earned!" : esc(x.how)}</span></div>`).join("")}</div>
+  <h2>Your scores</h2>
+  ${scoreChart(lessons, p, passed)}
+  ${levels.map((lv, i) => `
+  <section class="level">
+    <div class="level-head"><div><h2><span class="tag lvl ${lv.id}">Level ${i + 1}</span> ${lv.name}</h2><p class="muted">${lv.blurb}</p></div>${ART[lv.id]}</div>
+    <div class="lessons">${lessons.filter((l) => l.level === lv.id).map((l) => lessonCard(l, p)).join("")}</div>
+  </section>`).join("")}
+  <p class="center"><a class="btn${done === lessons.length ? " primary" : ""}" href="#/certificate">${done === lessons.length ? "Get your certificate" : "Certificate (unlocks at the end)"}</a></p>`, "Course map");
+}
+
+// ----- Lesson -----
+const WIDGETS = {
+  "next-word": nextWord,
+  "craft-score": { html: (l) => craftScoreHtml(scorePrompt(l.sim.bad.prompt), scorePrompt(l.sim.good.prompt)) },
+};
+
+function simBlock(sim) {
+  const side = (k, label) => `
+    <div class="sim-col ${k}"><div class="sim-label">${label}</div>
+      <div class="msg user">${esc(sim[k].prompt)}</div>
+      <div class="msg ai">${esc(sim[k].reply)}</div>
+      <p class="sim-note">${esc(sim[k].note)}</p>
+    </div>`;
+  return `<section class="sim"><h2>See the difference</h2><p class="muted small">Simulated AI replies, written to show typical behaviour.</p><div class="sim-grid">${side("bad", "Weak prompt")}${side("good", "Strong prompt")}</div></section>`;
+}
+
+function lesson(id) {
+  const l = lessons.find((x) => x.id === id);
+  if (!l) return notFound();
+  const i = lessons.indexOf(l), lv = levels.find((v) => v.id === l.level);
+  const prev = lessons[i - 1], next = lessons[i + 1];
+  const canSpeak = "speechSynthesis" in window;
+  const W = WIDGETS[l.widget];
+  const p0 = progress.get();
+  const toc = `<aside class="toc card" aria-label="Course contents"><b>Course contents</b>${levels.map((v) => `
+    <p class="toc-lv"><span class="tag lvl ${v.id}">${v.name}</span></p>
+    ${lessons.filter((x) => x.level === v.id).map((x) => `<a class="${x.id === l.id ? "cur" : ""}" href="#/lesson/${x.id}"><span class="st${passed(p0, x.id) ? " ok" : ""}">${passed(p0, x.id) ? "✓" : ""}</span>${esc(x.title)}</a>`).join("")}`).join("")}
+  </aside>`;
+  view(`
+  <div class="lesson-layout">
+  <article class="lesson">
+    <div class="lesson-head">
+      <div>
+        <p class="crumb"><a href="#/learn">Course</a> <span class="tag lvl ${l.level}">${lv.name}</span> Lesson ${i + 1} of ${lessons.length} · ${l.mins} min</p>
+        <h1>${esc(l.title)}</h1>
+        <p class="lead">${esc(l.intro)}</p>
+        ${canSpeak ? `<button class="btn small" id="listen" type="button">🔊 Listen to this lesson</button>` : ""}
+      </div>
+      ${ART[l.level]}
+    </div>
+    ${kids[l.id] ? `<aside class="kids">${MINI}<div><b>In simple words</b><p>${esc(kids[l.id])}</p></div></aside>` : ""}
+    ${l.sections.map((s) => `<section><h2>${esc(s.h)}</h2>${md(s.body)}</section>`).join("")}
+    ${W ? W.html(l) : ""}
+    ${simBlock(l.sim)}
+    <aside class="callout try"><strong>Try it</strong><p>${esc(l.tryIt)}</p><a class="btn small" href="#/builder">Open Prompt Builder</a></aside>
+    <aside class="callout"><strong>Key takeaways</strong><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></aside>
+    <section class="quiz"><h2>Quiz</h2>${quizHtml(l.quiz)}</section>
+    <nav class="pager">
+      ${prev ? `<a class="btn" href="#/lesson/${prev.id}">← ${esc(prev.title)}</a>` : "<span></span>"}
+      ${next ? `<a class="btn" href="#/lesson/${next.id}">${esc(next.title)} →</a>` : `<a class="btn primary" href="#/certificate">Certificate →</a>`}
+    </nav>
+  </article>
+  ${toc}
+  </div>`, l.title);
+
+  if (canSpeak) $("#listen").onclick = (e) => {
+    const b = e.currentTarget;
+    if (speechSynthesis.speaking) return speechSynthesis.cancel();
+    const text = [l.title, kids[l.id] && "In simple words. " + kids[l.id], l.intro, ...l.sections.map((s) => s.h + ". " + plain(s.body)), "Key takeaways. " + l.takeaways.join(" ")]
+      .filter(Boolean).join("\n\n").replace(/[•~]/g, "");
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.95;
+    u.lang = "en-GB";
+    u.onend = u.onerror = () => (b.textContent = "🔊 Listen to this lesson");
+    speechSynthesis.speak(u);
+    b.textContent = "■ Stop reading";
+  };
+  W?.mount?.();
+  onQuiz(l.quiz, (score) => {
+    const p = progress.get();
+    p[l.id] = { best: Math.max(p[l.id]?.best || 0, score), total: l.quiz.length };
+    progress.set(p);
+    const ok = score / l.quiz.length >= PASS;
+    result(ok, `${score}/${l.quiz.length} · ${ok ? "Lesson passed! Great work." : "Read the explanations and try again."}`);
+    const st = $(".toc a.cur .st");
+    if (ok && st) st.className = "st ok", (st.textContent = "✓");
+  });
+}
+
+// ----- Practice area -----
+function practice() {
+  view(`${head("Practice", "Games, tools and challenges that turn what you've learned into real skills.", "practice")}<div class="grid3">${practiceCards(progress.get()).join("")}</div>`, "Practice");
+}
+
+function playGame() {
+  const order = shuffle(game.map((_, i) => i));
+  let i = 0, score = 0;
+  view(`${head("Safe or Not?", "Read each situation and decide: is it safe? You'll find out why after every answer.", "practice")}<div class="game card" id="g"></div>`, "Safe or Not?");
+  const box = $("#g");
+  const show = () => {
+    if (i === order.length) return end();
+    box.innerHTML = `
+      <div class="row between small muted"><span>Situation ${i + 1} of ${order.length}</span><span>Score: ${score}</span></div>
+      <div class="meter"><i style="width:${(i / order.length) * 100}%"></i></div>
+      <p class="situation">${esc(game[order[i]][0])}</p>
+      <div class="choices"><button class="btn choice safe" data-a="1" type="button">✅ Safe</button><button class="btn choice unsafe" data-a="0" type="button">⛔ Not safe</button></div>
+      <div id="fb" role="status"></div>`;
+    box.querySelectorAll(".choice").forEach((b) => (b.onclick = () => answer(b.dataset.a === "1")));
+  };
+  const answer = (said) => {
+    const [, safe, why] = game[order[i]];
+    const ok = said === safe;
+    score += ok;
+    box.querySelectorAll(".choice").forEach((b) => (b.disabled = true));
+    $("#fb").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}"><b>${ok ? "Correct!" : "Not quite."}</b> It's ${safe ? "safe" : "not safe"}. ${esc(why)}</div>
+      <button class="btn primary" id="next" type="button">${i + 1 === order.length ? "See my score" : "Next"} →</button>`;
+    $("#next").onclick = () => { i++; show(); };
+    $("#next").focus();
+  };
+  const end = () => {
+    const p = progress.get();
+    p._game = { best: Math.max(p._game?.best || 0, score), total: order.length };
+    progress.set(p);
+    const stars = score >= 13 ? 3 : score >= 10 ? 2 : 1;
+    box.innerHTML = `<div class="center">
+      <div class="stars" role="img" aria-label="${stars} out of 3 stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
+      <h2>You scored ${score} out of ${order.length}</h2>
+      <p class="lead">${score >= 12 ? "Amazing! You earned the Safety star badge." : "Good try! Read the explanations and play again. Score 12 or more to earn the Safety star badge."}</p>
+      <div class="row center"><button class="btn primary" id="again" type="button">Play again</button><a class="btn" href="#/learn">See my badges</a></div></div>`;
+    $("#again").onclick = playGame;
+    if (score >= 12) confetti();
+  };
+  show();
+}
+
+function finalChallenge() {
+  const qs = shuffle(lessons.flatMap((l) => l.quiz.map((q) => ({ ...q, from: l.title })))).slice(0, 10);
+  view(`${head("Final Challenge", "10 random questions from across the whole course. Score 8 or more to earn the Challenge champion badge.", "advanced")}
+    <div class="lesson quiz">${quizHtml(qs)}<p class="center"><button class="btn" id="fresh" type="button">Try 10 new questions</button></p></div>`, "Final Challenge");
+  $("#fresh").onclick = finalChallenge;
+  onQuiz(qs, (score) => {
+    const p = progress.get();
+    p._final = { best: Math.max(p._final?.best || 0, score), total: qs.length };
+    progress.set(p);
+    result(score >= 8, `${score}/${qs.length} · ${score >= 8 ? "Challenge champion! Badge earned." : "So close. Try a new set of questions."}`);
+  });
+}
+
+function libraryPage() {
+  view(`${head("Prompt Library", `${promptCount} ready-made prompts. Copy one, replace the [BRACKETS] with your own details, and paste it into any AI tool.`, "intermediate")}
+    <aside class="callout"><strong>Safety reminder</strong><p>Never put passwords, ID numbers or other people's private details into the brackets.</p></aside>
+    <div class="chips flat" id="cats"><button class="chip on" data-c="" type="button">All</button>${library.map((c) => `<button class="chip" data-c="${esc(c.cat)}" type="button">${esc(c.cat)}</button>`).join("")}</div>
+    <div id="lib"></div>`, "Prompt Library");
+  const draw = (cat) => {
+    $("#lib").innerHTML = library.filter((c) => !cat || c.cat === cat).map((c) => `
+      <h2>${esc(c.cat)}</h2>
+      <div class="grid3">${c.items.map(([t, pr]) => `<div class="card lib-card"><h3>${esc(t)}</h3><div class="prompt-box"><pre>${esc(pr)}</pre><button class="copy-btn" type="button">Copy</button></div></div>`).join("")}</div>`).join("");
+    reveal($("#lib"));
+  };
+  document.querySelectorAll("#cats .chip").forEach((b) => (b.onclick = () => {
+    document.querySelectorAll("#cats .chip").forEach((x) => x.classList.toggle("on", x === b));
+    draw(b.dataset.c);
+  }));
+  draw("");
+}
+
+function glossaryPage() {
+  view(`${head("AI glossary", `${glossary.length} AI words explained in simple language, for every age.`, "beginner")}
+    <input class="input search" id="gq" type="search" placeholder="Search for a word..." aria-label="Search the glossary">
+    <dl class="gloss" id="gl"></dl>`, "Glossary");
+  const draw = (q = "") => {
+    const s = q.toLowerCase();
+    $("#gl").innerHTML = glossary.filter(([t, d]) => (t + " " + d).toLowerCase().includes(s))
+      .map(([t, d]) => `<div class="card"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("") || `<p class="muted">No words match that search.</p>`;
+  };
+  $("#gq").oninput = (e) => draw(e.target.value);
+  draw();
+}
+
+// ----- Prompt Builder -----
+const FIELDS = [
+  ["context", "Context", "who it's for, what's going on", "I run a small home bakery and want more weekend orders"],
+  ["role", "Role", "who the AI should act as", "a social media marketer"],
+  ["ask", "Ask", "the task, starting with a verb", "Write 3 Instagram captions for our new chocolate cake"],
+  ["format", "Format", "the shape of the answer", "each under 40 words with 2 hashtags"],
+  ["tone", "Tone & limits", "style and boundaries", "warm and fun, at most one emoji"],
+];
+
+function checkHtml(r) {
+  if (!r.words) return `<p class="muted small">Your prompt score will show here.</p>`;
+  return `
+    <div class="score"><div class="meter"><i style="width:${r.score}%"></i></div><b>${r.score}/100</b></div>
+    ${r.warnings.length ? `<p class="warn">⚠ This looks like it contains ${r.warnings.join(", ")}. Remove it before you send this to any AI.</p>` : ""}
+    <ul class="checks">${r.checks.map((c) => `<li class="${c.ok ? "ok" : ""}">${c.ok ? "✓" : "○"} <b>${c.name}</b><span>${esc(c.tip)}</span></li>`).join("")}</ul>`;
+}
+
+function builder() {
+  view(`
+  ${head("Prompt Builder", "Fill in the CRAFT parts and your prompt builds itself. Copy it into any AI tool. The checker scores your prompt and warns you about private data.", "intermediate")}
+  <div class="builder">
+    <form class="card" id="bform">
+      ${FIELDS.map(([k, label, hint]) => `<label class="field"><span><b>${label[0]}</b>${label.slice(1)} <small>${hint}</small></span><textarea name="${k}" rows="2"></textarea></label>`).join("")}
+      <div class="row"><button type="button" class="btn small" id="ex">Load example</button><button type="reset" class="btn small ghost">Clear</button></div>
+    </form>
+    <div class="card">
+      <label class="field"><span>Your prompt <small>edit freely, or paste any prompt to check it</small></span><textarea id="prompt" rows="8" placeholder="Start typing in the CRAFT fields..."></textarea></label>
+      <button class="btn primary small" id="copy" type="button">Copy prompt</button>
+      <div id="check"></div>
+    </div>
+  </div>`, "Prompt Builder");
+  const form = $("#bform"), out = $("#prompt");
+  const check = () => ($("#check").innerHTML = checkHtml(scorePrompt(out.value)));
+  const sync = () => { out.value = buildPrompt(Object.fromEntries(new FormData(form))); check(); };
+  form.oninput = sync;
+  form.onreset = () => setTimeout(sync);
+  out.oninput = check;
+  $("#ex").onclick = () => { FIELDS.forEach(([k, , , ex]) => (form.elements[k].value = ex)); sync(); };
+  $("#copy").onclick = (e) => copy(out.value, e.currentTarget);
+  check();
+}
+
+// ----- AI Tutor (offline) -----
+const SUGGEST = ["What should I never share with AI?", "How do I write a good prompt?", "What is a hallucination?", "How do I spot a deepfake?", "What is a token?", "Can AI help with homework?"];
+const chat = []; // kept while the tab is open
+
+async function addMsg(box, m, animate) {
+  const el = bubble(box, m.who === "user" ? "user" : "ai" + (m.warn ? " warn" : ""));
+  if (animate) await type(el, m.text, 8);
+  else el.textContent = m.text;
+  const l = m.lesson && lessons.find((x) => x.id === m.lesson);
+  if (l && el.isConnected) {
+    const a = document.createElement("a");
+    a.className = "msg-link";
+    a.href = "#/lesson/" + l.id;
+    a.textContent = "Open lesson: " + l.title + " →";
+    el.append(a);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function tutor() {
+  view(`
+  ${head("AI Tutor", "Ask anything about using AI safely, what to ask, prompt engineering, or any AI word you don't know.", "beginner")}
+  <div class="chat tutor">
+    <div class="chat-head">${MINI} Bit, your AI Skills Lab tutor <span class="muted small">offline · runs in your browser</span><span class="dot"></span></div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="chips">${SUGGEST.map((s) => `<button class="chip" type="button">${esc(s)}</button>`).join("")}</div>
+    <form id="ask" class="ask"><input id="q" autocomplete="off" maxlength="300" placeholder="Ask about safe AI use or prompting..." aria-label="Your question"><button class="btn primary">Send</button></form>
+    <p class="muted small note">Nothing you type is sent anywhere. Answers come from this course.</p>
+  </div>`, "AI Tutor");
+  const box = $("#msgs");
+  if (!chat.length) chat.push({ who: "ai", text: faq[0].a });
+  chat.forEach((m) => addMsg(box, m, false));
+  const send = async (q) => {
+    if (!(q = q.trim())) return;
+    const u = { who: "user", text: q };
+    chat.push(u);
+    addMsg(box, u, false);
+    const t = bubble(box, "ai");
+    t.innerHTML = DOTS;
+    box.scrollTop = box.scrollHeight;
+    await sleep(700);
+    t.remove();
+    const a = { who: "ai", ...tutorAnswer(q) };
+    chat.push(a);
+    addMsg(box, a, true);
+  };
+  $("#ask").onsubmit = (e) => { e.preventDefault(); send($("#q").value); $("#q").value = ""; };
+  document.querySelectorAll(".chip").forEach((c) => (c.onclick = () => send(c.textContent)));
+}
+
+// ----- Blog -----
+function blog() {
+  view(`${head("Blog", `Short, honest notes on using AI well, by ${AUTHOR}.`, "")}<div class="grid3">${posts.map(postCard).join("")}</div>`, "Blog");
+}
+
+function post(slug) {
+  const p = posts.find((x) => x.slug === slug);
+  if (!p) return notFound();
+  view(`
+  <article class="post">
+    <p class="crumb"><a href="#/blog">← All posts</a></p>
+    <h1>${esc(p.title)}</h1>
+    <div class="byline"><span class="avatar">AR</span><span>By <strong>${AUTHOR}</strong> · ${fmtDate(p.date)} · ${readMins(p.body)} min read</span></div>
+    ${cover(p.slug)}
+    ${md(p.body)}
+    <aside class="callout try"><strong>Want to practise?</strong><p>The free course goes from Beginner to Pro, with a quiz in every lesson.</p><a class="btn small" href="#/learn">Open the course</a></aside>
+  </article>`, p.title);
+}
+
+// ----- Parents & teachers -----
+function parentsPage() {
+  view(`${head(parents.title, parents.lead, "family")}
+    <article class="lesson doc">${md(parents.body)}<p class="no-print"><button class="btn" id="pp" type="button">Print this page</button></p></article>`, "Parents & teachers");
+  $("#pp").onclick = () => print();
+}
+
+// ----- Certificate -----
+function certificate() {
+  const p = progress.get();
+  const left = lessons.filter((l) => !passed(p, l.id));
+  if (left.length)
+    return view(`
+    <section class="page-head center"><h1>Certificate</h1>
+      <p class="lead">Pass all ${lessons.length} lesson quizzes to unlock your certificate. ${left.length} to go!</p>
+      <a class="btn primary" href="#/lesson/${left[0].id}">Next: ${esc(left[0].title)}</a>
+    </section>`, "Certificate");
+  let name = "";
+  try { name = localStorage.getItem(KEY + "-name") || ""; } catch {}
+  view(`
+  <section class="page-head center no-print"><h1>You did it!</h1><p class="lead">Type your name, then print it or save it as a PDF.</p>
+    <div class="row center"><input id="name" class="input" placeholder="Your name" maxlength="60" value="${esc(name)}" aria-label="Your name"><button class="btn primary" id="print" type="button">Print / Save PDF</button></div>
+  </section>
+  <div class="cert"><div class="cert-in">
+    ${ART.pro}
+    <p class="small caps">Certificate of completion</p>
+    <h2 id="cname">${esc(name) || "Your Name"}</h2>
+    <p>has completed</p>
+    <h3>AI Skills Lab: Beginner to Pro</h3>
+    <p class="muted">Safe AI use · What to ask · Prompt engineering · ${lessons.length} lessons and quizzes</p>
+    <div class="cert-foot"><span>${fmtDate(new Date())}</span><span>Developed by ${AUTHOR}</span></div>
+  </div></div>`, "Certificate");
+  confetti();
+  $("#name").oninput = (e) => {
+    $("#cname").textContent = e.target.value || "Your Name";
+    try { localStorage.setItem(KEY + "-name", e.target.value); } catch {}
+  };
+  $("#print").onclick = () => print();
+}
+
+function notFound() {
+  view(`<section class="page-head center"><h1>Page not found</h1><p class="lead">That page doesn't exist.</p><a class="btn primary" href="#/">Go home</a></section>`, "Not found");
+}
+
+// ----- Router -----
+const routes = [
+  [/^#?\/?$/, home, ""],
+  [/^#\/learn$/, learn, "learn"],
+  [/^#\/lesson\/([\w-]+)$/, lesson, "learn"],
+  [/^#\/certificate$/, certificate, "learn"],
+  [/^#\/practice$/, practice, "practice"],
+  [/^#\/game$/, playGame, "practice"],
+  [/^#\/library$/, libraryPage, "practice"],
+  [/^#\/builder$/, builder, "practice"],
+  [/^#\/final$/, finalChallenge, "practice"],
+  [/^#\/glossary$/, glossaryPage, "practice"],
+  [/^#\/tutor$/, tutor, "tutor"],
+  [/^#\/blog$/, blog, "blog"],
+  [/^#\/blog\/([\w-]+)$/, post, "blog"],
+  [/^#\/parents$/, parentsPage, "parents"],
+];
+
+function route() {
+  const h = location.hash;
+  const hit = routes.find(([re]) => re.test(h));
+  hit ? hit[1](h.match(hit[0])[1]) : notFound();
+  const sec = hit ? hit[2] : "";
+  document.body.dataset.sec = sec;
+  document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.sec === sec));
+}
+
+if (typeof document !== "undefined") {
+  addEventListener("hashchange", route);
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".copy-btn");
+    if (b) copy(b.previousElementSibling.textContent, b);
+  });
+  tooltips();
+  const rb = document.getElementById("readbar");
+  if (rb) addEventListener("scroll", () => {
+    const h = document.documentElement;
+    rb.style.width = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100 + "%";
+  }, { passive: true });
+  route();
+}
