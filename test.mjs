@@ -4,6 +4,7 @@ import { lessons, levels, posts, kids } from "./docs/content.js";
 import { glossary, library, game } from "./docs/extras.js";
 import { scorePrompt, findSensitive, tutorAnswer, buildPrompt, md, badges, shuffle } from "./docs/app.js";
 import { cover, NEXT, FIGS } from "./docs/visuals.js";
+import { award, levelFor, liveStreak, week, newXP } from "./docs/xp.js";
 
 // Every lesson diagram still points at a real lesson section
 for (const key of Object.keys(FIGS)) {
@@ -63,6 +64,26 @@ const allBeginner = Object.fromEntries(lessons.filter((l) => l.level === "beginn
 const b = badges({ ...allBeginner, _game: { best: 12, total: 14 } });
 assert.ok(b.find((x) => x.name === "Beginner graduate").on && b.find((x) => x.name === "Safety star").on && !b.find((x) => x.name === "AI Pro").on);
 
+// XP levels and daily streaks
+assert.equal(levelFor(0).level, 1);
+assert.equal(levelFor(99).level, 1);
+assert.equal(levelFor(100).level, 2);
+assert.equal(levelFor(250).title, "Prompt Apprentice");
+let xr = award(newXP(), 30, "2026-11-28");
+assert.ok(xr.streakUp && xr.state.streak === 1 && xr.gained === 40, "first activity: base + day-1 bonus");
+xr = award(xr.state, 20, "2026-11-28");
+assert.ok(!xr.streakUp && xr.gained === 20, "same day: no second bonus");
+xr = award(xr.state, 0, "2026-11-29");
+assert.ok(xr.state.streak === 2 && xr.bonus === 20, "next day extends the streak");
+xr = award(xr.state, 0, "2026-12-02");
+assert.ok(xr.state.streak === 1 && xr.state.best === 2, "a missed day restarts the streak");
+assert.equal(liveStreak(xr.state, "2026-12-03"), 1);
+assert.equal(liveStreak(xr.state, "2026-12-05"), 0);
+xr = award(award(newXP(), 0, "2026-01-31").state, 0, "2026-02-01");
+assert.equal(xr.state.streak, 2, "streaks cross month ends");
+assert.equal(week(xr.state, "2026-02-01").filter((d) => d.on).length, 2);
+assert.ok(award(newXP(90), 0, "2026-03-01").leveledUp, "90 XP + 10 streak bonus reaches level 2");
+
 // No emojis anywhere in the site code or content (owner wants a professional look)
 import { readFileSync, existsSync } from "node:fs";
 
@@ -73,7 +94,7 @@ for (const p of posts) assert.ok(sitemap.includes(`/blog/${p.slug}/`) && existsS
 const home = readFileSync(new URL("./docs/index.html", import.meta.url), "utf8");
 assert.ok(home.includes('"@type":"Course"') && home.includes(`lesson/${lessons.at(-1).id}/`) && home.includes(`"courseWorkload":"PT${lessons.reduce((n, l) => n + l.mins, 0)}M"`), "home page SEO block is stale, run node build.mjs");
 assert.ok(home.includes('name="google-site-verification"'), "Search Console verification tag removed from index.html; keep it or the site loses verification");
-for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html"]) {
+for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js"]) {
   const hit = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8").replace(/©/g, "").match(/\p{Extended_Pictographic}/u);
   assert.ok(!hit, `${f}: contains emoji ${hit}`);
 }

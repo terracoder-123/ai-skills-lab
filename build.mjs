@@ -16,7 +16,9 @@ const author = { "@type": "Person", name: AUTHOR, url: AUTHOR_URL };
 const slug = (s) => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...o }).replace(/</g, "\\u003c")}</script>`;
 
-const FAVICON = readFileSync(new URL("index.html", DOCS), "utf8").match(/<link rel="icon"[^>]+>/)[0];
+const INDEX = readFileSync(new URL("index.html", DOCS), "utf8");
+const FAVICON = INDEX.match(/<link rel="icon"[^>]+>/)[0];
+const FONTS = INDEX.match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]+>/)[0]; // same fonts as the app
 
 function footer(pre) {
   return `
@@ -59,12 +61,13 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${image}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#7c3aed">
+  <meta name="theme-color" content="#050816">
   ${FAVICON}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+  ${FONTS}
   <link rel="stylesheet" href="${pre}style.css">
+  <script type="module" src="${pre}fx.js"></script>
   ${schema.map(ld).join("\n  ")}
 </head>
 <body>
@@ -111,7 +114,7 @@ for (const [i, l] of lessons.entries()) {
       <div class="lesson-head">
         <div>
           <p class="crumb"><a href="${pre}#/learn">Course</a> <span class="tag lvl ${l.level}">${lv.name}</span> Lesson ${i + 1} of ${lessons.length} · ${l.mins} min</p>
-          <h1>${esc(l.title)}</h1>
+          <h1 class="split">${esc(l.title)}</h1>
           <p class="lead">${esc(l.intro)}</p>
           <a class="btn primary" href="${pre}#/lesson/${l.id}">Open the interactive lesson and quiz</a>
         </div>
@@ -145,7 +148,7 @@ for (const p of posts) {
     body: (pre) => `
     <article class="post">
       <p class="crumb"><a href="${pre}#/blog">← All posts</a></p>
-      <h1>${esc(p.title)}</h1>
+      <h1 class="split">${esc(p.title)}</h1>
       <div class="byline"><span class="avatar">AR</span><span>By <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a> · <time datetime="${p.date}">${new Date(p.date + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></span></div>
       ${cover(p.slug)}
       ${md(p.body)}
@@ -161,7 +164,7 @@ urls.push(page({
   desc: `${glossary.length} AI terms explained in plain English for kids, students and adults: prompt, hallucination, deepfake, prompt injection, multimodal AI and more.`,
   schema: [{ "@type": "DefinedTermSet", name: "AI Skills Lab glossary", hasDefinedTerm: glossary.map(([t, d]) => ({ "@type": "DefinedTerm", name: t, description: d, url: `${BASE}/glossary/#${slug(t)}` })) }],
   body: () => `
-    <section class="page-head with-art"><div><h1>AI glossary</h1><p class="lead">${glossary.length} AI words explained in simple language, for every age.</p></div>${ART.beginner}</section>
+    <section class="page-head with-art"><div><p class="eyebrow" data-decode>Word bank</p><h1 class="split">AI glossary</h1><p class="lead">${glossary.length} AI words explained in simple language, for every age.</p></div><div class="head-art">${ART.beginner}</div></section>
     <dl class="gloss">${glossary.map(([t, d]) => `<div class="card" id="${slug(t)}"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`,
 }));
 
@@ -172,7 +175,7 @@ urls.push(page({
   desc: parents.lead,
   schema: [{ "@type": "Article", headline: parents.title, description: parents.lead, author, inLanguage: "en" }],
   body: () => `
-    <section class="page-head with-art"><div><h1>${parents.title}</h1><p class="lead">${parents.lead}</p></div>${ART.family}</section>
+    <section class="page-head with-art"><div><p class="eyebrow" data-decode>Parents and teachers</p><h1 class="split">${parents.title}</h1><p class="lead">${parents.lead}</p></div><div class="head-art">${ART.family}</div></section>
     <article class="lesson doc">${md(parents.body)}</article>`,
 }));
 
