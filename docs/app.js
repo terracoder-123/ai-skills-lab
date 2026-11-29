@@ -8,6 +8,7 @@ import { KEY, progress } from "./store.js";
 import { XP_RIGHT, XP_TRY, KINDS, challengeFor, answered, record, lastWeek, msToNext } from "./daily.js";
 import { COLORS, ITEMS, ICONS, lookOf, wear, isWorn, unlocksBetween, nextUnlock } from "./looks.js";
 import { encodeProgress, decodeProgress, merge, codeFrom, qrSvg } from "./sync.js";
+import { initPWA, installState, onInstallChange, install } from "./pwa.js";
 
 export { esc };
 
@@ -536,6 +537,11 @@ function learn() {
     <div class="row sync-btns"><button class="btn primary small" id="sync-show" type="button">Show my QR code</button><button class="btn small" id="sync-have" type="button">I have a link</button></div>
     <div class="sync-panel" id="sync-panel" hidden></div>
   </section>
+  <section class="card sync-card app-card" id="app-card" aria-labelledby="app-h" hidden>
+    <div class="sync-ic app-ic">${icon("download", 26)}</div>
+    <div class="sync-txt"><h2 id="app-h">Use it like an app</h2><p>Install AI Skills Lab on this device. It opens in its own window, and the lessons, quizzes and AI Tutor work without internet.</p></div>
+    <div class="row sync-btns" id="app-act"></div>
+  </section>
   <h2>Your badges</h2>
   <div class="badges">${b.map((x) => `<div class="card bdg${x.on ? "" : " off"}" tabindex="0" data-tip="${esc(x.how)}">${medal(x.on)}<b>${esc(x.name)}</b><span>${x.on ? "Earned!" : esc(x.how)}</span></div>`).join("")}</div>
   <h2>Your scores</h2>
@@ -551,6 +557,7 @@ function learn() {
   <p class="center"><a class="btn${done === lessons.length ? " primary" : ""}" href="#/certificate">${done === lessons.length ? "Get your certificate" : "Certificate (unlocks at the end)"}</a></p>`, "Course map",
     `All ${lessons.length} free AI lessons from Beginner to Pro: safe AI use, what to ask, prompt engineering and more, each with a quiz.`);
   syncCard();
+  appCard();
   $("#ls").oninput = (e) => {
     const q = e.target.value.trim().toLowerCase();
     document.querySelectorAll(".lesson-card").forEach((c) => (c.hidden = !c.dataset.k.includes(q)));
@@ -563,11 +570,12 @@ function learn() {
 const certName = () => { try { return localStorage.getItem(KEY + "-name") || ""; } catch { return ""; } };
 
 // A small toast at the top of the screen
-function notify(title, text) {
+function notify(title, text, ic = "check", cls = "") {
+  document.querySelector(".note-toast")?.remove();
   const t = document.createElement("div");
-  t.className = "streak-toast note-toast";
+  t.className = "streak-toast note-toast " + cls;
   t.setAttribute("role", "status");
-  t.innerHTML = `<span class="nt-ic">${icon("check", 20)}</span><div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
+  t.innerHTML = `<span class="nt-ic">${icon(ic, 20)}</span><div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
   document.body.append(t);
   requestAnimationFrame(() => t.classList.add("on"));
   setTimeout(() => { t.classList.remove("on"); setTimeout(() => t.remove(), 600); }, 4600);
@@ -612,6 +620,42 @@ function syncCard() {
     };
     $("#sync-in").focus();
   };
+}
+
+// ----- Install as an app -----
+const IOS_STEPS = "Tap the Share button (the square with an arrow), then Add to Home Screen.";
+
+function appCard() {
+  const card = $("#app-card"), act = $("#app-act");
+  const draw = (state) => {
+    if (!card.isConnected) return off();
+    card.hidden = state === "installed" || state === "none";
+    if (state === "prompt") {
+      act.innerHTML = `<button class="btn primary small" id="app-go" type="button">${icon("download", 16)} Install the app</button>`;
+      $("#app-go").onclick = () => install().then((ok) => ok && notify("Installed!", "Find AI Skills Lab with your other apps.", "check"));
+    } else if (state === "ios") act.innerHTML = `<p class="small app-steps">${IOS_STEPS}</p>`;
+  };
+  const off = onInstallChange(draw);
+  draw(installState());
+}
+
+// The footer link appears only where installing is possible
+function footerInstall() {
+  const links = document.querySelector(".foot-links");
+  if (!links) return;
+  const a = document.createElement("a");
+  a.href = "#/learn";
+  a.className = "foot-install";
+  a.textContent = "Install the app";
+  a.onclick = (e) => {
+    const s = installState();
+    if (s === "prompt") { e.preventDefault(); install(); }
+    else if (s === "ios") { e.preventDefault(); notify("Add to Home Screen", IOS_STEPS, "download", "info"); }
+  };
+  links.append(a);
+  const show = (s) => (a.hidden = s !== "prompt" && s !== "ios");
+  onInstallChange(show);
+  show(installState());
 }
 
 async function syncPage(code) {
@@ -1243,6 +1287,12 @@ if (typeof document !== "undefined") {
   });
   tooltips();
   renderChip(progress.get()._xp);
+  initPWA({
+    onConnection: (online) => online
+      ? notify("Back online", "Everything is up to date again.", "wifi")
+      : notify("You're offline", "The course, quizzes and the AI Tutor still work.", "wifi", "info"),
+  });
+  footerInstall();
   addEventListener("resize", navIndicator);
   document.fonts?.ready.then(navIndicator);
   const rb = document.getElementById("readbar");

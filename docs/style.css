@@ -1058,6 +1058,14 @@ textarea:focus, .input:focus, .ask input:focus { outline: none; border-color: rg
   .qr-box { width: min(240px, 80%); }
 }
 
+/* ---------- Install as an app ---------- */
+.app-card { margin-top: 14px; background: linear-gradient(100deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.06) 60%), var(--card-bg); }
+.app-ic { background: linear-gradient(135deg, #0e7490, #4f46e5); }
+.app-steps { margin: 0; max-width: 36ch; color: var(--soft); }
+.note-toast.info .nt-ic { background: rgba(34, 211, 238, 0.16); color: var(--a2); }
+.note-toast.info b { color: #a5f3fc !important; }
+.foot-install { color: var(--a2) !important; }
+
 @media print {
   :root { --bg: #fff; --panel: #fff; --card-bg: #fff; --text: #111; --soft: #333; --muted: #555; --line: #ddd; --line-strong: #ccc; --a1: #5b21b6; --a2: #0e7490; color-scheme: light; }
   .strip, .top, .foot, .fab, .bg, .no-print, .readbar, .core-gl, .cursor, .cursor-dot, .scan, .boot, .buddy, .xp-pop, .streak-toast, .levelup { display: none !important; }
