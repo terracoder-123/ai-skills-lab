@@ -1764,7 +1764,7 @@ If you finish the Pro level, you'll know more about using AI safely than most pe
   {
     slug: "before-you-paste-anything",
     title: "Before you paste anything into a chatbot",
-    date: "2026-11-29",
+    date: "2026-11-18",
     body: `Here's the test I use. Before I paste something into an AI chat, I ask myself one thing: would I be fine if this showed up on a stranger's screen?
 
 If the answer is no, it doesn't go in. That rules out passwords, bank details, ID numbers and other people's private messages. It also rules out work documents my company hasn't cleared for AI tools, and that one catches people out more than anything else.
@@ -1780,7 +1780,7 @@ While you're at it, open your AI app's settings this week. Find out whether your
   {
     slug: "ask-ai-for-questions",
     title: "Ask AI for questions, not just answers",
-    date: "2026-11-29",
+    date: "2026-11-06",
     body: `When I was studying, finding answers was never the hard part. The hard part was knowing whether I actually understood something or had just read it.
 
 AI is brilliant at the first job. Used lazily, it makes the second one worse. You ask, it explains, you nod along, and an hour later it's gone.
@@ -1806,7 +1806,7 @@ One rule, though. If it's graded work, read your school's AI policy before you u
   {
     slug: "ai-will-be-confidently-wrong",
     title: "AI will be confidently wrong. Plan for it.",
-    date: "2026-11-29",
+    date: "2026-10-27",
     body: `The first time an AI tool hands you a made-up fact, it feels a bit like being lied to. The answer was fluent and specific, and it even had a reference. Then you search for the reference and it doesn't exist.
 
 That's normal behaviour, sadly. Language models are built to produce likely-sounding text. They aren't looking things up in a database of facts. Most of the time likely-sounding and true are the same thing. Sometimes they aren't, and the model has no reliable way to tell you which time this is.
@@ -1827,7 +1827,7 @@ The people who get burned are the ones who check nothing. You don't need to chec
   {
     slug: "prompting-is-clear-thinking",
     title: "Prompting is just clear thinking, written down",
-    date: "2026-11-29",
+    date: "2026-10-14",
     body: `People talk about prompt engineering like it's a secret language. Mostly it isn't. A good prompt looks a lot like a good brief you'd give a new colleague.
 
 Think about what that colleague would need. Who is this for? What do you want back, and how long should it be? What have you already tried? What should they avoid?
@@ -1853,7 +1853,7 @@ And once you get an answer, keep talking. "Make it shorter." "Give me three opti
   {
     slug: "talking-to-kids-about-ai",
     title: "Talking to kids about AI without the lecture",
-    date: "2026-11-29",
+    date: "2026-10-03",
     body: `Kids are working out AI faster than most adults I know. They're using it in homework apps, in games and on their parents' phones. The question isn't whether they'll use it. It's whether anyone talks to them about it.
 
 The worst way to start is with a list of rules. Kids switch off. What works better is curiosity. Ask them to show you what they've tried. Ask what surprised them. Ask if the AI ever got something wrong.
@@ -1875,7 +1875,7 @@ There's a printable list of family rules on the Parents & Teachers page if you w
   {
     slug: "spotting-fakes-is-a-skill",
     title: "Spotting fakes is a skill. Practise it.",
-    date: "2026-11-29",
+    date: "2026-09-21",
     body: `For a while you could spot a fake photo by its weird hands. Six fingers, melted rings, that sort of thing. That trick doesn't work reliably any more. The tools got better, and they'll keep getting better.
 
 So I've stopped relying on looking closely. It still helps sometimes, but the checks that really work are about where something came from, not what it looks like.
