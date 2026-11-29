@@ -2,9 +2,13 @@
 import assert from "node:assert/strict";
 import { lessons, levels, posts, kids } from "./docs/content.js";
 import { glossary, library, game } from "./docs/extras.js";
-import { scorePrompt, findSensitive, tutorAnswer, buildPrompt, md, badges, shuffle } from "./docs/app.js";
+import { scorePrompt, findSensitive, tutorAnswer, buildPrompt, md, badges, shuffle, esc } from "./docs/app.js";
 import { cover, NEXT, FIGS } from "./docs/visuals.js";
 import { award, levelFor, liveStreak, week, newXP } from "./docs/xp.js";
+import { POOL, challengeFor, record, answered, lastWeek, newDaily, dayNum } from "./docs/daily.js";
+import { COLORS, ITEMS, ICONS, DEFAULT_LOOK, cleanLook, wear, unlocksBetween, lookOf } from "./docs/looks.js";
+import { pack, unpack, encodeProgress, decodeProgress, merge, codeFrom } from "./docs/sync.js";
+import { DISCUSS, worksheetHtml, slidesFor } from "./docs/teach.js";
 
 // Every lesson diagram still points at a real lesson section
 for (const key of Object.keys(FIGS)) {
@@ -84,8 +88,66 @@ assert.equal(xr.state.streak, 2, "streaks cross month ends");
 assert.equal(week(xr.state, "2026-02-01").filter((d) => d.on).length, 2);
 assert.ok(award(newXP(90), 0, "2026-03-01").leveledUp, "90 XP + 10 streak bonus reaches level 2");
 
+// Daily challenge: one well-formed question per day, the same for everyone, one answer per day
+assert.equal(POOL.length, lessons.reduce((n, l) => n + l.quiz.length, 0) + game.length + lessons.length, "pool = quiz + game + prompt picks");
+for (const c of POOL) assert.ok(c.q && c.why && c.options.length >= 2 && c.answer >= 0 && c.answer < c.options.length, `bad daily item: ${c.q}`);
+assert.equal(challengeFor("2026-11-29"), challengeFor("2026-11-29"), "same day, same challenge");
+assert.notEqual(challengeFor("2026-11-29"), challengeFor("2026-11-30"), "a new challenge each day");
+assert.equal(new Set(Array.from({ length: POOL.length }, (_, i) => challengeFor(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)))).size, POOL.length, "no repeats within one cycle");
+assert.equal(dayNum("2026-03-01") - dayNum("2026-02-28"), 1);
+let dr = record(newDaily(), "2026-11-29", true);
+assert.ok(dr.fresh && answered(dr.state, "2026-11-29") === 1 && dr.state.wins === 1);
+dr = record(dr.state, "2026-11-29", false);
+assert.ok(!dr.fresh && dr.state.count === 1, "only one answer per day");
+assert.equal(lastWeek(dr.state, "2026-11-30").filter((d) => d.res === 1).length, 1);
+assert.equal(lastWeek(dr.state, "2026-11-30").length, 7);
+
+// Kai's wardrobe: one unlock per level from 2 to 10, locked items never show, one item per slot
+for (let lv = 2; lv <= 10; lv++) assert.equal(unlocksBetween(lv - 1, lv).length, 1, `level ${lv} should unlock exactly one thing`);
+for (const x of ITEMS) assert.ok(ICONS[x.id], `${x.id}: missing wardrobe icon`);
+for (const c of COLORS) assert.ok(c.level === 1 || (c.tint?.length === 2 && c.tint.every((t) => t.length === 3)), `${c.id}: bad tint`);
+assert.deepEqual(cleanLook({ color: "gold", face: "visor", head: "crown", badge: "pin" }, 6), { ...DEFAULT_LOOK, badge: "pin" }, "locked items are removed");
+assert.deepEqual(cleanLook({ color: "nope", face: "crown" }, 10), DEFAULT_LOOK, "unknown items and wrong slots are removed");
+let lk = wear(wear(DEFAULT_LOOK, "glasses"), "visor");
+assert.equal(lk.face, "visor", "a new face item replaces the old one");
+assert.equal(wear(lk, "visor").face, "", "wearing it again takes it off");
+assert.equal(lookOf({ _xp: { total: 2700 }, _kai: { color: "gold", head: "crown" } }).head, "crown");
+
+// Moving progress: the link carries everything, survives bad input, and merging keeps the best of both
+const pDays = ["2026-11-25", "2026-11-26", "2026-11-27"];
+const pA = { [lessons[0].id]: { best: 3, total: 3 }, [lessons[5].id]: { best: 1, total: 3 }, _game: { best: 15, total: 20 }, _final: { best: 7, total: 10 }, _xp: { total: 480, streak: 3, best: 3, last: "2026-11-27", days: pDays }, _daily: { days: { "2026-11-26": 1, "2026-11-27": 0 }, count: 2, wins: 1 }, _kai: { color: "mint", face: "glasses", head: "", badge: "" } };
+assert.deepEqual(unpack(pack(pA, "Sam")).p, pA, "pack/unpack round trip");
+assert.equal(unpack(pack(pA, "Sam")).name, "Sam");
+const code = await encodeProgress(pA, "");
+assert.ok(code.length < 400, "the link code stays short enough for an easy QR code");
+assert.deepEqual((await decodeProgress(code)).p, pA, "link code round trip");
+assert.equal(codeFrom(`https://ai-skills-lab-ar26.web.app/#/sync/${code}`), code);
+assert.equal(codeFrom("not a link at all"), "");
+await assert.rejects(decodeProgress("zzzz!!"), "rejects junk");
+const evil = unpack({ v: 1, l: "9x" + "-".repeat(30), g: [1e9, 5], x: [1e12, -4, "a", [20000, 1, 1]], k: ["<img>", 7] }).p;
+assert.ok(evil[lessons[0].id].best <= lessons[0].quiz.length && !evil[lessons[1].id], "lesson scores are capped and checked");
+assert.ok(evil._game.best <= evil._game.total && evil._xp.total <= 1e6 && evil._xp.streak === 0, "numbers are capped");
+assert.equal(evil._kai.face, "", "non-text values are dropped");
+const pB = { [lessons[0].id]: { best: 2, total: 3 }, [lessons[5].id]: { best: 3, total: 3 }, _xp: { total: 300, streak: 1, best: 1, last: "2026-11-28", days: ["2026-11-28"] }, _daily: { days: { "2026-11-27": 1, "2026-11-28": 1 }, count: 2, wins: 2 } };
+const mAB = merge(pA, pB);
+assert.equal(mAB[lessons[0].id].best, 3);
+assert.equal(mAB[lessons[5].id].best, 3);
+assert.equal(mAB._xp.total, 480, "XP takes the larger total, never the sum");
+assert.equal(mAB._xp.streak, 4, "the streak is rebuilt from both devices' days");
+assert.equal(mAB._daily.days["2026-11-27"], 1, "a right answer on either device counts");
+assert.equal(mAB._kai.color, "mint");
+assert.deepEqual(merge(mAB, mAB), mAB, "adding the same progress twice changes nothing");
+
+// Teacher pack: two discussion questions per lesson, and every worksheet and deck renders
+for (const l of lessons) {
+  assert.equal(DISCUSS[l.id]?.length, 2, `${l.id}: needs 2 discussion questions`);
+  const ws = worksheetHtml(l, "example.org");
+  assert.ok(ws.includes("Answer key") && l.quiz.every((q) => ws.includes(esc(q.q))), `${l.id}: worksheet is missing parts`);
+  assert.ok(slidesFor(l, md).filter((s) => s.reveal).length === l.quiz.length + 1, `${l.id}: slides need one reveal per question plus the prompt pair`);
+}
+
 // No emojis anywhere in the site code or content (owner wants a professional look)
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 
 // SEO pages are up to date (run `node build.mjs` after any content change)
 const sitemap = readFileSync(new URL("./docs/sitemap.xml", import.meta.url), "utf8");
@@ -94,7 +156,18 @@ for (const p of posts) assert.ok(sitemap.includes(`/blog/${p.slug}/`) && existsS
 const home = readFileSync(new URL("./docs/index.html", import.meta.url), "utf8");
 assert.ok(home.includes('"@type":"Course"') && home.includes(`lesson/${lessons.at(-1).id}/`) && home.includes(`"courseWorkload":"PT${lessons.reduce((n, l) => n + l.mins, 0)}M"`), "home page SEO block is stale, run node build.mjs");
 assert.ok(home.includes('name="google-site-verification"'), "Search Console verification tag removed from index.html; keep it or the site loses verification");
-for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js"]) {
+// Offline app: every file the service worker saves exists (or installing fails), and every module is saved
+const swSrc = readFileSync(new URL("./docs/sw.js", import.meta.url), "utf8");
+const precache = JSON.parse(swSrc.match(/^const PRECACHE = (.*); \/\/ build:precache$/m)[1]);
+for (const f of precache) assert.ok(f === "./" || existsSync(new URL("./docs/" + f, import.meta.url)), `sw.js saves ${f}, which doesn't exist: run node build.mjs`);
+for (const f of readdirSync(new URL("./docs/", import.meta.url)).filter((f) => f.endsWith(".js") && f !== "sw.js"))
+  assert.ok(precache.includes(f), `${f} isn't saved for offline use: run node build.mjs`);
+const manifest = JSON.parse(readFileSync(new URL("./docs/manifest.webmanifest", import.meta.url), "utf8"));
+for (const i of manifest.icons) assert.ok(existsSync(new URL("./docs/" + i.src, import.meta.url)), `manifest icon ${i.src} is missing`);
+assert.ok(manifest.icons.some((i) => i.sizes === "512x512") && manifest.icons.some((i) => i.sizes === "192x192"), "install needs 192px and 512px icons");
+assert.ok(home.includes('rel="manifest"'), "index.html must link the manifest");
+
+for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest"]) {
   const hit = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8").replace(/©/g, "").match(/\p{Extended_Pictographic}/u);
   assert.ok(!hit, `${f}: contains emoji ${hit}`);
 }

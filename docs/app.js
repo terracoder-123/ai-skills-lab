@@ -9,6 +9,7 @@ import { XP_RIGHT, XP_TRY, KINDS, challengeFor, answered, record, lastWeek, msTo
 import { COLORS, ITEMS, ICONS, lookOf, wear, isWorn, unlocksBetween, nextUnlock } from "./looks.js";
 import { encodeProgress, decodeProgress, merge, codeFrom, qrSvg } from "./sync.js";
 import { initPWA, installState, onInstallChange, install } from "./pwa.js";
+import { indexHtml, worksheetHtml, slidesFor } from "./teach.js";
 
 export { esc };
 
@@ -313,7 +314,7 @@ async function runDemo() {
 
 const AUDIENCE = [
   ["student", "Kids and students", "Simple words, a robot helper called Bit, a tutor called Kai, read-aloud and fun games."],
-  ["users", "Parents and teachers", "Family rules, conversation starters and ready-made classroom activities."],
+  ["users", "Parents and teachers", "Family rules, conversation starters, and a free worksheet and slide deck for every lesson."],
   ["briefcase", "Adults and professionals", "Prompt engineering, templates, workflows and using AI safely at work."],
 ];
 const RULES = [
@@ -1178,8 +1179,108 @@ function post(slug) {
 // ----- Parents & teachers -----
 function parentsPage() {
   view(`${head(parents.title, parents.lead, "family", "Parents and teachers")}
+    <a class="card teach-promo no-print" href="#/teach"><span class="sync-ic">${icon("slides", 26)}</span><span><b>Teacher pack</b><small>A printable worksheet with an answer key, and slides to present, for every one of the ${lessons.length} lessons. Free.</small></span><span class="arr">→</span></a>
     <article class="lesson doc">${md(parents.body)}<p class="no-print"><button class="btn" id="pp" type="button">Print this page</button></p></article>`, "Parents & teachers", parents.lead);
   $("#pp").onclick = () => print();
+}
+
+// ----- Teacher pack: worksheets and slides -----
+const SITE_HOST = "ai-skills-lab-ar26.web.app";
+
+function teachIndex() {
+  view(indexHtml(head), "Teacher pack", `Free printable AI safety worksheets and classroom slides for all ${lessons.length} lessons, with answer keys. No sign-up.`);
+}
+
+function worksheet(id) {
+  const l = lessons.find((x) => x.id === id);
+  if (!l) return notFound();
+  view(worksheetHtml(l, SITE_HOST), `Worksheet: ${l.title}`, `A free printable worksheet for the lesson "${l.title}": a quiz, a prompt activity, discussion questions and an answer key.`);
+  $("#ws-print").onclick = () => print();
+}
+
+function slidesPage(id) {
+  const l = lessons.find((x) => x.id === id);
+  if (!l) return notFound();
+  const S = slidesFor(l, md);
+  view(`
+  <div class="deck" id="deck" role="region" aria-roledescription="slide deck" aria-label="Slides: ${esc(l.title)}">
+    <div class="deck-stage" id="d-stage">${S.map((s, n) => `<section class="slide ${s.cls}" data-reveal="${!!s.reveal}" aria-label="Slide ${n + 1} of ${S.length}"${n ? " hidden" : ""}><div class="slide-in">${s.html}</div></section>`).join("")}</div>
+    <div class="deck-bar">
+      <a class="btn small ghost" href="#/teach" aria-label="Close the slides">${icon("x", 16)}</a>
+      <span class="deck-title">${esc(l.title)}</span>
+      <button class="btn small primary" id="d-reveal" type="button" hidden>Reveal</button>
+      <button class="btn small ghost" id="d-prev" type="button" aria-label="Previous slide">←</button>
+      <span class="deck-n" id="d-n" aria-live="polite"></span>
+      <button class="btn small ghost" id="d-next" type="button" aria-label="Next slide">→</button>
+      <button class="btn small ghost d-wide" id="d-full" type="button">Full screen</button>
+      <button class="btn small ghost d-wide" id="d-print" type="button">${icon("print", 16)} Print</button>
+    </div>
+    <div class="deck-progress" aria-hidden="true"><i id="d-bar"></i></div>
+  </div>`, `Slides: ${l.title}`, `Free classroom slides for the AI lesson "${l.title}", with quiz questions to reveal and discussion questions.`);
+  document.body.classList.add("deck-on");
+  const deck = $("#deck"), slides = [...deck.querySelectorAll(".slide")];
+  let at = 0;
+  // shrink the text on a slide until it fits the screen
+  const fit = (s) => {
+    const inner = s.querySelector(".slide-in");
+    let k = 1;
+    inner.style.setProperty("--k", k);
+    while (inner.scrollHeight > s.clientHeight - 8 && k > 0.5) inner.style.setProperty("--k", (k -= 0.05).toFixed(2));
+  };
+  const go = (n) => {
+    at = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => (s.hidden = k !== at));
+    const s = slides[at];
+    fit(s);
+    $("#d-n").textContent = `${at + 1} / ${slides.length}`;
+    $("#d-bar").style.width = ((at + 1) / slides.length) * 100 + "%";
+    $("#d-reveal").hidden = s.dataset.reveal !== "true" || s.classList.contains("shown");
+    $("#d-prev").disabled = at === 0;
+    $("#d-next").disabled = at === slides.length - 1;
+  };
+  const reveal = () => {
+    const s = slides[at];
+    if (s.dataset.reveal !== "true") return;
+    s.classList.add("shown");
+    $("#d-reveal").hidden = true;
+    fit(s);
+  };
+  const full = () => (document.fullscreenElement ? document.exitFullscreen() : deck.requestFullscreen?.())?.catch?.(() => {});
+  $("#d-prev").onclick = () => go(at - 1);
+  $("#d-next").onclick = () => go(at + 1);
+  $("#d-reveal").onclick = reveal;
+  $("#d-full").onclick = full;
+  $("#d-print").onclick = () => {
+    const st = document.createElement("style");
+    st.textContent = "@page { size: landscape; margin: 10mm; }";
+    document.head.append(st);
+    slides.forEach((s) => s.classList.add("shown"));
+    print();
+    st.remove();
+  };
+  const onKey = (e) => {
+    if (!deck.isConnected) return removeEventListener("keydown", onKey);
+    if (e.target.closest?.("input, textarea")) return;
+    const k = e.key;
+    if (["ArrowRight", "PageDown", " "].includes(k)) { e.preventDefault(); go(at + 1); }
+    else if (["ArrowLeft", "PageUp"].includes(k)) { e.preventDefault(); go(at - 1); }
+    else if (k === "Home") go(0);
+    else if (k === "End") go(slides.length - 1);
+    else if (k === "r" || k === "R" || k === "Enter") reveal();
+    else if (k === "f" || k === "F") full();
+  };
+  addEventListener("keydown", onKey);
+  let x0 = null;
+  $("#d-stage").addEventListener("pointerdown", (e) => (x0 = e.clientX));
+  $("#d-stage").addEventListener("pointerup", (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 50) go(at + (dx < 0 ? 1 : -1));
+  });
+  const onResize = () => (deck.isConnected ? fit(slides[at]) : removeEventListener("resize", onResize));
+  addEventListener("resize", onResize);
+  go(0);
 }
 
 // ----- Certificate -----
@@ -1239,12 +1340,17 @@ const routes = [
   [/^#\/blog$/, blog, "blog"],
   [/^#\/blog\/([\w-]+)$/, post, "blog"],
   [/^#\/parents$/, parentsPage, "parents"],
+  [/^#\/teach$/, teachIndex, "parents"],
+  [/^#\/teach\/([\w-]+)$/, worksheet, "parents"],
+  [/^#\/teach\/([\w-]+)\/slides$/, slidesPage, "parents"],
 ];
 
 function render() {
   core?.destroy();
   core = null;
   buddy.hide();
+  document.body.classList.remove("deck-on");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   const h = location.hash;
   const hit = routes.find(([re]) => re.test(h));
   hit ? hit[1](h.match(hit[0])[1]) : notFound();

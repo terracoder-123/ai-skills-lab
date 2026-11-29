@@ -43,7 +43,7 @@ export function unpack(o) {
   const p = {};
   lessons.forEach((l, i) => {
     const c = o.l[i];
-    if (c && c !== "-") p[l.id] = { best: Math.min(num(Number(c), 9), l.quiz.length), total: l.quiz.length };
+    if (/^[0-9]$/.test(c || "")) p[l.id] = { best: Math.min(Number(c), l.quiz.length), total: l.quiz.length };
   });
   const score = (a) => { const total = num(a?.[1], 100); return total ? { best: Math.min(num(a[0], 100), total), total } : null; };
   if (o.g && score(o.g)) p._game = score(o.g);
