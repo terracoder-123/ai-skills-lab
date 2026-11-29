@@ -3,8 +3,11 @@
 // pointer, nods and tilts, a waving forearm, a jaw that drops when he talks, and happy hops. The
 // fragment shader adds blinks, eyes that follow the pointer and a talking mouth (a sprite cut from a
 // second render, assets/guide-mouth.webp). The plain picture stays as the fallback.
-// Used in the home hero, as the AI Tutor's avatar and as the corner buddy (buddy.js).
+// Kai wears the look chosen in his wardrobe (looks.js): a recoloured hoodie and accessories painted in
+// the picture's own pixels, so they bend with him. With reduced motion he is drawn still.
+// Used in the home hero, as the AI Tutor's avatar, as the corner buddy (buddy.js) and in the wardrobe.
 import { input, onFrame } from "./fx.js";
+import { currentLook, paint, tintOf, hasAccessories } from "./looks.js";
 
 const IMG = [467, 1140];
 // The canvas area, in image pixels: full body (room to wave and hop) or head and shoulders
@@ -66,11 +69,12 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform sampler2D uTex, uMouthTex;
+uniform sampler2D uTex, uMouthTex, uAccTex, uMaskTex;
 uniform vec2 uImg, uLook;
-uniform float uBlink, uMouth, uMouthTop;
+uniform float uBlink, uMouth, uMouthTop, uAcc, uTintOn;
 uniform vec4 uE0, uE1, uMouthRect; // eyes: centre and radii; mouth sprite rectangle
 uniform vec3 uL0, uL1;             // upper lid, lower lid, top of the lid skin
+uniform vec3 uTintA, uTintB;       // hoodie colour for the darkest and brightest fabric
 varying vec2 vUv;
 vec2 eye(vec2 px, vec4 e, vec3 l) {
   // the iris follows the pointer inside the eye white
@@ -89,6 +93,15 @@ vec2 eye(vec2 px, vec4 e, vec3 l) {
 void main() {
   vec2 px = eye(eye(vUv * uImg, uE0, uL0), uE1, uL1);
   vec4 c = texture2D(uTex, px / uImg);
+  if (uTintOn > 0.5 && c.a > 0.004) {
+    // recolour the hoodie, keeping its folds and shading
+    float m = texture2D(uMaskTex, px / uImg).r;
+    if (m > 0.004) {
+      vec3 rgb = c.rgb / c.a;
+      vec3 col = mix(uTintA, uTintB, smoothstep(0.03, 0.5, dot(rgb, vec3(0.299, 0.587, 0.114))));
+      c.rgb = mix(rgb, col, m) * c.a;
+    }
+  }
   if (uMouth > 0.01) {
     // the open-mouth sprite, opened downward from the upper lip by uMouth
     vec2 q = (px - uMouthRect.xy) / uMouthRect.zw;
@@ -97,6 +110,11 @@ void main() {
       vec4 m = texture2D(uMouthTex, q) * smoothstep(0.0, 0.35, uMouth);
       c = m + c * (1.0 - m.a);
     }
+  }
+  if (uAcc > 0.5) {
+    // accessories, sampled before the eye warp so glasses don't blink
+    vec4 a = texture2D(uAccTex, vUv);
+    c = a + c * (1.0 - a.a);
   }
   gl_FragColor = c;
 }`;
@@ -117,9 +135,22 @@ function program(gl) {
   return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
 }
 
-function texture(gl, unit, source, mip) {
+// A power-of-two canvas in the picture's pixel space, so WebGL 1 can mipmap it (crisp when drawn small)
+function potCanvas(draw) {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 1024;
+  const ctx = c.getContext("2d");
+  ctx.setTransform(512 / IMG[0], 0, 0, 1024 / IMG[1], 0, 0);
+  draw(ctx);
+  return c;
+}
+
+function texture(gl, unit, source, mip, old) {
+  if (old) gl.deleteTexture(old);
+  const tex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0 + unit);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   if (source) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
@@ -128,13 +159,30 @@ function texture(gl, unit, source, mip) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return tex;
 }
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+// Every Kai on the page, so a wardrobe change shows up on all of them at once
+const live = new Set();
+export function setLook(look) {
+  for (const k of live) k(look);
+}
+
+// The hoodie mask is shared by every Kai and only downloaded once a colour is chosen
+let maskImg = null;
+const loadMask = () => (maskImg ||= new Promise((ok, no) => {
+  const i = new Image();
+  i.onload = () => ok(i);
+  i.onerror = no;
+  i.src = "assets/guide-hoodie.webp";
+}));
+
 // root holds .kai-stage (canvas + fallback picture) and an optional .guide-say speech bubble.
 // tips: lines to rotate through in the bubble, or false for a quiet guide that speaks when asked.
-export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true } = {}) {
+// still: draw him without any movement (for reduced motion); he still wears his look and talks in text.
+export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true, still = false } = {}) {
   const stage = root.querySelector(".kai-stage") || root;
   const img = stage.querySelector(".guide-img");
   const bubble = root.querySelector(".guide-say"), say = bubble?.querySelector("span");
@@ -143,9 +191,10 @@ export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true 
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true });
   const prog = gl && program(gl);
   if (!prog) return null;
+  let gone = false, dirty = true; // dirty: a still Kai only redraws when something changed
   stage.prepend(canvas);
   gl.useProgram(prog);
-  const U = Object.fromEntries(["uView", "uImg", "uLook", "uT", "uWave", "uBreath", "uHop", "uSquash", "uSway", "uNod", "uTilt", "uJaw", "uTex", "uMouthTex", "uBlink", "uMouth", "uMouthTop", "uE0", "uE1", "uMouthRect", "uL0", "uL1"].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const U = Object.fromEntries(["uView", "uImg", "uLook", "uT", "uWave", "uBreath", "uHop", "uSquash", "uSway", "uNod", "uTilt", "uJaw", "uTex", "uMouthTex", "uAccTex", "uMaskTex", "uBlink", "uMouth", "uMouthTop", "uAcc", "uTintOn", "uTintA", "uTintB", "uE0", "uE1", "uMouthRect", "uL0", "uL1"].map((n) => [n, gl.getUniformLocation(prog, n)]));
   gl.uniform4f(U.uView, ...view);
   gl.uniform2f(U.uImg, ...IMG);
   EYES.forEach(([cx, cy, rx, ry, lid, low, skin], i) => {
@@ -156,6 +205,8 @@ export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true 
   gl.uniform1f(U.uMouthTop, MOUTH[4]);
   gl.uniform1i(U.uTex, 0);
   gl.uniform1i(U.uMouthTex, 1);
+  gl.uniform1i(U.uAccTex, 2);
+  gl.uniform1i(U.uMaskTex, 3);
 
   // a 46 x 112 grid over the picture: fine enough for smooth bends
   const NX = 46, NY = 112;
@@ -178,26 +229,50 @@ export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true 
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   let ready = false;
-  texture(gl, 1, null, false); // placeholder until the mouth sprite arrives
+  let mouthTex = texture(gl, 1, null, false); // placeholder until the mouth sprite arrives
   const mouthImg = new Image();
-  mouthImg.onload = () => texture(gl, 1, mouthImg, false);
+  mouthImg.onload = () => { if (!gone) { mouthTex = texture(gl, 1, mouthImg, false, mouthTex); dirty = true; } };
   mouthImg.src = "assets/guide-mouth.webp";
   const upload = () => {
-    // a power-of-two copy so WebGL 1 can mipmap it (crisp when drawn smaller than the source)
-    const pot = document.createElement("canvas");
-    pot.width = 512;
-    pot.height = 1024;
-    pot.getContext("2d").drawImage(img, 0, 0, 512, 1024);
-    texture(gl, 0, pot, true);
-    ready = true;
+    if (gone) return;
+    texture(gl, 0, potCanvas((ctx) => ctx.drawImage(img, 0, 0, IMG[0], IMG[1])), true);
+    ready = dirty = true;
   };
   img.complete && img.naturalWidth ? upload() : img.addEventListener("load", upload, { once: true });
+
+  // ----- the look from Kai's wardrobe -----
+  let accTex = texture(gl, 2, null, false), maskTex = texture(gl, 3, null, false), lookId = "";
+  let maskReady = false;
+  const applyLook = (look) => {
+    const id = JSON.stringify(look);
+    if (gone || id === lookId) return;
+    lookId = id;
+    const acc = hasAccessories(look);
+    if (acc) accTex = texture(gl, 2, potCanvas((ctx) => paint(ctx, look)), true, accTex);
+    gl.uniform1f(U.uAcc, acc ? 1 : 0);
+    const tint = tintOf(look);
+    gl.uniform1f(U.uTintOn, tint && maskReady ? 1 : 0);
+    if (tint) {
+      gl.uniform3f(U.uTintA, ...tint[0].map((v) => v / 255));
+      gl.uniform3f(U.uTintB, ...tint[1].map((v) => v / 255));
+      if (!maskReady) loadMask().then((m) => {
+        if (gone) return;
+        maskTex = texture(gl, 3, potCanvas((ctx) => ctx.drawImage(m, 0, 0, IMG[0], IMG[1])), true, maskTex);
+        maskReady = dirty = true;
+        if (lookId === id) gl.uniform1f(U.uTintOn, 1);
+      }).catch(() => {});
+    }
+    dirty = true;
+  };
+  live.add(applyLook);
+  applyLook(currentLook());
 
   const fit = () => {
     const r = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(r.width * dpr));
     canvas.height = Math.max(1, Math.round(r.height * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
+    dirty = true;
   };
   const ro = new ResizeObserver(fit);
   ro.observe(stage);
@@ -212,7 +287,7 @@ export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true 
   let waveFrom = hello ? 0.9 : -9, waveTo = hello ? 3.1 : -9, nextWave = tips ? 11 : Infinity, waveEnv = 0;
   let hops = [], nodT = -1, tiltT = -1, lookHold = null, lookUntil = 0, lastHop = "";
   let talking = false, talkUntil = 0, mouth = 0, mouthTo = 0, nextSyl = 0;
-  let tip = 0, tipAt = tips ? 1.4 : Infinity, quietAt = Infinity, typed = 0, text = say?.textContent || "";
+  let tip = 0, tipAt = tips ? 1.4 : Infinity, quietAt = Infinity, text = say?.textContent || "", typed = still ? text.length : 0;
   const look = { x: 0, y: 0 };
 
   const wave = (secs = 1.8) => { if (t > waveTo - 0.3) { waveFrom = t; waveTo = t + secs; } };
@@ -220,8 +295,8 @@ export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true 
   const show = (msg, secs = 4.5) => {
     if (!say) return;
     text = msg;
-    typed = 0;
-    say.textContent = "";
+    typed = still ? msg.length : 0; // a still Kai shows the whole line at once
+    say.textContent = still ? msg : "";
     bubble.classList.remove("quiet");
     talkUntil = Math.max(talkUntil, t + msg.length / 34 + 0.25); // he talks while the words appear
     if (tips) tipAt = t + Math.max(7.5, secs + 3);
@@ -236,6 +311,11 @@ export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true 
   const off = onFrame((dt) => {
     if (!root.isConnected) return destroy();
     if (!ready || !visible || document.hidden) return;
+    if (still) {
+      if (!dirty) return;
+      dt = 0; // no movement at all: the pose, eyes and mouth stay at rest
+    }
+    dirty = false;
     t += dt;
     // blinks every few seconds, sometimes twice
     if (blinkT < 0 && (blinkIn -= dt) <= 0) blinkT = 0;
@@ -309,10 +389,10 @@ export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true 
     if (!shown) { shown = true; root.classList.add("gl-on"); }
   });
 
-  let gone = false;
   function destroy() {
     if (gone) return;
     gone = true;
+    live.delete(applyLook);
     off();
     ro.disconnect();
     io.disconnect();

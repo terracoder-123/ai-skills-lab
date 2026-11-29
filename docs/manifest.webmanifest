@@ -1,0 +1,23 @@
+{
+  "name": "AI Skills Lab",
+  "short_name": "AI Skills Lab",
+  "description": "A free course on using AI safely and writing better prompts, from Beginner to Pro. Works offline.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Daily challenge", "url": "./#/daily", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Course map", "url": "./#/learn", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ask Kai", "url": "./#/tutor", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

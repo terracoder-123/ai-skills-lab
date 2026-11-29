@@ -1,7 +1,8 @@
 // Generates crawlable, shareable HTML pages for search engines from the course content.
 // Run after any content change:  node build.mjs   (then node test.mjs, then deploy)
 // ponytail: pages for deleted lessons/posts are not removed; delete their folders by hand if that ever happens.
-import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { AUTHOR, AUTHOR_URL, levels, lessons, posts, kids } from "./docs/content.js";
 import { glossary, parents } from "./docs/extras.js";
 import { esc, md, simBlock } from "./docs/app.js";
@@ -26,7 +27,7 @@ function footer(pre) {
     <div class="wrap">
       ${lessonLinks(pre)}
       <nav class="foot-links" aria-label="Footer">
-        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}#/library">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/blog">Blog</a>
+        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}#/library">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/blog">Blog</a>
       </nav>
       <p class="muted small">Free to use. Lessons are general guidance, not professional advice.</p>
     </div>
@@ -62,6 +63,8 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <meta property="og:image" content="${image}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#050816">
+  <link rel="manifest" href="${pre}manifest.webmanifest">
+  <link rel="apple-touch-icon" href="${pre}assets/apple-touch-icon.png">
   ${FAVICON}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -174,8 +177,9 @@ urls.push(page({
   title: "AI safety for parents and teachers",
   desc: parents.lead,
   schema: [{ "@type": "Article", headline: parents.title, description: parents.lead, author, inLanguage: "en" }],
-  body: () => `
+  body: (pre) => `
     <section class="page-head with-art"><div><p class="eyebrow" data-decode>Parents and teachers</p><h1 class="split">${parents.title}</h1><p class="lead">${parents.lead}</p></div><div class="head-art">${ART.family}</div></section>
+    <a class="card teach-promo" href="${pre}#/teach"><span><b>Teacher pack</b><small>A printable worksheet with an answer key, and slides to present, for every one of the ${lessons.length} lessons. Free.</small></span><span class="arr">→</span></a>
     <article class="lesson doc">${md(parents.body)}</article>`,
 }));
 
@@ -199,4 +203,19 @@ index = swap(index, "seo:jsonld", "\n  " + homeSchema.map(ld).join("\n  ") + "\n
 index = swap(index, "seo:lessons", lessonLinks(""));
 writeFileSync(new URL("index.html", DOCS), index);
 
-console.log(`built ${urls.length - 1} pages + sitemap.xml (${urls.length} URLs) + robots.txt`);
+// Offline app: the files the service worker saves when it installs (the app shell, its modules, the 3D
+// and QR libraries and Kai's pictures), and a version that changes whenever any of them does.
+// Other pages are saved the first time they're visited. App icons aren't needed offline.
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(new URL(e.name + "/", dir)) : [new URL(e.name, dir).href.slice(DOCS.href.length)]));
+export const SHELL = walk(DOCS)
+  .filter((p) => /\.(js|css|webp|png|webmanifest)$/.test(p) && !/(^|\/)(sw\.js|og-image\.png|icon-[\w-]+\.png|apple-touch-icon\.png)$/.test(p))
+  .sort();
+const hash = createHash("sha256");
+for (const p of ["index.html", ...SHELL]) hash.update(p).update(readFileSync(new URL(p, DOCS)));
+const version = hash.digest("hex").slice(0, 12);
+const sw = readFileSync(new URL("sw.js", DOCS), "utf8")
+  .replace(/^const VERSION = .*\/\/ build:version$/m, `const VERSION = "${version}"; // build:version`)
+  .replace(/^const PRECACHE = .*\/\/ build:precache$/m, `const PRECACHE = ${JSON.stringify(["./", ...SHELL])}; // build:precache`);
+writeFileSync(new URL("sw.js", DOCS), sw);
+
+console.log(`built ${urls.length - 1} pages + sitemap.xml (${urls.length} URLs) + robots.txt, and sw.js (${SHELL.length + 1} files saved for offline, version ${version})`);

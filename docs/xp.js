@@ -6,6 +6,7 @@
 //   +10 for every quiz answer you get right that beats your best score on that lesson or challenge
 //   +50 the first time you pass a lesson, +50 the first time you become Challenge champion
 //   +5 for every Safe or Not round that beats your best, +30 the first time you earn the Safety star
+//   +20 for a right answer in the daily challenge, +5 for a wrong one (one answer per day)
 //   Daily streak: the first activity of each day adds 10 XP per streak day (up to 70)
 
 export const TITLES = ["Curious Beginner", "Safe Explorer", "Prompt Apprentice", "Fact Checker", "Prompt Crafter", "AI Navigator", "Workflow Builder", "AI Mentor", "AI Pro", "AI Legend"];
@@ -20,7 +21,7 @@ export function levelFor(xp) {
 }
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const shiftDay = (key, by) => { const [y, m, d] = key.split("-").map(Number); return dayKey(new Date(y, m - 1, d + by)); };
+export const shiftDay = (key, by) => { const [y, m, d] = key.split("-").map(Number); return dayKey(new Date(y, m - 1, d + by)); };
 
 export const newXP = (total = 0) => ({ total, streak: 0, best: 0, last: null, days: [] });
 
@@ -90,6 +91,7 @@ export function xpCard(s) {
       <h2>${lv.title}</h2>
       <div class="xp-bar" role="progressbar" aria-valuemin="${lv.from}" aria-valuemax="${lv.to}" aria-valuenow="${lv.xp}" aria-label="XP towards the next level"><i style="width:${(frac(lv) * 100).toFixed(1)}%"></i></div>
       <p class="small muted"><b data-count="${lv.xp}">${lv.xp}</b> XP · ${toNext} XP to Level ${lv.level + 1}, ${lv.next}</p>
+      <a class="btn small xp-ward" href="#/kai">Kai's wardrobe <span class="arr">→</span></a>
     </div>
     <div class="xp-streak">
       <div class="xp-flame big${streak ? "" : " out"}">${FLAME}<b>${streak}</b></div>
@@ -101,6 +103,7 @@ export function xpCard(s) {
         <li><b>+10</b> for each quiz answer that beats your best score on a lesson or the Final Challenge</li>
         <li><b>+50</b> the first time you pass a lesson, and the first time you become Challenge champion</li>
         <li><b>+5</b> for each Safe or Not round that beats your best, and <b>+30</b> for the Safety star</li>
+        <li><b>+20</b> for a right answer in the daily challenge, and <b>+5</b> for having a go</li>
         <li><b>Daily streak:</b> your first activity each day adds 10 XP per streak day, up to 70</li>
       </ul>
     </details>
@@ -147,8 +150,8 @@ export function streakToast(r) {
   setTimeout(() => { t.classList.remove("on"); setTimeout(() => t.remove(), 600); }, 4200);
 }
 
-// Full-screen celebration when you reach a new level
-export function levelUp(lv, onOpen) {
+// Full-screen celebration when you reach a new level; extra: HTML shown above the button (new unlocks)
+export function levelUp(lv, onOpen, extra = "") {
   document.querySelector(".levelup")?.remove();
   const before = document.activeElement;
   const o = document.createElement("div");
@@ -163,9 +166,11 @@ export function levelUp(lv, onOpen) {
       <p class="lu-kicker">Level up!</p>
       <h2 id="lu-title">${lv.title}</h2>
       <p class="lu-text">You reached Level ${lv.level} with ${lv.xp} XP.${lv.level < 10 ? ` Next up: ${lv.next} at ${lv.to} XP.` : " That's the top level!"}</p>
+      ${extra}
       <button class="btn primary big" type="button">Keep going <span class="arr">→</span></button>
     </div>`;
   document.body.append(o);
+  o.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => close()));
   const close = () => {
     o.classList.remove("on");
     removeEventListener("keydown", onKey);

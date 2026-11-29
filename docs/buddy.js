@@ -1,6 +1,6 @@
 // Kai as a corner buddy: he pops in to cheer when you pass, encourage you after a miss, react to
-// game answers, and talk along when a lesson is read aloud. The rig (guide.js) loads on first use;
-// with reduced motion, or without WebGL, the still picture and speech bubble appear instead.
+// game answers, and talk along when a lesson is read aloud. The rig (guide.js) loads on first use and
+// draws him still with reduced motion; without WebGL the plain picture and speech bubble appear instead.
 import { reduced } from "./fx.js";
 import { icon } from "./visuals.js";
 
@@ -19,11 +19,9 @@ function ensure() {
     <button class="buddy-x" type="button" tabindex="-1" aria-label="Hide Kai">${icon("x", 14)}</button>`;
   document.body.append(el);
   el.querySelector(".buddy-x").onclick = (e) => { e.stopPropagation(); hide(); };
-  ready = reduced()
-    ? Promise.resolve(null)
-    : import("./guide.js")
-      .then((m) => (kai = m.mountGuide(el.querySelector(".kai"), { view: m.VIEWS.bust, tips: false, hello: false })))
-      .catch(() => null);
+  ready = import("./guide.js")
+    .then((m) => (kai = m.mountGuide(el.querySelector(".kai"), { view: m.VIEWS.bust, tips: false, hello: false, still: reduced() })))
+    .catch(() => null);
 }
 
 function show() {

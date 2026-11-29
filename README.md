@@ -14,6 +14,11 @@ Developed by **[Althaf Rismy](https://terracoder-123.github.io/)**.
 - An offline AI tutor, Kai, who answers from the course content in the browser and can read his answers aloud (his mouth moves as he talks)
 - Kai also pops into the corner to celebrate passed quizzes, encourage you after a miss, react to Safe or Not answers and read lessons along with you
 - XP, daily streaks and 10 XP levels, with a header chip, a dashboard card, flying "+XP" pops, streak toasts and a level-up celebration
+- A daily challenge: one question a day, the same for everyone, drawn from 116 quiz, Safe or Not and prompt-pick questions, worth bonus XP
+- Kai's wardrobe: every level unlocks a hoodie colour or an accessory (glasses, headphones, star pin, holo visor, crown), and Kai wears it everywhere on the site
+- Move progress to another device with a QR code or link, with no account: the progress travels inside the link and is merged on the other device
+- Installable as an app (Android, iPhone, desktop) that works offline
+- A teacher pack: a printable worksheet with an answer key, and a slide deck to present, for every lesson
 - Progress dashboard with badges and charts, plus a printable certificate
 - Blog posts and a Parents & Teachers page
 - SEO: a crawlable page for every lesson, post, the glossary and the Parents page, with canonical URLs, Open Graph tags, schema.org data, `sitemap.xml` and `robots.txt`
@@ -23,7 +28,7 @@ No accounts, no tracking, no backend. Progress is saved in the visitor's browser
 ## Workflow
 
 ```
-node build.mjs      # regenerate SEO pages, sitemap and home-page schema after any content change
+node build.mjs      # regenerate SEO pages, sitemap, home-page schema and the offline file list in sw.js after any change
 node test.mjs       # content, logic and SEO checks
 firebase deploy --only hosting
 git push            # GitHub Pages updates from docs/ on main
@@ -50,5 +55,11 @@ A dark neon theme with real-time animation. Everything degrades gracefully: with
 - `docs/guide.js`: Kai, the animated guide, a WebGL puppet rig over one picture (`docs/assets/guide.webp`). He breathes, sways, waves, blinks, nods, tilts his head, hops, follows the pointer with his eyes and talks with a mouth sprite (`docs/assets/guide-mouth.webp`). The same rig is used in the hero, as the tutor's avatar and as the corner buddy. The rig points (eyes, mouth, elbow, head) are pixel positions in that picture, so update them if you replace it
 - `docs/buddy.js`: Kai in the corner, reacting to quizzes and the game and talking along with read-aloud
 - `docs/xp.js`: XP, daily streaks and levels. The rules are at the top of the file, and `test.mjs` checks the logic. Progress is saved in the visitor's browser with the rest of their progress
+- `docs/store.js`: where progress is kept (one object in localStorage)
+- `docs/daily.js`: the daily challenge. Which question each day gets, and the one-answer-per-day record
+- `docs/looks.js`: Kai's wardrobe. What unlocks at each level, and the accessories, drawn with Canvas 2D in the pixel space of `docs/assets/guide.webp`. Hoodie colours recolour the pixels marked in `docs/assets/guide-hoodie.webp`, keeping the shading
+- `docs/sync.js`: moving progress between devices. It packs and compresses progress into the link (after the `#`, so it never reaches a server), and merges it on the other device. The QR code comes from `docs/vendor/uqr/` (uqr 0.1.2, MIT)
+- `docs/pwa.js`, `docs/sw.js`, `docs/manifest.webmanifest`: install as an app and offline use. The service worker fetches fresh files first and falls back to saved copies offline. `build.mjs` writes its file list and version
+- `docs/teach.js`: the teacher pack (worksheets, answer keys, slides and two discussion questions per lesson)
 - `docs/vendor/three/`: Three.js 0.165.0 (MIT) and the bloom passes, served locally, with no CDN
 - `docs/og-image.png`: the social share image
