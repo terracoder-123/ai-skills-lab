@@ -18,6 +18,6 @@
   "shortcuts": [
     { "name": "Daily challenge", "url": "./#/daily", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
     { "name": "Course map", "url": "./#/learn", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Ask Kai", "url": "./#/tutor", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Talk to Kai", "url": "./#/tutor", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] }
   ]
 }

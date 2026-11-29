@@ -82,7 +82,7 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
         <span>AI Skills <span class="grad">Lab</span></span>
       </a>
       <nav class="nav" aria-label="Main">
-        <a href="${pre}">Home</a><a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/tutor">AI Tutor</a><a href="${pre}#/blog">Blog</a><a href="${pre}parents/">For Parents</a>
+        <a href="${pre}">Home</a><a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/tutor">Talk to Kai</a><a href="${pre}#/blog">Blog</a><a href="${pre}parents/">For Parents</a>
       </nav>
       <a class="btn primary small cta" href="${pre}#/learn">Start learning</a>
     </div>

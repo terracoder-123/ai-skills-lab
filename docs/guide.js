@@ -5,7 +5,7 @@
 // second render, assets/guide-mouth.webp). The plain picture stays as the fallback.
 // Kai wears the look chosen in his wardrobe (looks.js): a recoloured hoodie and accessories painted in
 // the picture's own pixels, so they bend with him. With reduced motion he is drawn still.
-// Used in the home hero, as the AI Tutor's avatar, as the corner buddy (buddy.js) and in the wardrobe.
+// Used in the home hero, as the face of Talk to Kai, as the corner buddy (buddy.js) and in the wardrobe.
 import { input, onFrame } from "./fx.js";
 import { currentLook, paint, tintOf, hasAccessories } from "./looks.js";
 

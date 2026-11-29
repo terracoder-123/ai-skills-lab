@@ -11,7 +11,7 @@ Developed by **[Althaf Rismy](https://terracoder-123.github.io/)**.
 
 - 24 lessons in 4 levels, each with an "In simple words" box, read-aloud, diagrams, a weak-vs-strong prompt comparison and a quiz (72 questions)
 - Practice: Safe or Not? game (20 rounds), Prompt Library (29 prompts), Prompt Builder with a CRAFT checker and private-data warnings, a random Final Challenge, and a 28-word glossary
-- An offline AI tutor, Kai, who answers from the course content in the browser and can read his answers aloud (his mouth moves as he talks)
+- Talk to Kai: an offline AI tutor who answers from the course content in the browser and can read his answers aloud (his mouth moves as he talks)
 - Kai also pops into the corner to celebrate passed quizzes, encourage you after a miss, react to Safe or Not answers and read lessons along with you
 - XP, daily streaks and 10 XP levels, with a header chip, a dashboard card, flying "+XP" pops, streak toasts and a level-up celebration
 - A daily challenge: one question a day, the same for everyone, drawn from 116 quiz, Safe or Not and prompt-pick questions, worth bonus XP
