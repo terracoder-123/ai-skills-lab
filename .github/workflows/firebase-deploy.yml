@@ -1,0 +1,48 @@
+# Deploys the site in docs/ to Firebase Hosting (https://ai-skills-lab-ar26.web.app)
+# every time main changes, after the content and logic checks pass.
+#
+# One-time setup: add a repository secret named FIREBASE_SERVICE_ACCOUNT holding a
+# Firebase service account key (Firebase console > Project settings > Service accounts >
+# Generate new private key). Until it exists, this workflow runs the checks and skips
+# the deploy. After adding it, run the workflow once from the Actions tab.
+name: Deploy to Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      # Also accepts the secret name that `firebase init hosting:github` creates
+      FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_SERVICE_ACCOUNT_AI_SKILLS_LAB_AR26 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Content, logic and SEO checks
+        run: node test.mjs
+
+      - name: Deploy to the live site
+        if: env.FIREBASE_KEY != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ env.FIREBASE_KEY }}
+          projectId: ai-skills-lab-ar26
+          channelId: live
+
+      - name: Deploy skipped (no Firebase key yet)
+        if: env.FIREBASE_KEY == ''
+        run: echo "::notice title=Firebase deploy skipped::Add the FIREBASE_SERVICE_ACCOUNT repository secret, then run this workflow again to deploy."
