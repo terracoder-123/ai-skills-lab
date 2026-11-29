@@ -2,6 +2,8 @@ import { AUTHOR, AUTHOR_URL, levels, lessons, posts, faq, kids } from "./content
 import { glossary, library, game, parents } from "./extras.js";
 import { esc, icon, ART, MINI, cover, medal, nextWord, craftScoreHtml, scoreChart, courseChart, roundsChart, FIGS, tooltips, reveal, confetti } from "./visuals.js";
 import { enhance, transition, sweep, reduced } from "./fx.js";
+import * as buddy from "./buddy.js";
+import { award, newXP, levelFor, renderChip, xpCard, xpPop, streakToast, levelUp } from "./xp.js";
 
 export { esc };
 
@@ -90,6 +92,8 @@ export function badges(p) {
     ["AI Pro", "Pass every Pro lesson", level("pro")],
     ["Safety star", "Score 85% or more in Safe or Not", !!p._game && p._game.best / p._game.total >= GAME_PASS],
     ["Challenge champion", "Score 8 or more in the Final Challenge", (p._final?.best || 0) >= 8],
+    ["On a roll", "Learn 3 days in a row", (p._xp?.best || 0) >= 3],
+    ["Rising star", "Reach XP level 5", levelFor(p._xp?.total || 0).level >= 5],
   ].map(([name, how, on]) => ({ name, how, on }));
 }
 
@@ -254,6 +258,36 @@ const result = (ok, text) => {
   if (ok) confetti();
 };
 
+// ----- XP, streaks and Kai's reactions -----
+// Progress from before XP existed counts too: it seeds the starting total once.
+const seedTotal = (p) =>
+  lessons.reduce((n, l) => n + (p[l.id] ? 10 * p[l.id].best + (passed(p, l.id) ? 50 : 0) : 0), 0) +
+  (p._game ? 5 * p._game.best + (p._game.best / p._game.total >= GAME_PASS ? 30 : 0) : 0) +
+  (p._final ? 10 * p._final.best + (p._final.best >= 8 ? 50 : 0) : 0);
+const xpOf = (p) => (p._xp ||= newXP(seedTotal(p)));
+
+// Award XP inside a progress update (call before changing the scores, then save p)
+function earn(p, base) {
+  const r = award(xpOf(p), base);
+  p._xp = r.state;
+  return r;
+}
+
+function celebrateXP(r, fromEl) {
+  renderChip(r.state);
+  xpPop(r, fromEl);
+  setTimeout(() => streakToast(r), 700);
+  if (r.leveledUp)
+    setTimeout(() => levelUp(r.level, () => {
+      confetti();
+      buddy.react("celebrate", `Level ${r.level.level}! You're a ${r.level.title} now!`, 6);
+    }), 1400);
+}
+
+const pick = (a) => a[(Math.random() * a.length) | 0];
+const PASS_LINES = ["You passed! Brilliant work.", "Lesson passed! You're on fire.", "Nailed it! Ready for the next one?"];
+const TRY_LINES = ["So close! Read the explanations, then try again.", "Good try! Check why, then have another go.", "Mistakes help you learn. Read the tips and retry!"];
+
 // ----- Home -----
 const DEMO = [
   ["Explain inflation to a 12-year-old in 3 sentences.", "Inflation means prices slowly go up over time. So the same 100 rupees buys a little less each year. That's why grown-ups say things used to be cheaper!"],
@@ -275,7 +309,7 @@ async function runDemo() {
 }
 
 const AUDIENCE = [
-  ["student", "Kids and students", "Simple words, a robot guide called Bit, a read-aloud button and fun games."],
+  ["student", "Kids and students", "Simple words, a robot helper called Bit, a tutor called Kai, read-aloud and fun games."],
   ["users", "Parents and teachers", "Family rules, conversation starters and ready-made classroom activities."],
   ["briefcase", "Adults and professionals", "Prompt engineering, templates, workflows and using AI safely at work."],
 ];
@@ -343,9 +377,9 @@ function home() {
     </div>
     <div class="meet-copy">
       ${secHead(1, "Meet Bit", "Your friendly AI guide")}
-      <p class="lead">Bit explains every lesson in simple words, shows what good and risky AI chats look like, and answers your questions in the AI Tutor. Nothing you type there leaves your browser.</p>
+      <p class="lead">Bit explains every lesson in simple words and shows what good and risky AI chats look like. Got a question? Kai answers in the AI Tutor, and nothing you type there leaves your browser.</p>
       <div class="card tipcard"><span class="ic">${icon("spark")}</span><div><b>Bit's tip of the day</b><p>${esc(tip)}</p></div></div>
-      <a class="btn" href="#/tutor">Ask Bit a question <span class="arr">→</span></a>
+      <a class="btn" href="#/tutor">Ask Kai a question <span class="arr">→</span></a>
     </div>
   </section>
   <section class="sec" data-core="galaxy" data-side="right">
@@ -434,9 +468,9 @@ const HUD = `
     <span class="hud-label hl2">Safety <b>100%</b></span>
     <span class="hud-label hl3">Mode <b>learn</b></span>
     <div class="orbit" data-orbit>${[["C", "Context"], ["R", "Role"], ["A", "Ask"], ["F", "Format"], ["T", "Tone"]].map(([l, t]) => `<span class="ochip"><b>${l}</b>${t}</span>`).join("")}</div>
-    <div class="guide" data-cursor="Hi!">
-      <img class="guide-img" src="assets/guide.webp" alt="" width="467" height="1140" decoding="async">
-      <p class="guide-say"><span>Hi! Ready to learn AI the safe way?</span></p>
+    <div class="guide kai" data-cursor="Hi!">
+      <div class="kai-stage"><img class="guide-img" src="assets/guide.webp" alt="" width="467" height="1140" decoding="async"></div>
+      <p class="guide-say"><span>Hi, I'm Kai! Ready to learn AI the safe way?</span></p>
     </div>
     <span class="hud-hint">Tap the core</span>
   </div>`;
@@ -480,10 +514,11 @@ function learn() {
     : `<div class="card stat word"><b>${v}<small>${small}</small></b><span>${label}</span></div>`;
   view(`
   ${head("Course map", `Four levels, ${lessons.length} lessons, about ${mins} minutes in total. Pass each quiz with 2 out of 3 to complete a lesson.`, "intermediate", "Your progress")}
+  ${xpCard(xpOf(p))}
   <div class="stats">
     ${stat(done, "/" + lessons.length, "Lessons passed")}
     ${stat(avg, "%", "Average best quiz score")}
-    ${stat(next ? levels.find((v) => v.id === next.level).name : "Done!", "", "Your current level")}
+    ${stat(next ? levels.find((v) => v.id === next.level).name : "Done!", "", "Your course stage")}
     ${stat(b.filter((x) => x.on).length, "/" + b.length, "Badges earned")}
   </div>
   <h2>Your badges</h2>
@@ -571,17 +606,24 @@ function lesson(id) {
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 0.95;
     u.lang = "en-GB";
-    u.onend = u.onerror = () => (b.innerHTML = LISTEN_BTN());
+    u.onboundary = buddy.word; // Kai's mouth follows the words
+    u.onend = u.onerror = () => { b.innerHTML = LISTEN_BTN(); buddy.talkAlong(false); };
     speechSynthesis.speak(u);
+    buddy.talkAlong(true, "I'll read this lesson with you!");
     b.innerHTML = STOP_BTN();
   };
   W?.mount?.();
   onQuiz(l.quiz, (score) => {
     const p = progress.get();
-    p[l.id] = { best: Math.max(p[l.id]?.best || 0, score), total: l.quiz.length };
-    progress.set(p);
+    xpOf(p); // before the new score, so earlier progress seeds XP correctly
+    const prev = p[l.id]?.best || 0, wasPassed = passed(p, l.id);
+    p[l.id] = { best: Math.max(prev, score), total: l.quiz.length };
     const ok = score / l.quiz.length >= PASS;
+    const r = earn(p, 10 * Math.max(0, score - prev) + (ok && !wasPassed ? 50 : 0));
+    progress.set(p);
     result(ok, `${score}/${l.quiz.length} · ${ok ? "Lesson passed! Great work." : "Read the explanations and try again."}`);
+    celebrateXP(r, $("#qres"));
+    buddy.react(ok ? "celebrate" : "encourage", ok ? pick(PASS_LINES) : `${score} out of ${l.quiz.length}. ${pick(TRY_LINES)}`, 5);
     const st = $(".toc a.cur .st");
     if (ok && st) st.className = "st ok", (st.innerHTML = icon("check", 11));
     if (ok && !$("#nextcta"))
@@ -622,12 +664,16 @@ function playGame() {
       <button class="btn primary" id="next" type="button">${i + 1 === order.length ? "See my score" : "Next"} →</button>`;
     $("#next").onclick = () => { i++; show(); };
     $("#next").focus();
+    buddy.react(ok ? "cheer" : "think", ok ? pick(["Correct!", "Nice one!", "You got it!", "Spot on!"]) : "Hmm, not quite. Read why below.", ok ? 2 : 2.8);
   };
   const end = () => {
-    const p = progress.get();
-    p._game = { best: Math.max(p._game?.best || 0, score), total: order.length };
-    progress.set(p);
     const need = Math.ceil(order.length * GAME_PASS);
+    const p = progress.get();
+    xpOf(p);
+    const prev = p._game?.best || 0, hadStar = !!p._game && p._game.best / p._game.total >= GAME_PASS;
+    p._game = { best: Math.max(prev, score), total: order.length };
+    const r = earn(p, 5 * Math.max(0, score - prev) + (score >= need && !hadStar ? 30 : 0));
+    progress.set(p);
     const stars = score >= order.length * 0.9 ? 3 : score >= order.length * 0.7 ? 2 : 1;
     box.innerHTML = `<div class="center">
       <div class="stars" role="img" aria-label="${stars} out of 3 stars">${[0, 1, 2].map((n) => icon("star", 40, n < stars ? "on" : "off")).join("")}</div>
@@ -637,6 +683,8 @@ function playGame() {
       <div class="row center"><button class="btn primary" id="again" type="button">Play again</button><a class="btn" href="#/learn">See my badges</a></div></div>`;
     $("#again").onclick = playGame;
     if (score >= need) confetti();
+    celebrateXP(r, box.querySelector("h2"));
+    buddy.react(score >= need ? "celebrate" : "encourage", score >= need ? `Safety star! ${score} out of ${order.length}!` : `${score} out of ${order.length}. Play again to beat it!`, 5);
   };
   show();
 }
@@ -648,9 +696,14 @@ function finalChallenge() {
   $("#fresh").onclick = finalChallenge;
   onQuiz(qs, (score) => {
     const p = progress.get();
-    p._final = { best: Math.max(p._final?.best || 0, score), total: qs.length };
+    xpOf(p);
+    const prev = p._final?.best || 0, wasChamp = prev >= 8;
+    p._final = { best: Math.max(prev, score), total: qs.length };
+    const r = earn(p, 10 * Math.max(0, score - prev) + (score >= 8 && !wasChamp ? 50 : 0));
     progress.set(p);
     result(score >= 8, `${score}/${qs.length} · ${score >= 8 ? "Challenge champion! Badge earned." : "So close. Try a new set of questions."}`);
+    celebrateXP(r, $("#qres"));
+    buddy.react(score >= 8 ? "celebrate" : "encourage", score >= 8 ? "Challenge champion! You really know this." : `${score} out of 10. ${pick(TRY_LINES)}`, 5);
   });
 }
 
@@ -746,16 +799,51 @@ async function addMsg(box, m, animate) {
   box.scrollTop = box.scrollHeight;
 }
 
+const VOICE_KEY = KEY + "-voice";
+
 function tutor() {
+  const canVoice = "speechSynthesis" in window;
+  let voiceOn = false;
+  try { voiceOn = canVoice && localStorage.getItem(VOICE_KEY) === "1"; } catch {}
   view(`
-  ${head("AI Tutor", "Ask anything about using AI safely, what to ask, prompt engineering, or any AI word you don't know.", "beginner", "Offline assistant")}
-  <div class="chat tutor">
-    <div class="chat-head">${MINI} Bit, your AI Skills Lab tutor <span class="muted small">offline · runs in your browser</span><span class="dot"></span></div>
-    <div class="msgs" id="msgs" aria-live="polite"></div>
-    <div class="chips">${SUGGEST.map((s) => `<button class="chip" type="button">${esc(s)}</button>`).join("")}</div>
-    <form id="ask" class="ask"><input id="q" autocomplete="off" maxlength="300" placeholder="Ask about safe AI use or prompting..." aria-label="Your question"><button class="btn primary">Send</button></form>
-    <p class="muted small note">Nothing you type is sent anywhere. Answers come from this course.</p>
+  ${head("AI Tutor", "Ask anything about using AI safely, what to ask, prompt engineering, or any AI word you don't know.", "", "Offline assistant")}
+  <div class="tutor-wrap">
+    <aside class="tutor-kai card">
+      <div class="kai tutor-face" data-cursor="Hi!">
+        <div class="kai-stage"><img class="guide-img" src="assets/guide.webp" alt="" width="467" height="1140" decoding="async"></div>
+        <p class="guide-say"><span>Hi, I'm Kai! Ask me anything about using AI safely.</span></p>
+      </div>
+      <div class="tutor-id"><b>Kai</b><span>Your AI Skills Lab tutor</span></div>
+      ${canVoice ? `<button class="btn small voice" id="voice" type="button" aria-pressed="${voiceOn}">${icon("volume", 16)}<span>Read answers aloud</span></button>` : ""}
+    </aside>
+    <div class="chat tutor">
+      <div class="chat-head"><span class="kai-face" aria-hidden="true"></span> Kai, your AI Skills Lab tutor <span class="muted small">offline · runs in your browser</span><span class="dot"></span></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="chips">${SUGGEST.map((s) => `<button class="chip" type="button">${esc(s)}</button>`).join("")}</div>
+      <form id="ask" class="ask"><input id="q" autocomplete="off" maxlength="300" placeholder="Ask about safe AI use or prompting..." aria-label="Your question"><button class="btn primary">Send</button></form>
+      <p class="muted small note">Nothing you type is sent anywhere. Answers come from this course.</p>
+    </div>
   </div>`, "AI Tutor");
+  // Kai, the avatar: he talks while an answer types out, or along with the voice when it is on
+  let kai = null;
+  const face = $(".tutor-face");
+  if (!reduced()) import("./guide.js").then((m) => { if (face.isConnected) kai = m.mountGuide(face, { view: m.VIEWS.bust, tips: false }); }).catch(() => {});
+  const speakAnswer = (text) => {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-GB";
+    u.onboundary = () => kai?.word();
+    u.onend = u.onerror = () => kai?.talk(false);
+    speechSynthesis.speak(u);
+    kai?.talk(true);
+  };
+  if (canVoice) $("#voice").onclick = (e) => {
+    voiceOn = !voiceOn;
+    e.currentTarget.setAttribute("aria-pressed", voiceOn);
+    try { localStorage.setItem(VOICE_KEY, voiceOn ? "1" : "0"); } catch {}
+    if (!voiceOn) speechSynthesis.cancel();
+    else kai?.react("wave", "I'll read my answers out loud.", 3);
+  };
   const box = $("#msgs");
   if (!chat.length) chat.push({ who: "ai", text: faq[0].a });
   chat.forEach((m) => addMsg(box, m, false));
@@ -767,10 +855,14 @@ function tutor() {
     const t = bubble(box, "ai");
     t.innerHTML = DOTS;
     box.scrollTop = box.scrollHeight;
+    kai?.quiet();
+    kai?.react("think");
     await sleep(700);
     t.remove();
     const a = { who: "ai", ...tutorAnswer(q) };
     chat.push(a);
+    if (voiceOn) speakAnswer(a.text);
+    else kai?.talkFor(Math.min(5, 0.6 + a.text.length / 70));
     addMsg(box, a, true);
   };
   $("#ask").onsubmit = (e) => { e.preventDefault(); send($("#q").value); $("#q").value = ""; };
@@ -862,6 +954,7 @@ const routes = [
 function render() {
   core?.destroy();
   core = null;
+  buddy.hide();
   const h = location.hash;
   const hit = routes.find(([re]) => re.test(h));
   hit ? hit[1](h.match(hit[0])[1]) : notFound();
@@ -903,6 +996,7 @@ if (typeof document !== "undefined") {
     if (b) copy(b.previousElementSibling.textContent, b);
   });
   tooltips();
+  renderChip(progress.get()._xp);
   addEventListener("resize", navIndicator);
   document.fonts?.ready.then(navIndicator);
   const rb = document.getElementById("readbar");

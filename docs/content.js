@@ -1733,7 +1733,7 @@ export const kids = {
 
 // Extra answers for the offline AI tutor. "q" holds the words people tend to use.
 export const faq = [
-  { q: "hi hello hey morning evening", a: "Hi! I'm the AI Skills Lab tutor. Ask me about using AI safely, what to ask AI, or prompt engineering, or tap one of the suggestions below." },
+  { q: "hi hello hey morning evening", a: "Hi! I'm Kai, the AI Skills Lab tutor. Ask me about using AI safely, what to ask AI, or prompt engineering, or tap one of the suggestions below." },
   { q: "who made built developed created this site author creator owner", a: `AI Skills Lab was developed by ${AUTHOR}.` },
   { q: "what is prompt engineering prompting write good better prompt", a: "Prompt engineering means writing instructions that get AI to give you useful answers. Start with CRAFT: Context, Role, Ask, Format, Tone. The Intermediate lesson on CRAFT walks you through it.", lesson: "craft" },
   { q: "where should start begin first beginner new", a: "Start with the Beginner level, lesson 1: What AI is (and isn't). It takes about 5 minutes, and each lesson ends with a short quiz.", lesson: "what-is-ai" },
