@@ -946,6 +946,47 @@ textarea:focus, .input:focus, .ask input:focus { outline: none; border-color: rg
 .confetti i { position: absolute; top: -14px; width: 9px; height: 13px; border-radius: 2px; box-shadow: 0 0 8px currentColor; animation: fall 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) forwards; }
 @keyframes fall { to { transform: translate(var(--x), 105vh) rotate(var(--r)); } }
 
+/* ---------- Daily challenge ---------- */
+.badge.new { color: #a5f3fc; background: rgba(34, 211, 238, 0.12); border-color: rgba(34, 211, 238, 0.45); }
+.daily-strip { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; margin-top: 18px; padding: 10px 16px 10px 10px; border-radius: 16px; border: 1px solid rgba(34, 211, 238, 0.35); background: linear-gradient(90deg, rgba(34, 211, 238, 0.12), rgba(124, 58, 237, 0.1)); color: var(--text); box-shadow: 0 0 26px -12px rgba(34, 211, 238, 0.8); transition: border-color 0.3s, box-shadow 0.3s, transform 0.4s var(--ease); }
+.daily-strip:hover { text-decoration: none; color: #fff; border-color: rgba(34, 211, 238, 0.7); box-shadow: 0 0 30px -8px rgba(34, 211, 238, 0.9); transform: translateY(-2px); }
+.daily-strip .ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--grad); color: #fff; box-shadow: 0 0 16px -4px rgba(139, 92, 246, 0.9); animation: dailyPing 2.6s ease-in-out infinite; }
+.daily-strip b { display: block; font: 700 0.98rem/1.25 var(--f-display); }
+.daily-strip small { display: block; color: var(--soft); font-size: 0.84rem; line-height: 1.35; }
+.daily-strip.done { border-color: rgba(52, 211, 153, 0.35); background: linear-gradient(90deg, rgba(52, 211, 153, 0.1), rgba(9, 13, 36, 0.4)); box-shadow: none; }
+.daily-strip.done .ic { background: rgba(52, 211, 153, 0.18); color: var(--ok); box-shadow: none; animation: none; }
+@keyframes dailyPing { 0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55), 0 0 16px -4px rgba(139, 92, 246, 0.9); } 50% { box-shadow: 0 0 0 7px rgba(34, 211, 238, 0), 0 0 16px -4px rgba(139, 92, 246, 0.9); } }
+.daily { max-width: 760px; margin: 8px auto 0; padding: 24px; }
+.daily-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.daily-top .tag { --c: var(--a2); }
+.daily-date { font: 600 0.8rem var(--f-mono); color: var(--muted); }
+.daily-xp { margin-left: auto; font: 800 0.86rem var(--f-hud); color: #fde68a; text-shadow: 0 0 12px rgba(251, 146, 60, 0.7); }
+.daily-q { font: 600 clamp(1.3rem, 3vw, 1.6rem)/1.35 var(--f-display); margin: 18px 0 6px; }
+.daily .from { margin: 0 0 4px; }
+.daily-opts { display: grid; gap: 10px; margin-top: 18px; }
+.daily-opts.safe { grid-template-columns: 1fr 1fr; }
+.daily-opts.prompt { grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) { .daily-opts.prompt { grid-template-columns: 1fr; } }
+.daily-opt { justify-content: flex-start; align-items: flex-start; gap: 12px; padding: 14px 16px; text-align: left; font-weight: 600; line-height: 1.45; white-space: normal; }
+.daily-opts.safe .daily-opt { justify-content: center; align-items: center; padding: 18px; font-size: 1.1rem; }
+.daily-opt .key { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(167, 139, 250, 0.4); font: 800 0.8rem var(--f-hud); color: #ddd6fe; }
+.daily-opt .dp { font-family: var(--f-mono); font-size: 0.9rem; font-weight: 500; color: var(--soft); }
+.daily-opt:disabled { opacity: 0.55; }
+.daily-opt.right { opacity: 1; border-color: rgba(52, 211, 153, 0.75); background: rgba(52, 211, 153, 0.14); box-shadow: 0 0 24px -10px rgba(52, 211, 153, 0.95); }
+.daily-opt.right .key { background: var(--ok); border-color: var(--ok); color: #052e1c; }
+.daily-opt.wrong { opacity: 1; border-color: rgba(251, 113, 133, 0.7); background: rgba(251, 113, 133, 0.12); }
+.daily-opt.wrong .key { background: var(--bad); border-color: var(--bad); color: #3b0613; }
+.daily-next { margin-top: 4px; }
+.daily-next svg { vertical-align: -3px; }
+.daily-next b { font-family: var(--f-hud); color: var(--a2); letter-spacing: 0.06em; }
+.daily-log { max-width: 760px; margin: 0 auto; }
+.dweek { list-style: none; display: flex; gap: 10px; margin: 0 0 10px; padding: 0; }
+.dweek li { display: grid; justify-items: center; gap: 4px; margin: 0; font: 600 0.68rem var(--f-mono); color: var(--muted); }
+.dweek i { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; border: 1.5px dashed #3a4278; color: #fff; }
+.dweek li.today i { border-color: var(--a2); border-style: solid; box-shadow: 0 0 14px -4px rgba(34, 211, 238, 0.9); }
+.dweek li.win i { border: 0; background: #059669; box-shadow: 0 0 12px -2px rgba(52, 211, 153, 0.9); }
+.dweek li.miss i { border: 0; background: #be123c; box-shadow: 0 0 12px -2px rgba(251, 113, 133, 0.8); }
+
 @media print {
   :root { --bg: #fff; --panel: #fff; --card-bg: #fff; --text: #111; --soft: #333; --muted: #555; --line: #ddd; --line-strong: #ccc; --a1: #5b21b6; --a2: #0e7490; color-scheme: light; }
   .strip, .top, .foot, .fab, .bg, .no-print, .readbar, .core-gl, .cursor, .cursor-dot, .scan, .boot, .buddy, .xp-pop, .streak-toast, .levelup { display: none !important; }

@@ -3,14 +3,16 @@ import { glossary, library, game, parents } from "./extras.js";
 import { esc, icon, ART, MINI, cover, medal, nextWord, craftScoreHtml, scoreChart, courseChart, roundsChart, FIGS, tooltips, reveal, confetti } from "./visuals.js";
 import { enhance, transition, sweep, reduced } from "./fx.js";
 import * as buddy from "./buddy.js";
-import { award, newXP, levelFor, renderChip, xpCard, xpPop, streakToast, levelUp } from "./xp.js";
+import { award, newXP, levelFor, dayKey, renderChip, xpCard, xpPop, streakToast, levelUp } from "./xp.js";
+import { KEY, progress } from "./store.js";
+import { XP_RIGHT, XP_TRY, KINDS, challengeFor, answered, record, lastWeek, msToNext } from "./daily.js";
+import { COLORS, ITEMS, ICONS, lookOf, wear, isWorn, unlocksBetween, nextUnlock } from "./looks.js";
 
 export { esc };
 
 const PASS = 2 / 3; // share of quiz questions needed to pass a lesson
 const GAME_PASS = 0.85; // share of Safe or Not rounds needed for the Safety star badge
 const SITE_DESC = "Free course on using AI safely and writing better prompts, from Beginner to Pro. Lessons, quizzes, games and a prompt library for kids, students, parents and professionals.";
-const KEY = "asl-progress-v1";
 
 // ---------- pure helpers (checked by test.mjs) ----------
 
@@ -94,6 +96,7 @@ export function badges(p) {
     ["Challenge champion", "Score 8 or more in the Final Challenge", (p._final?.best || 0) >= 8],
     ["On a roll", "Learn 3 days in a row", (p._xp?.best || 0) >= 3],
     ["Rising star", "Reach XP level 5", levelFor(p._xp?.total || 0).level >= 5],
+    ["Daily player", "Answer 7 daily challenges", (p._daily?.count || 0) >= 7],
   ].map(([name, how, on]) => ({ name, how, on }));
 }
 
@@ -168,11 +171,6 @@ const fmtDate = (d) => new Date(typeof d === "string" ? d + "T00:00:00" : d).toL
 const readMins = (t) => Math.max(1, Math.round(t.split(/\s+/).length / 200));
 const promptCount = library.reduce((n, c) => n + c.items.length, 0);
 const quizCount = lessons.reduce((n, l) => n + l.quiz.length, 0);
-
-const progress = {
-  get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } },
-  set(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} },
-};
 
 const LISTEN_BTN = () => `${icon("volume", 18)} Listen to this lesson`;
 const STOP_BTN = () => `${icon("stop", 18)} Stop reading`;
@@ -277,11 +275,14 @@ function celebrateXP(r, fromEl) {
   renderChip(r.state);
   xpPop(r, fromEl);
   setTimeout(() => streakToast(r), 700);
-  if (r.leveledUp)
-    setTimeout(() => levelUp(r.level, () => {
-      confetti();
-      buddy.react("celebrate", `Level ${r.level.level}! You're a ${r.level.title} now!`, 6);
-    }), 1400);
+  if (!r.leveledUp) return;
+  // anything new in Kai's wardrobe since the level before
+  const got = unlocksBetween(levelFor(r.state.total - r.gained).level, r.level.level);
+  const extra = got.length ? `<div class="lu-unlock"><span class="lu-new">New for Kai</span><b>${got.map((x) => esc(x.name)).join(" + ")}</b><a class="btn small" href="#/kai">Try it on <span class="arr">→</span></a></div>` : "";
+  setTimeout(() => levelUp(r.level, () => {
+    confetti();
+    buddy.react("celebrate", got.length ? `Level ${r.level.level}! I unlocked the ${got.at(-1).name}!` : `Level ${r.level.level}! You're a ${r.level.title} now!`, 6);
+  }, extra), 1400);
 }
 
 const pick = (a) => a[(Math.random() * a.length) | 0];
@@ -330,13 +331,18 @@ function levelCard(lv, p, i) {
   return `<a class="card lv lvl ${lv.id}" href="#/lesson/${go.id}"><i class="node" aria-hidden="true"></i>${ART[lv.id]}<span class="tag">Level ${i + 1}</span><h3>${lv.name}</h3><p>${lv.blurb}</p>${bar(d, ls.length)}</a>`;
 }
 
+const dailyDone = (p) => answered(p._daily, dayKey()) !== null;
 const practiceCards = (p) => [
+  ["calendar", "#/daily", "Daily challenge", `One new question every day for +${XP_RIGHT} XP. It keeps your streak going.`, dailyDone(p) ? "Done today" : ["New question today", "new"]],
   ["game", "#/game", "Safe or Not?", `Decide whether ${game.length} everyday AI situations are safe, and learn why.`, p._game && `Best: ${p._game.best}/${p._game.total}`],
   ["list", "#/library", "Prompt Library", `${promptCount} ready-made prompts for study, writing, work, creativity and family.`],
   ["wand", "#/builder", "Prompt Builder", "Build a CRAFT prompt step by step and get an instant score."],
   ["trophy", "#/final", "Final Challenge", "10 random questions from the whole course. Can you get 8?", p._final && `Best: ${p._final.best}/${p._final.total}`],
   ["book", "#/glossary", "Glossary", `${glossary.length} AI words explained in simple language.`],
-].map(([ic, href, h, d, best]) => `<a class="card tile link" href="${href}"><div class="ic">${icon(ic)}</div><h3>${h}</h3><p>${d}</p>${best ? `<span class="badge ok">${best}</span>` : ""}</a>`);
+].map(([ic, href, h, d, best]) => {
+  const [text, cls] = Array.isArray(best) ? best : [best, "ok"];
+  return `<a class="card tile link" href="${href}"><div class="ic">${icon(ic)}</div><h3>${h}</h3><p>${d}</p>${text ? `<span class="badge ${cls}">${text}</span>` : ""}</a>`;
+});
 
 const postCard = (p) =>
   `<a class="card post-card" href="#/blog/${p.slug}">${cover(p.slug)}<div class="pc-body"><span class="meta">${fmtDate(p.date)} · ${readMins(p.body)} min read</span><h3>${esc(p.title)}</h3><p>${esc(p.body.split("\n")[0].slice(0, 130))}...</p></div></a>`;
@@ -359,6 +365,7 @@ function home() {
         <a class="btn primary big" href="#/lesson/${next.id}">${done ? "Continue learning" : "Start learning"} <span class="arr">→</span></a>
         <a class="btn ghost big" href="#/game">Play Safe or Not?</a>
       </div>
+      <a class="daily-strip${dailyDone(p) ? " done" : ""}" href="#/daily"><span class="ic">${icon(dailyDone(p) ? "check" : "calendar", 20)}</span><span><b>Daily challenge</b><small>${dailyDone(p) ? "Done for today. A new one appears at midnight." : `A new question is waiting · +${XP_RIGHT} XP`}</small></span><span class="arr">→</span></a>
       <dl class="hero-stats">${stats.map(([t, n]) => `<div><dt>${t}</dt><dd data-count="${n}">${n}</dd></div>`).join("")}</dl>
       ${done ? `<p class="muted small">You've passed ${done} of ${lessons.length} lessons. Keep going!</p>` : ""}
     </div>
@@ -432,13 +439,14 @@ function home() {
   startGuide();
 }
 
-// The animated guide (a WebGL puppet rig over one picture); the plain picture stays if it can't run
+// The animated guide (a WebGL puppet rig over one picture); the plain picture stays if it can't run.
+// With reduced motion he is drawn still, so he still wears his wardrobe look.
 async function startGuide() {
   const el = $(".guide");
-  if (!el || reduced()) return;
+  if (!el) return;
   try {
     const { mountGuide } = await import("./guide.js");
-    if (el.isConnected) mountGuide(el);
+    if (el.isConnected) mountGuide(el, { still: reduced() });
   } catch (e) {
     console.warn("Animated guide unavailable:", e);
   }
@@ -638,6 +646,76 @@ function practice() {
   view(`${head("Practice", "Games, tools and challenges that turn what you've learned into real skills.", "practice", "Train your skills")}<div class="grid3">${practiceCards(progress.get()).join("")}</div>`, "Practice");
 }
 
+// ----- Daily challenge -----
+const fmtDay = (key) => new Date(key + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+const clock = (ms) => [36e5, 6e4, 1e3].map((u, i) => String(Math.floor(ms / u) % (i ? 60 : 100)).padStart(2, "0")).join(":");
+const DAILY_WIN = ["Correct! See you tomorrow for the next one.", "You got it! Your daily XP is in.", "Spot on! Come back tomorrow."];
+
+function dailyPage() {
+  const today = dayKey(), c = challengeFor(today);
+  const l = c.lesson && lessons.find((x) => x.id === c.lesson);
+  const opt = (o, i) => c.kind === "safe"
+    ? `${icon(i ? "x" : "check", 20)}<span>${esc(o)}</span>`
+    : `<b class="key">${"ABCD"[i]}</b><span${c.kind === "prompt" ? ' class="dp"' : ""}>${esc(o)}</span>`;
+  view(`
+  ${head("Daily challenge", `One quick question every day, the same for everyone. Answer it for +${XP_RIGHT} XP and keep your streak going.`, "practice", "New every day")}
+  <section class="card daily" id="daily">
+    <div class="daily-top"><span class="tag">${KINDS[c.kind]}</span><span class="daily-date">${fmtDay(today)}</span><span class="daily-xp">+${XP_RIGHT} XP</span></div>
+    <p class="daily-q">${esc(c.q)}</p>
+    ${l ? `<p class="from">From the lesson: ${esc(l.title)}</p>` : ""}
+    <div class="daily-opts ${c.kind}">${c.options.map((o, i) => `<button class="btn daily-opt" type="button" data-i="${i}">${opt(o, i)}</button>`).join("")}</div>
+    <div id="dfb" role="status"></div>
+  </section>
+  <section class="daily-log">
+    <h2>Your week</h2>
+    <ol class="dweek" id="dweek" aria-label="Daily challenges this week"></ol>
+    <p class="muted small" id="dtotal"></p>
+  </section>`, "Daily challenge", "A new AI safety or prompting question every day. Answer it to earn bonus XP and keep your learning streak going.");
+
+  const box = $("#daily");
+  const log = () => {
+    const d = progress.get()._daily;
+    $("#dweek").innerHTML = lastWeek(d, today).map((x) => `<li class="${x.res === 1 ? "win" : x.res === 0 ? "miss" : ""}${x.key === today ? " today" : ""}" title="${x.key}"><i>${x.res === 1 ? icon("check", 13) : x.res === 0 ? icon("x", 13) : ""}</i>${x.label}</li>`).join("");
+    const n = d?.count || 0;
+    $("#dtotal").textContent = `${n} challenge${n === 1 ? "" : "s"} answered, ${d?.wins || 0} right. ${n >= 7 ? "You've earned the Daily player badge!" : `Answer ${7 - n} more to earn the Daily player badge.`}`;
+  };
+  const show = (picked) => {
+    const res = answered(progress.get()._daily, today);
+    box.classList.add("done");
+    box.querySelectorAll(".daily-opt").forEach((b, i) => {
+      b.disabled = true;
+      b.classList.toggle("right", i === c.answer);
+      b.classList.toggle("wrong", i === picked && i !== c.answer);
+    });
+    $("#dfb").innerHTML = `<div class="feedback ${res ? "ok" : "no"}"><b>${res ? "Correct!" : "Not quite."}</b> ${esc(c.why)}</div>
+      <div class="row between daily-next"><span class="muted small">${icon("clock", 16)} Next challenge in <b id="dclock">${clock(msToNext())}</b></span>${l ? `<a class="btn small" href="#/lesson/${l.id}">Open the lesson <span class="arr">→</span></a>` : `<a class="btn small" href="#/game">Play Safe or Not? <span class="arr">→</span></a>`}</div>`;
+    const iv = setInterval(() => {
+      const el = document.getElementById("dclock");
+      if (!el) return clearInterval(iv);
+      const ms = msToNext();
+      el.textContent = clock(ms);
+      if (ms < 1500) { clearInterval(iv); setTimeout(() => location.hash === "#/daily" && render(), 2000); }
+    }, 1000);
+    log();
+  };
+  const answer = (i) => {
+    const ok = i === c.answer;
+    const p = progress.get();
+    xpOf(p);
+    const rec = record(p._daily, today, ok);
+    if (!rec.fresh) return show(null); // answered in another tab
+    p._daily = rec.state;
+    const r = earn(p, ok ? XP_RIGHT : XP_TRY);
+    progress.set(p);
+    show(i);
+    if (ok) confetti();
+    celebrateXP(r, $("#dfb .feedback"));
+    buddy.react(ok ? "celebrate" : "encourage", ok ? pick(DAILY_WIN) : "Good try! Read why, then come back tomorrow.", 5);
+  };
+  box.querySelectorAll(".daily-opt").forEach((b) => (b.onclick = () => answer(Number(b.dataset.i))));
+  answered(progress.get()._daily, today) === null ? log() : show(null);
+}
+
 function playGame() {
   const order = shuffle(game.map((_, i) => i));
   let i = 0, score = 0;
@@ -827,7 +905,7 @@ function tutor() {
   // Kai, the avatar: he talks while an answer types out, or along with the voice when it is on
   let kai = null;
   const face = $(".tutor-face");
-  if (!reduced()) import("./guide.js").then((m) => { if (face.isConnected) kai = m.mountGuide(face, { view: m.VIEWS.bust, tips: false }); }).catch(() => {});
+  import("./guide.js").then((m) => { if (face.isConnected) kai = m.mountGuide(face, { view: m.VIEWS.bust, tips: false, still: reduced() }); }).catch(() => {});
   const speakAnswer = (text) => {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -933,13 +1011,14 @@ function notFound() {
 }
 
 // ----- Router -----
-const PRACTICE_TABS = [["#/practice", "Overview"], ["#/game", "Safe or Not?"], ["#/library", "Prompt Library"], ["#/builder", "Prompt Builder"], ["#/final", "Final Challenge"], ["#/glossary", "Glossary"]];
+const PRACTICE_TABS = [["#/practice", "Overview"], ["#/daily", "Daily challenge"], ["#/game", "Safe or Not?"], ["#/library", "Prompt Library"], ["#/builder", "Prompt Builder"], ["#/final", "Final Challenge"], ["#/glossary", "Glossary"]];
 const routes = [
   [/^#?\/?$/, home, ""],
   [/^#\/learn$/, learn, "learn"],
   [/^#\/lesson\/([\w-]+)$/, lesson, "learn"],
   [/^#\/certificate$/, certificate, "learn"],
   [/^#\/practice$/, practice, "practice"],
+  [/^#\/daily$/, dailyPage, "practice"],
   [/^#\/game$/, playGame, "practice"],
   [/^#\/library$/, libraryPage, "practice"],
   [/^#\/builder$/, builder, "practice"],
