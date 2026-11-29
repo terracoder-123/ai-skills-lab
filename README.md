@@ -34,3 +34,15 @@ Run locally: `python -m http.server 5180 -d docs`, then open http://localhost:51
 - Lessons, kid summaries, tutor answers and blog posts: `docs/content.js`
 - Glossary, prompt library, game and the Parents & Teachers page: `docs/extras.js`
 - Diagrams and charts: `docs/visuals.js`
+
+## Design and motion
+
+A dark neon theme with real-time animation. Everything degrades gracefully: without WebGL the page keeps a CSS glow and the plain picture, and with "reduce motion" switched on it shows still versions (no intro, no 3D, no moving text).
+
+- `docs/style.css`: the theme, layouts and CSS animations
+- `docs/fx.js`: site-wide motion (every page, including the SEO pages). Nebula sky, scroll reveals, split-text headings, decoding labels, counters, cursor follower, card spotlight and 3D tilt, magnetic buttons, page transitions (View Transitions API), the pinned story steps and the first-visit intro
+- `docs/nebula.js`: the nebula shader shared by the sky and the 3D core
+- `docs/core.js`: the home-page 3D "AI core" (Three.js). Its particles change shape per section: each home section names its shape with `data-core="..."`, and the "What you'll learn" story section locks the core onto a stage while it morphs
+- `docs/guide.js`: the animated guide character in the hero, a WebGL puppet rig over one picture (`docs/assets/guide.webp`) that breathes, sways, waves, blinks, hops when clicked and follows the pointer with its eyes. The rig points (eyes, elbow, head) are pixel positions in that picture, so update them if you replace it
+- `docs/vendor/three/`: Three.js 0.165.0 (MIT) and the bloom passes, served locally, with no CDN
+- `docs/og-image.png`: the social share image
