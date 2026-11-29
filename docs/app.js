@@ -3,10 +3,11 @@ import { glossary, library, game, parents } from "./extras.js";
 import { esc, icon, ART, MINI, cover, medal, nextWord, craftScoreHtml, scoreChart, courseChart, roundsChart, FIGS, tooltips, reveal, confetti } from "./visuals.js";
 import { enhance, transition, sweep, reduced } from "./fx.js";
 import * as buddy from "./buddy.js";
-import { award, newXP, levelFor, dayKey, renderChip, xpCard, xpPop, streakToast, levelUp } from "./xp.js";
+import { award, newXP, levelFor, threshold, dayKey, renderChip, xpCard, xpPop, streakToast, levelUp } from "./xp.js";
 import { KEY, progress } from "./store.js";
 import { XP_RIGHT, XP_TRY, KINDS, challengeFor, answered, record, lastWeek, msToNext } from "./daily.js";
 import { COLORS, ITEMS, ICONS, lookOf, wear, isWorn, unlocksBetween, nextUnlock } from "./looks.js";
+import { encodeProgress, decodeProgress, merge, codeFrom, qrSvg } from "./sync.js";
 
 export { esc };
 
@@ -529,6 +530,12 @@ function learn() {
     ${stat(next ? levels.find((v) => v.id === next.level).name : "Done!", "", "Your course stage")}
     ${stat(b.filter((x) => x.on).length, "/" + b.length, "Badges earned")}
   </div>
+  <section class="card sync-card" aria-labelledby="sync-h">
+    <div class="sync-ic">${icon("qr", 26)}</div>
+    <div class="sync-txt"><h2 id="sync-h">Move your progress to another device</h2><p>No account needed. Your progress travels inside a link or QR code, and is never uploaded anywhere.</p></div>
+    <div class="row sync-btns"><button class="btn primary small" id="sync-show" type="button">Show my QR code</button><button class="btn small" id="sync-have" type="button">I have a link</button></div>
+    <div class="sync-panel" id="sync-panel" hidden></div>
+  </section>
   <h2>Your badges</h2>
   <div class="badges">${b.map((x) => `<div class="card bdg${x.on ? "" : " off"}" tabindex="0" data-tip="${esc(x.how)}">${medal(x.on)}<b>${esc(x.name)}</b><span>${x.on ? "Earned!" : esc(x.how)}</span></div>`).join("")}</div>
   <h2>Your scores</h2>
@@ -543,12 +550,170 @@ function learn() {
   </section>`).join("")}
   <p class="center"><a class="btn${done === lessons.length ? " primary" : ""}" href="#/certificate">${done === lessons.length ? "Get your certificate" : "Certificate (unlocks at the end)"}</a></p>`, "Course map",
     `All ${lessons.length} free AI lessons from Beginner to Pro: safe AI use, what to ask, prompt engineering and more, each with a quiz.`);
+  syncCard();
   $("#ls").oninput = (e) => {
     const q = e.target.value.trim().toLowerCase();
     document.querySelectorAll(".lesson-card").forEach((c) => (c.hidden = !c.dataset.k.includes(q)));
     document.querySelectorAll(".level").forEach((s) => (s.hidden = !s.querySelector(".lesson-card:not([hidden])")));
     $("#ls-none").hidden = !!document.querySelector(".lesson-card:not([hidden])");
   };
+}
+
+// ----- Move progress between devices -----
+const certName = () => { try { return localStorage.getItem(KEY + "-name") || ""; } catch { return ""; } };
+
+// A small toast at the top of the screen
+function notify(title, text) {
+  const t = document.createElement("div");
+  t.className = "streak-toast note-toast";
+  t.setAttribute("role", "status");
+  t.innerHTML = `<span class="nt-ic">${icon("check", 20)}</span><div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
+  document.body.append(t);
+  requestAnimationFrame(() => t.classList.add("on"));
+  setTimeout(() => { t.classList.remove("on"); setTimeout(() => t.remove(), 600); }, 4600);
+}
+
+function syncCard() {
+  const panel = $("#sync-panel");
+  $("#sync-show").onclick = async () => {
+    panel.hidden = false;
+    panel.innerHTML = `<p class="muted small">Making your code...</p>`;
+    try {
+      const [qr, code] = await Promise.all([import("./vendor/uqr/qr.js"), encodeProgress(progress.get(), certName())]);
+      const link = `${location.origin}${location.pathname}#/sync/${code}`;
+      panel.innerHTML = `
+        <div class="sync-out">
+          <div class="qr-box">${qrSvg(qr.encode, link)}</div>
+          <div>
+            <ol class="sync-steps"><li>Open the camera on your other phone or tablet.</li><li>Point it at this code and open the link.</li><li>Tap <b>Add it to this device</b>.</li></ol>
+            <p class="small muted">No camera? Copy the link and send it to yourself.</p>
+            <div class="row"><button class="btn small" id="sync-copy" type="button">Copy link</button>${navigator.share ? `<button class="btn small" id="sync-share" type="button">Share link</button>` : ""}</div>
+            <p class="small muted">The link holds your progress, so only send it to yourself.</p>
+          </div>
+        </div>`;
+      $("#sync-copy").onclick = (e) => copy(link, e.currentTarget);
+      $("#sync-share")?.addEventListener("click", () => navigator.share({ title: "My AI Skills Lab progress", url: link }).catch(() => {}));
+    } catch {
+      panel.innerHTML = `<p class="warn">${icon("alert", 18)}<span>This browser couldn't make the code. Try another browser, or update this one.</span></p>`;
+    }
+  };
+  $("#sync-have").onclick = () => {
+    panel.hidden = false;
+    panel.innerHTML = `
+      <form class="sync-paste" id="sync-form">
+        <label class="field"><span>Paste the link from your other device</span><input class="input" id="sync-in" autocomplete="off" spellcheck="false" placeholder="https://.../#/sync/..."></label>
+        <div class="row"><button class="btn primary small" type="submit">Continue</button><span class="small muted" id="sync-err" role="status"></span></div>
+      </form>`;
+    $("#sync-form").onsubmit = (e) => {
+      e.preventDefault();
+      const c = codeFrom($("#sync-in").value);
+      if (!c) return void ($("#sync-err").textContent = "That doesn't look like a progress link. Make a new one on your other device.");
+      location.hash = "#/sync/" + c;
+    };
+    $("#sync-in").focus();
+  };
+}
+
+async function syncPage(code) {
+  view(`${head("Add your progress", "Progress from your other device, ready to add to this one. Nothing is lost: the better score always wins.", "", "Move progress")}
+    <section class="card sync-in" id="sin" aria-live="polite"><p class="muted">Reading the link...</p></section>`, "Move progress");
+  const box = $("#sin");
+  let got;
+  try {
+    got = await decodeProgress(code);
+  } catch {
+    box.innerHTML = `<h2>That link didn't work</h2><p class="muted">It may have been cut short when it was copied. Make a new QR code on your other device and try again.</p><a class="btn" href="#/learn">Go to the course map</a>`;
+    return;
+  }
+  if (!box.isConnected) return;
+  const sum = (p) => ({ passed: lessons.filter((l) => passed(p, l.id)).length, xp: p._xp?.total || 0, level: levelFor(p._xp?.total || 0).level, badges: badges(p).filter((x) => x.on).length });
+  const here = progress.get(), a = sum(here), b = sum(got.p), m = sum(merge(here, got.p));
+  const row = (label, k) => `<tr><th scope="row">${label}</th><td>${a[k]}</td><td>${b[k]}</td><td><b>${m[k]}</b></td></tr>`;
+  box.innerHTML = `
+    <div class="table-wrap"><table class="sync-table">
+      <thead><tr><th></th><th scope="col">This device</th><th scope="col">From the link</th><th scope="col">After adding</th></tr></thead>
+      <tbody>${row("Lessons passed", "passed")}${row("XP", "xp")}${row("Level", "level")}${row("Badges", "badges")}</tbody>
+    </table></div>
+    <div class="row"><button class="btn primary" id="sync-go" type="button">Add it to this device</button><a class="btn" href="#/learn">Cancel</a></div>`;
+  $("#sync-go").onclick = () => {
+    const p = merge(progress.get(), got.p);
+    progress.set(p);
+    if (got.name && !certName()) try { localStorage.setItem(KEY + "-name", got.name); } catch {}
+    renderChip(p._xp);
+    location.replace("#/learn"); // leaves the link out of the history, so going back can't add it twice
+    setTimeout(() => {
+      confetti();
+      notify("Progress added!", `Level ${levelFor(p._xp?.total || 0).level}, ${lessons.filter((l) => passed(p, l.id)).length} lessons passed.`);
+      buddy.react("celebrate", "Welcome back! Your progress made the trip.", 5);
+    }, 400);
+  };
+}
+
+// ----- Kai's wardrobe -----
+const WEAR_LINES = ["Looking sharp!", "Ooh, I like this one!", "How do I look?", "Very stylish, thanks!"];
+const tileArt = (x) => x.slot
+  ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[x.id]}</svg>`
+  : `<i class="sw" style="--sw:${x.swatch}"></i>`;
+
+function wardrobe() {
+  const p = progress.get();
+  const lv = levelFor(xpOf(p).total);
+  let look = lookOf(p);
+  const nx = nextUnlock(lv.level);
+  const bust = matchMedia("(max-width: 760px)").matches; // head and shoulders on phones
+  view(`
+  ${head("Kai's wardrobe", "Every level unlocks something new for Kai. Pick a hoodie colour and accessories, and he wears them all over the site.", "", "Level rewards")}
+  <div class="wardrobe">
+    <div class="card ward-stage">
+      <div class="kai ward-kai${bust ? " bust" : ""}" data-cursor="Hi!">
+        <div class="kai-stage"><img class="guide-img" src="assets/guide.webp" alt="Kai, the AI Skills Lab guide" width="467" height="1140" decoding="async"></div>
+        <p class="guide-say"><span>Pick something for me to wear!</span></p>
+      </div>
+      <p class="ward-lv"><b>Level ${lv.level}</b> ${esc(lv.title)}</p>
+      <p class="small muted">${nx ? `Next unlock: <b>${esc(nx.name)}</b> at Level ${nx.level}, ${threshold(nx.level - 1) - lv.xp} XP to go.` : "You've unlocked everything. True AI Legend!"}</p>
+    </div>
+    <div class="ward-items">
+      <h2>Hoodie colour</h2>
+      <div class="ward-grid" id="wcol"></div>
+      <h2>Accessories</h2>
+      <div class="ward-grid" id="wacc"></div>
+      <p class="muted small">Earn XP by passing lessons, playing Safe or Not and answering the <a href="#/daily">daily challenge</a>.</p>
+    </div>
+  </div>`, "Kai's wardrobe", "Unlock new looks for Kai, the AI Skills Lab guide, as you level up: hoodie colours, glasses, headphones and more.");
+
+  let kai = null, G = null;
+  import("./guide.js").then((m) => {
+    G = m;
+    const el = $(".ward-kai");
+    if (el) kai = m.mountGuide(el, { view: bust ? m.VIEWS.bust : m.VIEWS.full, tips: false, still: reduced() });
+  }).catch(() => {});
+
+  const tile = (x) => {
+    const locked = x.level > lv.level, on = isWorn(look, x.id);
+    return `<button class="ward-tile${on ? " on" : ""}${locked ? " locked" : ""}" type="button" data-id="${x.id}" aria-pressed="${on}"${locked ? ` aria-label="${esc(x.name)}, unlocks at Level ${x.level}"` : ""}>
+      <span class="wt-art">${tileArt(x)}${locked ? `<span class="wt-lock">${icon("lock", 12)}</span>` : ""}</span>
+      <b>${esc(x.name)}</b><small>${locked ? `Level ${x.level}` : on ? "Wearing" : "Tap to wear"}</small></button>`;
+  };
+  const draw = () => {
+    $("#wcol").innerHTML = COLORS.map(tile).join("");
+    $("#wacc").innerHTML = ITEMS.map(tile).join("");
+    document.querySelectorAll(".ward-tile").forEach((b) => (b.onclick = () => pickItem(b.dataset.id)));
+  };
+  const pickItem = (id) => {
+    const x = [...COLORS, ...ITEMS].find((i) => i.id === id);
+    if (x.level > lv.level) return kai?.react("think", `Reach Level ${x.level} to unlock the ${x.name}!`, 3.5);
+    if (!x.slot && look.color === id) return;
+    look = wear(look, id);
+    const q = progress.get();
+    q._kai = look;
+    progress.set(q);
+    G?.setLook(look); // every Kai on the page changes at once
+    draw();
+    document.querySelector(`.ward-tile[data-id="${id}"]`)?.focus();
+    const on = isWorn(look, id);
+    kai?.react(on ? "cheer" : "wave", on ? pick(WEAR_LINES) : `Taking off the ${x.name}.`, 2.6);
+  };
+  draw();
 }
 
 // ----- Lesson -----
@@ -1017,6 +1182,8 @@ const routes = [
   [/^#\/learn$/, learn, "learn"],
   [/^#\/lesson\/([\w-]+)$/, lesson, "learn"],
   [/^#\/certificate$/, certificate, "learn"],
+  [/^#\/kai$/, wardrobe, "learn"],
+  [/^#\/sync\/([\w-]+)$/, syncPage, "learn"],
   [/^#\/practice$/, practice, "practice"],
   [/^#\/daily$/, dailyPage, "practice"],
   [/^#\/game$/, playGame, "practice"],
