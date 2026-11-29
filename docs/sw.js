@@ -2,7 +2,7 @@
 // Online, every request goes to the network first, so updates show up straight away, and a copy is kept.
 // Offline (or on a very slow connection) the copies are used. The file list and version below are
 // written by build.mjs, so run it after changing files; the version changes whenever a file does.
-const VERSION = "acf98f45b747"; // build:version
+const VERSION = "c357cfc5a0e4"; // build:version
 const PRECACHE = ["./","app.js","assets/guide-hoodie.webp","assets/guide-mouth.webp","assets/guide.webp","buddy.js","content.js","core.js","daily.js","extras.js","fx.js","guide.js","looks.js","manifest.webmanifest","nebula.js","pwa.js","store.js","style.css","sync.js","teach.js","vendor/three/addons/postprocessing/EffectComposer.js","vendor/three/addons/postprocessing/MaskPass.js","vendor/three/addons/postprocessing/Pass.js","vendor/three/addons/postprocessing/RenderPass.js","vendor/three/addons/postprocessing/ShaderPass.js","vendor/three/addons/postprocessing/UnrealBloomPass.js","vendor/three/addons/shaders/CopyShader.js","vendor/three/addons/shaders/LuminosityHighPassShader.js","vendor/three/three.module.min.js","vendor/uqr/qr.js","visuals.js","xp.js"]; // build:precache
 const CACHE = "asl-" + VERSION;
 const FONTS = "asl-fonts";
@@ -71,6 +71,6 @@ function offline(req) {
   const home = scopePath();
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Offline · AI Skills Lab</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050816;color:#eef0ff;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}a{color:#67e8f9}</style></head>
-<body><main><h1>You're offline</h1><p>This page hasn't been saved on this device yet.<br>The course, quizzes and the AI Tutor still work offline.</p><p><a href="${home}">Open AI Skills Lab</a></p></main></body></html>`,
+<body><main><h1>You're offline</h1><p>This page hasn't been saved on this device yet.<br>The course, quizzes and Kai still work offline.</p><p><a href="${home}">Open AI Skills Lab</a></p></main></body></html>`,
   { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

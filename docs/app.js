@@ -363,7 +363,7 @@ function home() {
     <div class="hero-copy">
       <p class="eyebrow" data-decode><span class="live"></span>Free · For kids, students and adults · No sign-up</p>
       <h1 class="split">Learn to use AI <span class="grad shine">safely and smartly</span></h1>
-      <p class="lead">Bite-sized lessons from Beginner to Pro. Learn what to share, what to ask and how to write prompts that work, with quizzes, games and an AI tutor.</p>
+      <p class="lead">Bite-sized lessons from Beginner to Pro. Learn what to share, what to ask and how to write prompts that work, with quizzes, games and Kai, an AI guide you can talk to.</p>
       <div class="row">
         <a class="btn primary big" href="#/lesson/${next.id}">${done ? "Continue learning" : "Start learning"} <span class="arr">→</span></a>
         <a class="btn ghost big" href="#/game">Play Safe or Not?</a>
@@ -387,9 +387,9 @@ function home() {
     </div>
     <div class="meet-copy">
       ${secHead(1, "Meet Bit", "Your friendly AI guide")}
-      <p class="lead">Bit explains every lesson in simple words and shows what good and risky AI chats look like. Got a question? Kai answers in the AI Tutor, and nothing you type there leaves your browser.</p>
+      <p class="lead">Bit explains every lesson in simple words and shows what good and risky AI chats look like. Got a question? Talk to Kai. Nothing you type there leaves your browser.</p>
       <div class="card tipcard"><span class="ic">${icon("spark")}</span><div><b>Bit's tip of the day</b><p>${esc(tip)}</p></div></div>
-      <a class="btn" href="#/tutor">Ask Kai a question <span class="arr">→</span></a>
+      <a class="btn" href="#/tutor">Talk to Kai <span class="arr">→</span></a>
     </div>
   </section>
   <section class="sec" data-core="galaxy" data-side="right">
@@ -540,7 +540,7 @@ function learn() {
   </section>
   <section class="card sync-card app-card" id="app-card" aria-labelledby="app-h" hidden>
     <div class="sync-ic app-ic">${icon("download", 26)}</div>
-    <div class="sync-txt"><h2 id="app-h">Use it like an app</h2><p>Install AI Skills Lab on this device. It opens in its own window, and the lessons, quizzes and AI Tutor work without internet.</p></div>
+    <div class="sync-txt"><h2 id="app-h">Use it like an app</h2><p>Install AI Skills Lab on this device. It opens in its own window, and the lessons, quizzes and Kai all work without internet.</p></div>
     <div class="row sync-btns" id="app-act"></div>
   </section>
   <h2>Your badges</h2>
@@ -1068,7 +1068,7 @@ function builder() {
   check();
 }
 
-// ----- AI Tutor (offline) -----
+// ----- Talk to Kai: the offline AI tutor -----
 const SUGGEST = ["What should I never share with AI?", "How do I write a good prompt?", "What is a hallucination?", "How do I spot a deepfake?", "What is a token?", "Can AI help with homework?"];
 const chat = []; // kept while the tab is open
 
@@ -1094,7 +1094,7 @@ function tutor() {
   let voiceOn = false;
   try { voiceOn = canVoice && localStorage.getItem(VOICE_KEY) === "1"; } catch {}
   view(`
-  ${head("AI Tutor", "Ask anything about using AI safely, what to ask, prompt engineering, or any AI word you don't know.", "", "Offline assistant")}
+  ${head("Talk to Kai", "Ask anything about using AI safely, what to ask, prompt engineering, or any AI word you don't know.", "", "Offline assistant")}
   <div class="tutor-wrap">
     <aside class="tutor-kai card">
       <div class="kai tutor-face" data-cursor="Hi!">
@@ -1111,7 +1111,7 @@ function tutor() {
       <form id="ask" class="ask"><input id="q" autocomplete="off" maxlength="300" placeholder="Ask about safe AI use or prompting..." aria-label="Your question"><button class="btn primary">Send</button></form>
       <p class="muted small note">Nothing you type is sent anywhere. Answers come from this course.</p>
     </div>
-  </div>`, "AI Tutor");
+  </div>`, "Talk to Kai");
   // Kai, the avatar: he talks while an answer types out, or along with the voice when it is on
   let kai = null;
   const face = $(".tutor-face");
@@ -1396,7 +1396,7 @@ if (typeof document !== "undefined") {
   initPWA({
     onConnection: (online) => online
       ? notify("Back online", "Everything is up to date again.", "wifi")
-      : notify("You're offline", "The course, quizzes and the AI Tutor still work.", "wifi", "info"),
+      : notify("You're offline", "The course, quizzes and Kai still work.", "wifi", "info"),
   });
   footerInstall();
   addEventListener("resize", navIndicator);
