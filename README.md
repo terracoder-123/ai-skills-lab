@@ -36,7 +36,7 @@ firebase deploy --only hosting
 git push            # GitHub Pages updates from docs/ on main
 ```
 
-Automatic deploys: `.github/workflows/firebase-deploy.yml` deploys `docs/` to Firebase Hosting on every push to `main`, once the `FIREBASE_SERVICE_ACCOUNT` repository secret is set (Firebase console > Project settings > Service accounts > Generate new private key). Without it the workflow runs the checks and skips the deploy.
+Automatic deploys: `.github/workflows/firebase-deploy.yml` publishes `docs/` and `firestore.rules` on every push to `main`, after `node test.mjs` passes. There's no key or secret: GitHub signs in to Google with Workload Identity Federation (pool `github`, provider `ai-skills-lab`, limited to this repository's `main` branch) as the `github-deploy` service account, which can only publish Hosting and Firestore rules.
 
 Run locally: `python -m http.server 5180 -d docs`, then open http://localhost:5180.
 

@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//AI Skills Lab//Daily challenge//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:daily-challenge-1600@ai-skills-lab.online
+DTSTAMP:20261130T000000Z
+DTSTART:20261130T160000
+DURATION:PT10M
+RRULE:FREQ=DAILY
+SUMMARY:AI Skills Lab daily challenge
+DESCRIPTION:Today's question is waiting: https://ai-skills-lab.online/#/daily (After school, 4 pm)
+URL:https://ai-skills-lab.online/#/daily
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Today's AI Skills Lab question is waiting
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

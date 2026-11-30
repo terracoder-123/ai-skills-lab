@@ -1,8 +1,8 @@
 # AI Skills Lab
 
-> A free online course that teaches kids, students and adults to use AI safely and write better prompts: 24 short lessons from Beginner to Pro, each with a quiz, plus games, a prompt library and a glossary. No ads, and no sign-up needed.
+> A free online course, made for learners in Australia and open to everyone, that teaches kids, students and adults to use AI safely and write better prompts: 24 short lessons from Beginner to Pro, each with a quiz, plus games, a prompt library and a glossary. No ads, and no sign-up needed.
 
-AI Skills Lab was designed and built by Althaf Rismy. Children from about 8 can start with the Beginner level, which is written in simple words, and every lesson has a "Kai says, in simple words" summary and can be read aloud. Older kids, teens and adults carry on through the Intermediate, Advanced and Pro levels. The lessons and 72 quiz questions work without a chatbot account, progress is saved in the browser, and the app works offline once installed. Kai, the course's guide, is a helper that runs in the browser and answers only from the course.
+AI Skills Lab was designed and built by Althaf Rismy. Children from about 8 (around Year 3) can start with the Beginner level, which is written in simple words, and every lesson has a "Kai says, in simple words" summary and can be read aloud. Older kids, teens and adults carry on through the Intermediate, Advanced and Pro levels. The lessons and 72 quiz questions work without a chatbot account, progress is saved in the browser (or in the learner's account if they sign in), and the app works offline once installed. Kai, the course's guide, is a helper that runs in the browser and answers only from the course.
 
 ## Start here
 - [AI Skills Lab](https://ai-skills-lab.online/): the course, the 5 golden rules of AI safety and the full lesson list

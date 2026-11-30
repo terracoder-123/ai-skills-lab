@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,6 +9,7 @@
   <link rel="canonical" href="https://ai-skills-lab.online/lesson/big-tasks/">
   <script>if(location.hostname==="ai-skills-lab-ar26.web.app")location.replace("https://ai-skills-lab.online"+location.pathname+location.hash)</script>
   <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_AU">
   <meta property="og:site_name" content="AI Skills Lab">
   <meta property="og:title" content="Step by step: reasoning and big tasks">
   <meta property="og:description" content="Big, messy requests get messy answers. Break the work into steps and ask the AI to show its thinking.">
@@ -22,10 +23,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 32 32%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22g%22 x1%3D%220%22 y1%3D%220%22 x2%3D%221%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232563eb%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%2306b6d4%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath fill%3D%22url(%23g)%22 d%3D%22M9 3h14a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6h-8l-6 5v-5.3A6 6 0 0 1 3 18V9a6 6 0 0 1 6-6z%22%2F%3E%3Cpath fill%3D%22%23fff%22 d%3D%22M16 6.8l1.9 4.8 4.8 1.9-4.8 1.9-1.9 4.8-1.9-4.8-4.8-1.9 4.8-1.9z%22%2F%3E%3Ccircle fill%3D%22%23fff%22 cx%3D%2223.6%22 cy%3D%227.6%22 r%3D%221.5%22%2F%3E%3C%2Fsvg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Manrope:wght@400..800&family=Orbitron:wght@500..900&family=Space+Grotesk:wght@400..700&display=swap">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Manrope:wght@400..800&family=Orbitron:wght@500..900&family=Space+Grotesk:wght@400..700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Manrope:wght@400..800&family=Orbitron:wght@500..900&family=Space+Grotesk:wght@400..700&display=swap"></noscript>
   <link rel="stylesheet" href="../../style.css">
   <script type="module" src="../../fx.js"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Step by step: reasoning and big tasks","description":"Big, messy requests get messy answers. Break the work into steps and ask the AI to show its thinking.","learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT6M","inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"Althaf Rismy","url":"https://terracoder-123.github.io/"},"teaches":["Ask for a plan or outline before the full output.","Request step-by-step reasoning so you can spot errors.","Make the AI review and criticise its own answer."],"isPartOf":{"@type":"Course","name":"AI Skills Lab: Beginner to Pro","url":"https://ai-skills-lab.online/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Step by step: reasoning and big tasks","description":"Big, messy requests get messy answers. Break the work into steps and ask the AI to show its thinking.","learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT6M","inLanguage":"en-AU","isAccessibleForFree":true,"author":{"@type":"Person","name":"Althaf Rismy","url":"https://terracoder-123.github.io/"},"teaches":["Ask for a plan or outline before the full output.","Request step-by-step reasoning so you can spot errors.","Make the AI review and criticise its own answer."],"isPartOf":{"@type":"Course","name":"AI Skills Lab: Beginner to Pro","url":"https://ai-skills-lab.online/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Course","item":"https://ai-skills-lab.online/"},{"@type":"ListItem","position":2,"name":"Step by step: reasoning and big tasks","item":"https://ai-skills-lab.online/lesson/big-tasks/"}]}</script>
 </head>
 <body>
@@ -73,7 +75,7 @@
     <g class="float"><path class="pulse" d="M186 6l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#06b6d4"/></g></svg>
       </div>
       <aside class="kids"><span class="kai-face" aria-hidden="true"></span><div><b>Kai says, in simple words</b><p>Big jobs are easier in small steps, like building a tower one block at a time. Ask the AI for a plan first, then do one step at a time.</p></div></aside>
-      <section><h2>Ask for a plan first</h2><div class="prompt-box"><pre>I need to write a 1,500-word report on plastic pollution in Sri Lanka. Don&#39;t write it yet. Give me an outline with 5 sections and what each should cover.</pre><button class="copy-btn" type="button">Copy</button></div><p>Approve or fix the plan, then ask for one section at a time. You stay in control, and each part is easier to check.</p></section><section><h2>Ask it to work step by step</h2><p>For logic, maths and decisions, add: &quot;Work through this step by step and show your reasoning.&quot; Many newer models reason internally anyway, but visible steps let you see exactly where something went wrong.</p></section><section><h2>Make it check itself</h2><ul><li>&quot;Review your answer for mistakes and fix them.&quot;</li><li>&quot;What are the weaknesses of this plan?&quot;</li><li>&quot;Argue against your own recommendation.&quot;</li><li>&quot;Check this against my original requirements and list anything you missed.&quot;</li></ul></section><section><h2>Chain small prompts</h2><p>Research, then outline, then draft, then edit. That&#39;s four short prompts instead of one giant one, and each output feeds the next step.</p>
+      <section><h2>Ask for a plan first</h2><div class="prompt-box"><pre>I need to write a 1,500-word report on plastic pollution in Australia. Don&#39;t write it yet. Give me an outline with 5 sections and what each should cover.</pre><button class="copy-btn" type="button">Copy</button></div><p>Approve or fix the plan, then ask for one section at a time. You stay in control, and each part is easier to check.</p></section><section><h2>Ask it to work step by step</h2><p>For logic, maths and decisions, add: &quot;Work through this step by step and show your reasoning.&quot; Many newer models reason internally anyway, but visible steps let you see exactly where something went wrong.</p></section><section><h2>Make it check itself</h2><ul><li>&quot;Review your answer for mistakes and fix them.&quot;</li><li>&quot;What are the weaknesses of this plan?&quot;</li><li>&quot;Argue against your own recommendation.&quot;</li><li>&quot;Check this against my original requirements and list anything you missed.&quot;</li></ul></section><section><h2>Chain small prompts</h2><p>Research, then outline, then draft, then edit. That&#39;s four short prompts instead of one giant one, and each output feeds the next step.</p>
   <figure class="fig flow ">
     <ol><li style="--d:0s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><b>Research</b><small>Gather facts</small></li><li style="--d:0.12s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><b>Outline</b><small>Agree the plan</small></li><li style="--d:0.24s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></span><b>Draft</b><small>One section at a time</small></li><li style="--d:0.36s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M3 21l12-12"/></svg></span><b>Edit</b><small>Review and fact-check</small></li></ol>
     <figcaption>Big tasks as a chain of small prompts</figcaption>
@@ -85,10 +87,10 @@
       <p class="sim-note">Generic advice that fits every business and helps none.</p>
     </div>
     <div class="sim-col good"><div class="sim-label">Strong prompt</div>
-      <div class="msg user">I want to start a home tutoring business in Galle for O/L students. Step 1 only: list the 5 decisions I need to make first, with one question I should answer for each.</div>
+      <div class="msg user">I want to start a home tutoring business in Brisbane for Year 11 and 12 students. Step 1 only: list the 5 decisions I need to make first, with one question I should answer for each.</div>
       <div class="msg ai">1. Subjects: Which subjects can you teach confidently, and which are most in demand locally?
 2. Format: One-to-one, small groups, or online?
-3. Pricing: What do other tutors in Galle charge per hour?
+3. Pricing: What do other tutors in Brisbane charge per hour?
 4. Schedule: Which evenings and weekends can you commit to?
 5. Finding students: Schools, parents&#39; groups, or social media?</div>
       <p class="sim-note">Focused, specific and easy to act on, one step at a time.</p>
@@ -114,7 +116,7 @@
         <div><b>Pro</b><a href="../../lesson/templates/">Reusable prompts and custom instructions</a><a href="../../lesson/custom-assistant/">Build your own AI helper</a><a href="../../lesson/structured/">Structured outputs and AI workflows</a><a href="../../lesson/evaluate-output/">Judge AI output like a pro</a><a href="../../lesson/ai-at-work/">AI at work and in your future career</a><a href="../../lesson/pro-safety/">Pro safety: prompt injection and AI agents</a></div>
       </div>
       <nav class="foot-links" aria-label="Footer">
-        <a href="../../#/learn">Course</a><a href="../../#/practice">Practice</a><a href="../../#/game">Safe or Not?</a><a href="../../prompts/">Prompt Library</a><a href="../../glossary/">Glossary</a><a href="../../ai-for-kids/">AI for kids</a><a href="../../parents/">Parents &amp; Teachers</a><a href="../../#/teach">Teacher pack</a><a href="../../#/blog">Blog</a>
+        <a href="../../#/learn">Course</a><a href="../../#/practice">Practice</a><a href="../../#/game">Safe or Not?</a><a href="../../prompts/">Prompt Library</a><a href="../../glossary/">Glossary</a><a href="../../ai-for-kids/">AI for kids</a><a href="../../parents/">Parents &amp; Teachers</a><a href="../../#/teach">Teacher pack</a><a href="../../#/class">Classes</a><a href="../../#/blog">Blog</a>
       </nav>
       <a class="social-ig" href="https://www.instagram.com/kai_ai_tutor/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg><span>Follow Kai on Instagram <b>@kai_ai_tutor</b></span></a>
       <p class="muted small">Free to use. Lessons are general guidance, not professional advice.</p>

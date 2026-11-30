@@ -39,6 +39,14 @@ service cloud.firestore {
           && request.resource.data.role in ['user', 'admin'])
       );
       allow delete: if isSuper() && request.auth.uid != uid && resource.data.role != 'super';
+
+      // each student's own list of the classes they joined
+      match /classes/{code} {
+        allow read, delete: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name', 'teacherName', 'joinedAt'])
+          && text(request.resource.data.name, 1, 60) && text(request.resource.data.teacherName, 1, 80);
+      }
     }
 
     function validPost(d) {
@@ -74,6 +82,71 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'status', 'note', 'updatedAt']))
         );
       allow delete: if signedIn() && (isAdmin() || resource.data.authorUid == request.auth.uid);
+    }
+
+    // Saved progress (cloud.js): only its owner reads or writes it. The summary numbers are what class
+    // rosters and certificates use.
+    match /progress/{uid} {
+      allow get, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'passed', 'xp', 'updatedAt'])
+        && text(request.resource.data.data, 2, 60000)
+        && request.resource.data.passed is int && request.resource.data.passed >= 0 && request.resource.data.passed <= 100
+        && request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp <= 10000000
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Classroom mode: a teacher's class (the code is the document id) and what they see of each student
+    function teaches(code) { return signedIn() && get(/databases/$(database)/documents/classes/$(code)).data.teacherUid == request.auth.uid; }
+    function summary(d) {
+      return text(d.name, 1, 80) && d.passed is int && d.passed >= 0 && d.passed <= 100 && d.xp is int && d.xp >= 0 && d.xp <= 10000000;
+    }
+    match /classes/{code} {
+      allow get: if signedIn(); // knowing the code is what lets someone join
+      allow list: if signedIn() && resource.data.teacherUid == request.auth.uid;
+      allow create: if signedIn() && confirmed() && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['name', 'teacherUid', 'teacherName', 'createdAt'])
+        && request.resource.data.teacherUid == request.auth.uid
+        && text(request.resource.data.name, 2, 60) && text(request.resource.data.teacherName, 1, 80)
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn() && resource.data.teacherUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']) && text(request.resource.data.name, 2, 60);
+      allow delete: if signedIn() && resource.data.teacherUid == request.auth.uid;
+
+      match /members/{uid} {
+        allow get: if signedIn() && (request.auth.uid == uid || teaches(code));
+        allow list: if teaches(code);
+        allow create: if signedIn() && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/classes/$(code))
+          && request.resource.data.keys().hasOnly(['name', 'passed', 'xp', 'joinedAt', 'updatedAt'])
+          && summary(request.resource.data)
+          && request.resource.data.joinedAt == request.time && request.resource.data.updatedAt == request.time;
+        allow update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'passed', 'xp', 'updatedAt'])
+          && summary(request.resource.data) && request.resource.data.updatedAt == request.time;
+        allow delete: if signedIn() && (request.auth.uid == uid || teaches(code));
+      }
+    }
+
+    // Certificates: public to check; only issued when the learner's saved progress shows every lesson
+    // passed (24: keep in step with the course, test.mjs checks it)
+    match /certificates/{uid} {
+      allow get: if true;
+      allow create, update: if signedIn() && confirmed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'passed', 'issuedAt'])
+        && text(request.resource.data.name, 1, 80)
+        && request.resource.data.passed is int && request.resource.data.passed >= 24
+        && get(/databases/$(database)/documents/progress/$(uid)).data.passed >= 24
+        && request.resource.data.issuedAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Visitor counts (stats.js): numbers that only ever go up by one; only admins read them
+    match /stats/{day}/c/{key} {
+      allow read: if isAdmin();
+      allow create: if day.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$') && key.matches('^[a-z0-9:-]{1,60}$')
+        && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
     }
 
     match /settings/{name} {

@@ -50,7 +50,7 @@ assert.equal(scorePrompt(good).score, 100, good);
 // Private data detector
 assert.deepEqual(findSensitive("help me write an essay about trees"), []);
 assert.deepEqual(findSensitive("Write a 1,500-word report, under 40 words per point"), []);
-for (const s of ["my password is Sunset@2024", "card 4111 1111 1111 1111", "NIC 901234567V", "call me on 077 123 4567", "mail me at a.b@example.com"])
+for (const s of ["my password is Sunset@2024", "card 4111 1111 1111 1111", "my TFN is 123 456 782", "Medicare 2123 45670 1", "passport PA1234567", "call me on 0412 345 678", "ring +61 412 345 678", "home phone (02) 9876 5432", "mail me at a.b@example.com"])
   assert.ok(findSensitive(s).length, s);
 
 // Offline tutor finds the right lesson or glossary word
@@ -200,7 +200,7 @@ assert.ok(llms.startsWith("# AI Skills Lab\n\n> "), "llms.txt needs a title and 
 for (const l of lessons) assert.ok(llms.includes(`/lesson/${l.id}/)`), `llms.txt is missing ${l.id}: run node build.mjs`);
 for (const p of posts) assert.ok(llms.includes(`/blog/${p.slug}/)`), `llms.txt is missing ${p.slug}: run node build.mjs`);
 
-for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js", "theme.js"]) {
+for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js", "theme.js", "cloud.js", "classroom.js", "certificate.js", "stats.js"]) {
   const hit = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8").replace(/©/g, "").match(/\p{Extended_Pictographic}/u);
   assert.ok(!hit, `${f}: contains emoji ${hit}`);
 }
@@ -226,6 +226,24 @@ assert.ok(readFileSync(new URL("./firestore.rules", import.meta.url), "utf8").in
 const fbBundle = readFileSync(new URL("./docs/vendor/firebase/firebase.js", import.meta.url), "utf8");
 for (const fn of ["createUserWithEmailAndPassword", "signInWithEmailAndPassword", "sendPasswordResetEmail", "sendEmailVerification", "updateProfile", "reload"])
   assert.ok(new RegExp(`as ${fn}[,}]`).test(fbBundle), `the Firebase bundle needs ${fn}`);
+
+// Classes, certificates, reminders and visitor counts
+const { CODE, cleanCode } = await import("./docs/classroom.js");
+assert.equal(cleanCode(" abc-234 "), "ABC234");
+assert.ok(CODE.test("ABC234") && !CODE.test("ABC1O4") && !CODE.test("ABC23"), "class codes avoid 0, O, 1 and I");
+const rulesText = readFileSync(new URL("./firestore.rules", import.meta.url), "utf8");
+assert.ok(rulesText.includes(`passed >= ${lessons.length}`), `certificate rules must require all ${lessons.length} lessons`);
+const { REMINDERS, googleReminder } = await import("./docs/daily.js");
+for (const [hm] of REMINDERS) {
+  const ics = readFileSync(new URL(`./docs/reminders/daily-${hm}.ics`, import.meta.url), "utf8");
+  assert.ok(ics.includes("RRULE:FREQ=DAILY") && ics.includes(`T${hm}00`) && ics.includes("\r\n") && ics.includes("BEGIN:VALARM"), `reminder ${hm} is a daily calendar event with an alert`);
+}
+assert.ok(googleReminder("1600", new Date(2026, 10, 30)).includes("dates=20261201T160000%2F20261201T161000"), "Google Calendar link starts tomorrow");
+const { statKey, count: countVisit } = await import("./docs/stats.js");
+assert.equal(statKey("page:lesson/craft/"), "page:lesson-craft");
+countVisit("view:home"); // does nothing outside the site (and never throws)
+const { summary } = await import("./docs/cloud.js");
+assert.deepEqual(summary({ [lessons[0].id]: { best: 3, total: 3 }, [lessons[1].id]: { best: 1, total: 3 }, _xp: { total: 99.6 } }), { passed: 1, xp: 100 });
 
 // Misc
 assert.deepEqual([...shuffle([1, 2, 3, 4])].sort(), [1, 2, 3, 4]);

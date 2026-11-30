@@ -125,6 +125,12 @@ Children are meeting AI in apps, games and homework tools, often before adults n
 
 Many AI chatbots set a minimum age, often 13, and some need a parent's permission for teenagers. Check each app's terms before your child signs up, and use AI together with younger children.
 
+## In Australia
+
+- The eSafety Commissioner (esafety.gov.au) has free guides for parents and educators, and it's where you can report serious online abuse.
+- Since 10 December 2025, age-restricted social media platforms have had to take reasonable steps to stop under-16s in Australia from having accounts. AI chatbots have their own age rules, so check each app's terms.
+- For teachers: the lessons fit well with the Australian Curriculum's Digital Technologies subject and its Digital Literacy, Critical and Creative Thinking, and Ethical Understanding general capabilities.
+
 ## Classroom activities
 
 - **Fact or fiction:** Ask a chatbot a question with a known answer. Students check it against the textbook and mark what's right and wrong.

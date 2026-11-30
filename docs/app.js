@@ -4,8 +4,9 @@ import { esc, icon, ART, cover, medal, nextWord, craftScoreHtml, scoreChart, cou
 import { enhance, transition, sweep, reduced } from "./fx.js";
 import * as buddy from "./buddy.js";
 import { award, newXP, levelFor, threshold, dayKey, renderChip, xpCard, xpPop, streakToast, levelUp } from "./xp.js";
-import { KEY, progress } from "./store.js";
-import { XP_RIGHT, XP_TRY, KINDS, challengeFor, answered, record, lastWeek, msToNext } from "./daily.js";
+import { KEY, progress, PASS, passed } from "./store.js";
+import { initCloud, signOut as signOutSaving } from "./cloud.js";
+import { XP_RIGHT, XP_TRY, KINDS, challengeFor, answered, record, lastWeek, msToNext, REMINDERS, googleReminder } from "./daily.js";
 import { COLORS, ITEMS, ICONS, lookOf, wear, isWorn, unlocksBetween, nextUnlock } from "./looks.js";
 import { encodeProgress, decodeProgress, merge, codeFrom, qrSvg } from "./sync.js";
 import { initPWA, installState, onInstallChange, install } from "./pwa.js";
@@ -13,17 +14,19 @@ import { indexHtml, worksheetHtml, slidesFor } from "./teach.js";
 import * as account from "./account.js";
 import { cachedKai, fetchKai, online } from "./community.js";
 import * as CU from "./community-ui.js";
+import * as CL from "./classroom.js";
+import { issueCertificate, getCertificate, certificatePng } from "./certificate.js";
+import { count } from "./stats.js";
 import { TIPS } from "./guide-tips.js";
 
 export { esc };
 
-const PASS = 2 / 3; // share of quiz questions needed to pass a lesson
 const GAME_PASS = 0.85; // share of Safe or Not rounds needed for the Safety star badge
-const SITE_DESC = "Free course on using AI safely and writing better prompts, from Beginner to Pro. Lessons, quizzes, games and a prompt library for kids, students, parents and professionals.";
+const SITE_DESC = "Free course on using AI safely and writing better prompts, from Beginner to Pro, made for Australian kids, students, parents and teachers. Lessons, quizzes, games and a prompt library.";
 
 // ---------- pure helpers (checked by test.mjs) ----------
 
-export const passed = (p, id) => !!p[id] && p[id].best / p[id].total >= PASS;
+export { passed };
 
 const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 
@@ -54,14 +57,24 @@ export function md(src) {
 
 const plain = (src) => src.replace(/^~~~$/gm, "").replace(/\*\*/g, "").replace(/^- /gm, "• ").replace(/\n{3,}/g, "\n\n").trim();
 
+// Australian formats: TFN (9 digits), Medicare (10 digits), passports, mobiles and landlines, +61
+const ID_LABEL = "an ID number (like a TFN, Medicare or passport number)";
+const PHONE = /(?:\+61[ -]?|\b0|\(0)[2-478]\)?(?:[ -]?\d){8}\b|\+\d{1,3}[ -]?\d{6,12}\b/;
 const SENSITIVE = [
   ["a password or security code", /\b(password|passcode|pwd|pin|otp|one[- ]time code|verification code|recovery code)\b\s*(is|:|=)/i],
   ["a card, account or ID number", /\b(?:\d[ -]?){12,19}\b/],
-  ["an NIC or passport number", /\b(\d{9}[vVxX]|[A-Z]\d{7})\b/],
+  [ID_LABEL, /\b(\d{3}[ -]?\d{3}[ -]?\d{3}|[2-6]\d{3}[ -]?\d{5}[ -]?\d|[A-Z]{1,2}\d{7})\b/],
   ["an email address", /[\w.+-]+@[\w-]+\.[\w.]+/],
-  ["a phone number", /(\+94|\b0)7\d[ -]?\d{3}[ -]?\d{4}\b|\+\d{1,3}[ -]?\d{6,12}\b/],
+  ["a phone number", PHONE],
 ];
-export const findSensitive = (text) => SENSITIVE.filter(([, re]) => re.test(text)).map(([label]) => label);
+const spans = (re, text) => [...text.matchAll(new RegExp(re.source, "g"))].map((m) => [m.index, m.index + m[0].length]);
+export const findSensitive = (text) => {
+  const phones = spans(PHONE, text);
+  return SENSITIVE.filter(([label, re]) => re.test(text)
+    // a TFN-looking group inside a phone number (+61 412 345 678) is just the phone number
+    && (label !== ID_LABEL || spans(re, text).some(([a, b]) => !phones.some(([pa, pb]) => a >= pa && b <= pb))))
+    .map(([label]) => label);
+};
 
 // [name, tip, test, minimum words]
 const CHECKS = [
@@ -311,7 +324,7 @@ function applyKai(s) {
 
 // ----- Home -----
 const DEMO = [
-  ["Explain inflation to a 12-year-old in 3 sentences.", "Inflation means prices slowly go up over time. So the same 100 rupees buys a little less each year. That's why grown-ups say things used to be cheaper!"],
+  ["Explain inflation to a 12-year-old in 3 sentences.", "Inflation means prices slowly go up over time. So the same $10 buys a little less each year. That's why grown-ups say things used to be cheaper!"],
   ["Quiz me on photosynthesis, one question at a time.", "Question 1: Which gas do plants take in from the air to make their food? Take your time, then type your answer."],
   // [question, reply, a secret to cross out once it's typed]
   ["Can you check my bank account? My password is sunshine123", "Please don't share passwords with any chatbot, including me. Change that password now, and use your bank's official app instead.", "sunshine123"],
@@ -344,7 +357,7 @@ export const HOME = {
   about: [
     "Most people I know use AI the same way. They type a short question, get a long answer, and then either trust all of it or none of it. Both are mistakes.",
     "So I built a place where anyone can start from zero and get properly good at this. Not magic prompts that go stale every few months, but the habits underneath: what to share, what to ask, and when to double-check.",
-    "It's free, and your progress stays on your own device. I'd rather you spend five minutes learning something than five minutes filling in a sign-up form.",
+    "It's free, and your progress stays on your own device unless you choose to sign in. I'd rather you spend five minutes learning something than five minutes filling in a sign-up form.",
   ],
 };
 
@@ -615,7 +628,7 @@ function learn() {
   </div>
   <section class="card sync-card" aria-labelledby="sync-h">
     <div class="sync-ic">${icon("qr", 26)}</div>
-    <div class="sync-txt"><h2 id="sync-h">Move your progress to another device</h2><p>No account needed. Your progress travels inside a link or QR code, and is never uploaded anywhere.</p></div>
+    <div class="sync-txt"><h2 id="sync-h">Move your progress to another device</h2><p>${account.current().user ? "Your progress is saved to your account, so it follows you when you sign in on another device. You can also move it with a link or QR code." : "No account needed: your progress travels inside a link or QR code. Sign in and it's also saved to your account, on any device."}</p></div>
     <div class="row sync-btns"><button class="btn primary small" id="sync-show" type="button">Show my QR code</button><button class="btn small" id="sync-have" type="button">I have a link</button></div>
     <div class="sync-panel" id="sync-panel" hidden></div>
   </section>
@@ -920,6 +933,8 @@ function lesson(id) {
     const ok = score / l.quiz.length >= PASS;
     const r = earn(p, 10 * Math.max(0, score - prev) + (ok && !wasPassed ? 50 : 0));
     progress.set(p);
+    count(`quiz:${l.id}`);
+    if (ok) count(`pass:${l.id}`);
     result(ok, `${score}/${l.quiz.length} · ${ok ? "Lesson passed! Great work." : "Read the explanations and try again."}`);
     celebrateXP(r, $("#qres"));
     buddy.react(ok ? "celebrate" : "encourage", ok ? pick(PASS_LINES) : `${score} out of ${l.quiz.length}. ${pick(TRY_LINES)}`, 5);
@@ -961,6 +976,11 @@ function dailyPage() {
     <h2>Your week</h2>
     <ol class="dweek" id="dweek" aria-label="Daily challenges this week"></ol>
     <p class="muted small" id="dtotal"></p>
+  </section>
+  <section class="card remind">
+    <h2>${icon("calendar", 20)} Get a daily reminder</h2>
+    <p>Add the daily challenge to your calendar, and your phone will remind you at the same time every day. No sign-up, and you can delete it any time.</p>
+    <div class="remind-opts">${REMINDERS.map(([hm, label]) => `<div class="remind-opt"><b>${label}</b><div class="row"><a class="btn small primary" href="reminders/daily-${hm}.ics">Add to calendar</a><a class="btn small" href="${esc(googleReminder(hm))}" target="_blank" rel="noopener">Google Calendar</a></div></div>`).join("")}</div>
   </section>`, "Daily challenge", "A new AI safety or prompting question every day. Answer it to earn bonus XP and keep your learning streak going.");
 
   const box = $("#daily");
@@ -1001,6 +1021,7 @@ function dailyPage() {
     show(i);
     if (ok) confetti();
     celebrateXP(r, $("#dfb .feedback"));
+    count("daily-answer");
     buddy.react(ok ? "celebrate" : "encourage", ok ? pick(DAILY_WIN) : "Good try! Read why, then come back tomorrow.", 5);
   };
   box.querySelectorAll(".daily-opt").forEach((b) => (b.onclick = () => answer(Number(b.dataset.i))));
@@ -1271,7 +1292,7 @@ function parentsPage() {
 const SITE_HOST = "ai-skills-lab.online";
 
 function teachIndex() {
-  view(indexHtml(head), "Teacher pack", `Free printable AI safety worksheets and classroom slides for all ${lessons.length} lessons, with answer keys. No sign-up.`);
+  view(`${indexHtml(head)}<a class="card teach-promo" href="#/class"><span><b>Classroom mode</b><small>Start a class, share a code, and see each student's lessons passed, XP and last activity. Free.</small></span><span class="arr">→</span></a>`, "Teacher pack", `Free printable AI safety worksheets and classroom slides for all ${lessons.length} lessons, with answer keys. No sign-up.`);
 }
 
 function worksheet(id) {
@@ -1380,7 +1401,10 @@ function certificate() {
   try { name = localStorage.getItem(KEY + "-name") || ""; } catch {}
   view(`
   <section class="page-head center no-print"><h1>You did it!</h1><p class="lead">Type your name, then print it or save it as a PDF.</p>
-    <div class="row center"><input id="name" class="input" placeholder="Your name" maxlength="60" value="${esc(name)}" aria-label="Your name"><button class="btn primary" id="print" type="button">Print / Save PDF</button></div>
+    <div class="row center"><input id="name" class="input" placeholder="Your name" maxlength="60" value="${esc(name)}" aria-label="Your name"><button class="btn primary" id="print" type="button">Print / Save PDF</button><button class="btn" id="png" type="button">${icon("download", 16)} Download picture</button></div>
+    <div class="cert-share" id="share">${!account.enabled() ? "" : account.current().user
+      ? `<button class="btn" id="link" type="button">${icon("link", 16)} Get a share link</button><p class="small muted">Anyone with the link can check your certificate is real.</p>`
+      : `<a class="btn" href="#/signin">${icon("link", 16)} Sign in to get a share link</a><p class="small muted">Signed in, you get a link anyone can use to check your certificate is real.</p>`}</div>
   </section>
   <div class="cert"><div class="cert-in">
     ${ART.pro}
@@ -1397,6 +1421,56 @@ function certificate() {
     try { localStorage.setItem(KEY + "-name", e.target.value); } catch {}
   };
   $("#print").onclick = () => print();
+  let shared = "";
+  const nm = () => $("#name").value.trim().replace(/\s+/g, " ");
+  $("#png").onclick = async (e) => {
+    e.currentTarget.disabled = true;
+    try {
+      const blob = await certificatePng({ name: nm() || "Your Name", date: fmtDate(new Date()), author: AUTHOR, link: shared });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "AI-Skills-Lab-certificate.png";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (err) { console.warn(err); notify("Couldn't make the picture", "Try printing it instead.", "alert", "info"); }
+    $("#png").disabled = false;
+  };
+  const lnk = $("#link");
+  if (lnk) lnk.onclick = async () => {
+    if (!nm()) return notify("Type your name first", "It goes on the certificate.", "alert", "info");
+    lnk.disabled = true;
+    try {
+      shared = `${location.origin}${location.pathname}#/verify/${await issueCertificate(nm())}`;
+      $("#share").innerHTML = `<div class="row center"><input class="input" id="slink" readonly value="${esc(shared)}" aria-label="Share link"><button class="btn small" type="button" id="scopy">Copy</button></div><p class="small muted">Anyone with this link can check your certificate is real. The picture now includes it too.</p>`;
+      $("#scopy").onclick = async () => { try { await navigator.clipboard.writeText(shared); notify("Link copied", "Share it with your family or teacher."); } catch { $("#slink").select(); } };
+      count("certificate");
+    } catch (err) {
+      console.warn(err);
+      lnk.disabled = false;
+      notify("Couldn't make the link", err?.code === "permission-denied"
+        ? (account.needsConfirm() ? "Please confirm your email first (we sent you a link)." : "Your account doesn't show every lesson passed yet. Sign in on the device where you passed them.")
+        : "Check your connection and try again.", "alert", "info");
+    }
+  };
+}
+
+// #/verify/ID: check a shared certificate is real
+async function verifyPage(id) {
+  const title = "Certificate check";
+  view(`<section class="page-head center"><h1>${title}</h1><p class="lead">Checking...</p></section>`, title);
+  if (!account.enabled()) return view(`<section class="page-head center"><h1>${title}</h1><p class="lead">Certificate checks work on ai-skills-lab.online.</p></section>`, title);
+  try {
+    const c = await getCertificate(id);
+    view(c ? `<section class="page-head center verify">
+        <span class="verify-ok">${icon("check", 30)}</span>
+        <p class="eyebrow">Real certificate</p>
+        <h1>${esc(c.name)}</h1>
+        <p class="lead">finished all ${lessons.length} lessons and quizzes of AI Skills Lab: Beginner to Pro${c.issuedAt?.toDate ? `, on ${fmtDate(c.issuedAt.toDate())}` : ""}.</p>
+        <a class="btn primary" href="#/learn">Start the free course</a>
+      </section>` : `<section class="page-head center"><h1>${title}</h1><p class="lead">We couldn't find this certificate. Check the link is complete, or ask the person to send it again.</p><a class="btn" href="#/">Go home</a></section>`, title);
+  } catch {
+    view(`<section class="page-head center"><h1>${title}</h1><p class="lead">We couldn't check right now. Check your connection and try again.</p></section>`, title);
+  }
 }
 
 function notFound() {
@@ -1437,6 +1511,7 @@ function renderAccount(st) {
       <div class="acct-who">${CU.avatar(UI, name, photo)}<div><b>${esc(name)}</b><span>${role === "super" ? "Super admin" : role === "admin" ? "Admin" : account.needsConfirm() ? "Email not confirmed" : "Signed in"}</span></div></div>
       <a href="#/write">${icon("pencil", 16)} Write a post</a>
       <a href="#/my-posts">${icon("doc", 16)} My posts</a>
+      <a href="#/class">${icon("users", 16)} Classes</a>
       ${account.isAdmin() ? `<a href="#/admin">${icon("shield", 16)} Admin panel</a>` : ""}
       <button type="button" class="acct-out">${icon("logout", 16)} Sign out</button>
     </div>`;
@@ -1446,8 +1521,8 @@ function renderAccount(st) {
   menu.onclick = (e) => { if (e.target.closest("a")) open(false); };
   el.querySelector(".acct-out").onclick = async () => {
     open(false);
-    await account.signOut();
-    notify("Signed out", "See you next time!");
+    await signOutSaving();
+    notify("Signed out", "Your progress is saved in your account, and comes back when you sign in.");
     if (/^#\/(write|my-posts|admin)/.test(location.hash)) location.hash = "#/";
   };
 }
@@ -1477,10 +1552,14 @@ const routes = [
   [/^#\/blog\/([\w-]+)$/, post, "blog"],
   [/^#\/blog\/c\/([\w-]+)$/, (id) => CU.communityPostPage(UI, id), "blog"],
   [/^#\/signin$/, () => CU.signInPage(UI), "blog"],
+  [/^#\/class$/, () => CL.classPage(UI), "parents"],
+  [/^#\/class\/join\/([A-Za-z0-9]{6})$/, (code) => CL.classPage(UI, code), "parents"],
+  [/^#\/class\/([A-Za-z0-9]{6})$/, (code) => CL.teacherPage(UI, code), "parents"],
+  [/^#\/verify\/([\w-]{6,40})$/, verifyPage, "learn"],
   [/^#\/write$/, () => CU.writePage(UI), "blog"],
   [/^#\/write\/([\w-]+)$/, (id) => CU.writePage(UI, id), "blog"],
   [/^#\/my-posts$/, () => CU.myPostsPage(UI), "blog"],
-  [/^#\/admin(?:\/(review|posts|new|kai|users|edit))?(?:\/([\w-]+))?\/?$/, (tab, id) => CU.adminPage(UI, tab || "review", id), "admin"],
+  [/^#\/admin(?:\/(review|posts|new|kai|users|stats|edit))?(?:\/([\w-]+))?\/?$/, (tab, id) => CU.adminPage(UI, tab || "review", id), "admin"],
   [/^#\/parents$/, parentsPage, "parents"],
   [/^#\/teach$/, teachIndex, "parents"],
   [/^#\/teach\/([\w-]+)$/, worksheet, "parents"],
@@ -1497,6 +1576,9 @@ function render() {
   const h = location.hash;
   const hit = routes.find(([re]) => re.test(h));
   hit ? hit[1](...h.match(hit[0]).slice(1)) : notFound();
+  const seg = (h.match(/^#\/([a-z-]+)/) || [])[1] || "home";
+  count(`view:${hit ? seg : "not-found"}`);
+  if (seg === "lesson" && hit) count(`open:${h.split("/")[2]}`);
   const sec = hit ? hit[2] : "";
   if (sec === "practice")
     $("#app").insertAdjacentHTML("afterbegin", `<nav class="subnav" aria-label="Practice tools">${PRACTICE_TABS.map(([href, t]) =>
@@ -1563,7 +1645,7 @@ if (typeof document !== "undefined") {
   account.onAccount((st) => {
     renderAccount(st);
     const key = st.ready ? `${st.user?.uid || ""}:${account.role() || ""}` : undefined;
-    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin|signin)/.test(location.hash)) render();
+    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin|signin|class|certificate)/.test(location.hash)) render();
     if (key !== undefined) seen = key;
     // signed in from the sign-in page: back to where you were
     if (st.ready && st.user && location.hash === "#/signin") {
@@ -1573,6 +1655,12 @@ if (typeof document !== "undefined") {
     }
   });
   CU.initAuthForms(UI);
+  initCloud();
+  // progress arriving from the account (merged with this device's): refresh what shows it
+  addEventListener("asl:progress-loaded", () => {
+    renderChip(progress.get()._xp);
+    if (/^(#\/?)?$|^#\/(learn|kai|certificate)$/.test(location.hash)) render();
+  });
   account.initAccount();
   renderChip(progress.get()._xp);
   initPWA({

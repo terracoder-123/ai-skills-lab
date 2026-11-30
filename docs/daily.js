@@ -71,3 +71,13 @@ export function lastWeek(state, today) {
 
 // Milliseconds until the next local midnight, when a new challenge appears
 export const msToNext = (now = new Date()) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
+
+// Daily reminders: calendar files (built by build.mjs into reminders/) and Google Calendar links
+export const REMINDERS = [["0730", "Morning, 7:30 am"], ["1600", "After school, 4 pm"], ["1900", "Evening, 7 pm"]];
+export function googleReminder(hm, from = new Date()) {
+  const d = new Date(from.getTime() + 864e5), ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const end = String(Number(hm) + 10).padStart(4, "0");
+  const q = new URLSearchParams({ action: "TEMPLATE", text: "AI Skills Lab daily challenge", details: "Today's question is waiting: https://ai-skills-lab.online/#/daily", dates: `${ymd}T${hm}00/${ymd}T${end}00`, recur: "RRULE:FREQ=DAILY" });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
+
