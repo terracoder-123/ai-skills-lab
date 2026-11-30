@@ -4,7 +4,7 @@
 // Safe to import in Node (build.mjs / test.mjs import app.js, which imports this): nothing
 // touches the DOM until init() runs in a browser.
 import { NEBULA_VERT, NEBULA_FRAG } from "./nebula.js";
-import { initTheme, isDark } from "./theme.js";
+import { initTheme, isDark, skyColours } from "./theme.js";
 
 const W = typeof window !== "undefined" && typeof document !== "undefined";
 const mq = (q) => W && matchMedia(q).matches;
@@ -79,7 +79,8 @@ function startSky() {
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   gl.useProgram(prog);
   const u = (n) => gl.getUniformLocation(prog, n);
-  const uRes = u("uRes"), uTime = u("uTime"), uMouse = u("uMouse"), uScroll = u("uScroll"), uDark = u("uDark");
+  const uRes = u("uRes"), uTime = u("uTime"), uMouse = u("uMouse"), uScroll = u("uScroll"), uDark = u("uDark"), uNight = u("uNight"), uNightCloud = u("uNightCloud");
+  let sc = skyColours();
   let lost = false;
   const size = () => {
     const s = innerWidth < 760 ? 0.45 : 0.5;
@@ -95,11 +96,13 @@ function startSky() {
     gl.uniform2f(uMouse, input.mx, input.my);
     gl.uniform1f(uScroll, input.scroll);
     gl.uniform1f(uDark, isDark() ? 1 : 0);
+    gl.uniform3fv(uNight, sc.night);
+    gl.uniform3fv(uNightCloud, sc.cloud);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; c.remove(); });
   addEventListener("resize", () => { size(); draw(); });
-  addEventListener("asl:theme", () => draw());
+  addEventListener("asl:theme", () => { sc = skyColours(); draw(); });
   size();
   draw();
   sky.draw = draw;

@@ -9,7 +9,7 @@ import { RenderPass } from "./vendor/three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "./vendor/three/addons/postprocessing/UnrealBloomPass.js";
 import { NEBULA_VERT, NEBULA_FRAG } from "./nebula.js";
 import { clock, input, sky, bus, onFrame, whenBooted } from "./fx.js";
-import { isDark } from "./theme.js";
+import { isDark, skyColours } from "./theme.js";
 
 THREE.ColorManagement.enabled = false; // every colour below is written exactly as it should look
 
@@ -255,7 +255,7 @@ export function mountCore({ hero, sections = [] }) {
 
   // the same nebula fx.js draws, so arriving and leaving are seamless
   const skyScene = new THREE.Scene(), skyCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const skyU = { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uMouse: { value: new THREE.Vector2() }, uScroll: { value: 0 }, uDark: { value: 1 }, uPortal: { value: new THREE.Vector4() } };
+  const skyU = { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uMouse: { value: new THREE.Vector2() }, uScroll: { value: 0 }, uDark: { value: 1 }, uPortal: { value: new THREE.Vector4() }, uNight: { value: new THREE.Vector3() }, uNightCloud: { value: new THREE.Vector3() } };
   const skyQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.RawShaderMaterial({ vertexShader: NEBULA_VERT, fragmentShader: NEBULA_FRAG, uniforms: skyU, depthTest: false, depthWrite: false }));
   skyQuad.frustumCulled = false;
   skyScene.add(skyQuad);
@@ -371,7 +371,12 @@ export function mountCore({ hero, sections = [] }) {
     glowMats.forEach((m) => { m.blending = on ? THREE.AdditiveBlending : THREE.NormalBlending; m.needsUpdate = true; });
     if (bloom) bloom.enabled = on;
   };
-  const look = () => { skyU.uDark.value = isDark() ? 1 : 0; };
+  const look = () => {
+    const sc = skyColours();
+    skyU.uDark.value = isDark() ? 1 : 0;
+    skyU.uNight.value.set(...sc.night);
+    skyU.uNightCloud.value.set(...sc.cloud);
+  };
   look();
   addEventListener("asl:theme", look);
 
