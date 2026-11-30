@@ -474,6 +474,7 @@ function home() {
   <section class="sec" data-core="galaxy" data-side="right">
     ${secHead(3, "Audience", "Who it's for")}
     <div class="grid3">${AUDIENCE.map(([ic, h, d]) => tile(ic, h, d)).join("")}</div>
+    <p class="aud-more">Teaching a child about AI? <a href="ai-for-kids/">Start with AI for kids <span class="arr">→</span></a></p>
   </section>
   <section class="sec" data-core="shield" data-side="left">
     ${secHead(4, "Safety first", "The 5 golden rules of AI safety")}

@@ -1346,3 +1346,10 @@ html:not(.js) .boot { display: none; }
   .art .draw { stroke-dashoffset: 0; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* AI for kids page, and the link to it under "Who it's for" */
+.aud-more { margin: 18px 0 0; text-align: center; color: var(--soft); }
+.kid-lessons { display: grid; gap: 12px; margin-top: 14px; }
+.kid-lessons .lesson-card { align-items: flex-start; }
+.kid-lessons .t small { display: block; margin-top: 5px; font-weight: 400; font-size: 0.95rem; line-height: 1.55; color: var(--muted); }
+.kids-page .rules { margin-top: 14px; }

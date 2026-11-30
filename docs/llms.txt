@@ -1,0 +1,64 @@
+# AI Skills Lab
+
+> A free online course that teaches kids, students and adults to use AI safely and write better prompts: 24 short lessons from Beginner to Pro, each with a quiz, plus games, a prompt library and a glossary. No ads, and no sign-up needed.
+
+AI Skills Lab was designed and built by Althaf Rismy. Children from about 8 can start with the Beginner level, which is written in simple words, and every lesson has a "Kai says, in simple words" summary and can be read aloud. Older kids, teens and adults carry on through the Intermediate, Advanced and Pro levels. The lessons and 72 quiz questions work without a chatbot account, progress is saved in the browser, and the app works offline once installed. Kai, the course's guide, is a helper that runs in the browser and answers only from the course.
+
+## Start here
+- [AI Skills Lab](https://ai-skills-lab.online/): the course, the 5 golden rules of AI safety and the full lesson list
+- [AI for kids](https://ai-skills-lab.online/ai-for-kids/): where to start with a child: what AI is in simple words, the golden rules and the Beginner lessons
+- [AI safety for parents and teachers](https://ai-skills-lab.online/parents/): family AI rules, conversation starters and classroom activities, plus a free teacher pack
+
+## Beginner lessons: Meet AI and use it safely
+- [AI is all around you](https://ai-skills-lab.online/lesson/ai-around-you/): You probably used AI today without noticing. Spotting it is the first step to using it wisely. (4 min)
+- [What AI is (and isn't)](https://ai-skills-lab.online/lesson/what-is-ai/): ChatGPT, Gemini, Claude and Copilot all run on large language models. If you know roughly how they work, you know when to trust them. (5 min)
+- [Your first conversation with AI](https://ai-skills-lab.online/lesson/first-chat/): Never used a chatbot before? Here's a calm, step-by-step walkthrough of a first conversation, from opening the app to checking the answer. (5 min)
+- [Using AI safely: the golden rules](https://ai-skills-lab.online/lesson/safe-use/): AI is safe to use when you control what goes in and you check what comes out. These five rules cover most situations. (6 min)
+- [What to ask AI (and what not to)](https://ai-skills-lab.online/lesson/what-to-ask/): Good AI users don't need secret prompts. They know which jobs to give AI and which jobs to keep. (5 min)
+- [Healthy AI habits](https://ai-skills-lab.online/lesson/healthy-habits/): AI is useful, but it shouldn't replace sleep, friends or your own thinking. These habits keep AI working for you. (5 min)
+
+## Intermediate lessons: Write prompts that work
+- [The CRAFT formula for prompts](https://ai-skills-lab.online/lesson/craft/): A good prompt is a good brief. CRAFT is a five-part checklist that turns vague requests into clear ones. (6 min)
+- [Talk back: iterate and refine](https://ai-skills-lab.online/lesson/iterate/): Treat the first answer as a draft. Most of the skill is in the follow-up. (5 min)
+- [Fact-checking AI answers](https://ai-skills-lab.online/lesson/fact-check/): AI "hallucinations" are confident answers that are false. You can't stop them completely, but you can catch them. (6 min)
+- [Study smarter with AI](https://ai-skills-lab.online/lesson/study-with-ai/): Used well, AI is a patient tutor that never gets tired. Used badly, it does your thinking for you. Here's how to get the first and avoid the second. (6 min)
+- [Photos, files and voice](https://ai-skills-lab.online/lesson/photos-files-voice/): Many AI tools can now look at pictures, read documents and listen to your voice. That's powerful, and it means you need to think about what you share. (5 min)
+- [Writing with AI, in your own voice](https://ai-skills-lab.online/lesson/writing-with-ai/): AI can help you write faster and better. The trick is to use it as an editor and coach, so the ideas and the voice stay yours. (6 min)
+
+## Advanced lessons: Get better, more reliable results
+- [Show, don't tell: using examples](https://ai-skills-lab.online/lesson/examples/): Describing the style you want is hard. Showing an example is easy, and AI copies patterns very well. This is called few-shot prompting. (5 min)
+- [Step by step: reasoning and big tasks](https://ai-skills-lab.online/lesson/big-tasks/): Big, messy requests get messy answers. Break the work into steps and ask the AI to show its thinking. (6 min)
+- [Research with AI: sources and viewpoints](https://ai-skills-lab.online/lesson/research-with-ai/): AI can speed up research a lot, if you use it to find and understand sources rather than to replace them. (6 min)
+- [Numbers, tables and charts with AI](https://ai-skills-lab.online/lesson/data-with-ai/): AI can help you understand data, build formulas and plan charts. It can also make confident mistakes with numbers, so you need a few checking habits. (6 min)
+- [AI pictures, voices and videos](https://ai-skills-lab.online/lesson/images-voice-video/): AI can now create realistic images, copy voices and make videos of things that never happened. Here's how that works and how to spot fakes. (6 min)
+- [Bias, honesty and responsible use](https://ai-skills-lab.online/lesson/ethics/): Using AI well also means using it fairly: to yourself, to other people and to whoever reads what you make. (6 min)
+
+## Pro lessons: Work like an expert and stay secure
+- [Reusable prompts and custom instructions](https://ai-skills-lab.online/lesson/templates/): Pros don't rewrite good prompts from scratch. They save them as templates and set the AI up to know their preferences. (5 min)
+- [Build your own AI helper](https://ai-skills-lab.online/lesson/custom-assistant/): Many AI tools let you set up a custom assistant with its own instructions and reference files. Done well, it saves time. Done carelessly, it can leak information. (6 min)
+- [Structured outputs and AI workflows](https://ai-skills-lab.online/lesson/structured/): When you need to use AI output somewhere else, like a spreadsheet, report or checklist, ask for structure. (6 min)
+- [Judge AI output like a pro](https://ai-skills-lab.online/lesson/evaluate-output/): Professionals don't just ask "is this good?" They decide what good means first, then check against it. (6 min)
+- [AI at work and in your future career](https://ai-skills-lab.online/lesson/ai-at-work/): AI is changing how almost every job works. People who use it well, safely and honestly have an edge. (6 min)
+- [Pro safety: prompt injection and AI agents](https://ai-skills-lab.online/lesson/pro-safety/): AI tools now read web pages, emails and files, and some take actions for you. That brings new risks, and pros know them. (6 min)
+
+## Practice and reference
+- [Prompt Library](https://ai-skills-lab.online/prompts/): 29 copy-ready prompts for study, writing, work, research, creativity and family
+- [AI glossary](https://ai-skills-lab.online/glossary/): 28 AI words explained simply
+
+## Blog
+- [Is ChatGPT safe for kids? What parents should know](https://ai-skills-lab.online/blog/is-chatgpt-safe-for-kids/): Short answer: it can be, with the right age, the right settings and a few good habits.
+- [What age can kids use AI chatbots?](https://ai-skills-lab.online/blog/what-age-can-kids-use-ai/): There isn't one magic number.
+- [How to explain AI to a child](https://ai-skills-lab.online/blog/how-to-explain-ai-to-a-child/): You don't need to understand how AI is built to explain it to a child.
+- [Family rules for using AI for homework](https://ai-skills-lab.online/blog/family-rules-for-ai-homework/): AI can be the best study partner your child has ever had, or a way to skip learning altogether.
+- [Fun ways kids can learn with AI, safely](https://ai-skills-lab.online/blog/fun-ways-kids-learn-with-ai/): Most advice about kids and AI is a list of warnings.
+- [Why I built AI Skills Lab](https://ai-skills-lab.online/blog/why-i-built-ai-skills-lab/): Most people I know use AI the same way.
+- [Before you paste anything into a chatbot](https://ai-skills-lab.online/blog/before-you-paste-anything/): Here's the test I use.
+- [Ask AI for questions, not just answers](https://ai-skills-lab.online/blog/ask-ai-for-questions/): When I was studying, finding answers was never the hard part.
+- [AI will be confidently wrong. Plan for it.](https://ai-skills-lab.online/blog/ai-will-be-confidently-wrong/): The first time an AI tool hands you a made-up fact, it feels a bit like being lied to.
+- [Prompting is just clear thinking, written down](https://ai-skills-lab.online/blog/prompting-is-clear-thinking/): People talk about prompt engineering like it's a secret language.
+- [Talking to kids about AI without the lecture](https://ai-skills-lab.online/blog/talking-to-kids-about-ai/): Kids are working out AI faster than most adults I know.
+- [Spotting fakes is a skill. Practise it.](https://ai-skills-lab.online/blog/spotting-fakes-is-a-skill/): For a while you could spot a fake photo by its weird hands.
+
+## Optional
+- [Sitemap](https://ai-skills-lab.online/sitemap.xml): every page on the site
+- [Kai on Instagram](https://www.instagram.com/kai_ai_tutor/): short tips about using AI safely and writing better prompts

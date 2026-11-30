@@ -1749,6 +1749,179 @@ export const faq = [
 
 export const posts = [
   {
+    slug: "is-chatgpt-safe-for-kids",
+    title: "Is ChatGPT safe for kids? What parents should know",
+    date: "2026-11-30",
+    body: `Short answer: it can be, with the right age, the right settings and a few good habits. It isn't a babysitter, and it isn't a search engine you can trust without checking.
+
+Here's what I'd want every parent to know before a child starts chatting with any AI, ChatGPT or otherwise.
+
+## Check the age rules first
+
+Most popular chatbots set a minimum age in their terms, often 13, and some ask for a parent's permission for teenagers. Some apps don't allow anyone under 18. The rules differ by app and by country, and they change, so read the terms of the specific app before your child signs up. If your child is younger than that, use AI together, on your own account, with you sitting next to them.
+
+## The real risks
+
+- **Confident mistakes.** Chatbots can state wrong facts in a very sure voice, and children tend to believe a confident answer.
+- **Oversharing.** Kids will happily type their full name, school and address if something asks nicely. Anything typed into a chat may be stored.
+- **Doing the thinking for them.** Copying an AI answer into homework teaches nothing, and many schools treat it as cheating.
+- **Unsuitable content.** Filters catch most of it, but not all of it, especially with clever wording.
+- **Feeling like a friend.** Chatbots are polite and always available. Some children start to treat them as a friend or someone to confide in, which isn't healthy.
+
+## Five habits that make it much safer
+
+- Use AI in a shared space, like the living room, not behind a closed door.
+- Open the app's settings together. Check whether chats are saved and whether they're used to train the model, and switch that off if you can.
+- Agree one rule above all others: no passwords, addresses, school names, photos of friends or family secrets in a chat.
+- Teach the habit of checking. If an answer matters, look it up in a book or on a trusted website.
+- Decide together what AI is for in your house. Explaining, quizzing and brainstorming are great. Writing whole essays isn't.
+
+## So, is it safe?
+
+For a teenager who knows these rules, with a parent who checks in, it's about as safe as most of the internet, and a lot more useful than most of it. For younger children, it's safest as something you do together.
+
+The free AI Skills Lab course teaches exactly these habits in short lessons with quizzes, and every lesson has a simple-words version for younger kids. The Beginner level is a good place to start together.`,
+  },
+  {
+    slug: "what-age-can-kids-use-ai",
+    title: "What age can kids use AI chatbots?",
+    date: "2026-11-30",
+    body: `There isn't one magic number. There are really two questions hiding inside this one: what the apps allow, and what your child is ready for.
+
+## What do the apps allow?
+
+Read the terms of the app your child wants to use. Many chatbots set 13 as the minimum age, and some require a parent's permission for teenagers under 18. Some are for adults only. The rules differ by country and change over time, so check the current terms and the app's age settings rather than relying on what a friend says.
+
+If a child is under an app's minimum age, they shouldn't have their own account. That doesn't mean they can't learn about AI. It means an adult stays in charge.
+
+## What is your child ready for?
+
+Age rules are a floor, not a finish line. Good signs that a child is ready for more independence:
+
+- they can explain why a password or home address should never go into a chat
+- they can tell the difference between a fact they've checked and something an app told them
+- they stop and ask an adult when something feels strange
+- they can use a tool for a job, then put it away
+
+## A rough guide by age
+
+- **Under 8:** AI is something you use together, for fun questions and stories, with you typing. Talk about how it works as you go.
+- **8 to 12:** Learn about AI and practise safe habits, still mostly together: short lessons, games about what's safe to share, and supervised use for things like spelling quizzes.
+- **13 to 15:** If the app allows it and you agree, their own use, with clear house rules, privacy settings checked together and regular check-ins.
+- **16 and up:** More independence, with the focus moving to using AI well: checking facts, being honest about AI help, and not letting it do their thinking.
+
+## Start learning before starting chatting
+
+Kids can learn how AI works and how to stay safe long before they're old enough for their own account. The AI Skills Lab lessons and quizzes work without any chatbot account, and every lesson has a simple-words summary that can be read aloud.`,
+  },
+  {
+    slug: "how-to-explain-ai-to-a-child",
+    title: "How to explain AI to a child",
+    date: "2026-11-30",
+    body: `You don't need to understand how AI is built to explain it to a child. You need a couple of good comparisons and one or two things to try together.
+
+## Start with where they already meet it
+
+Most kids use AI every day without knowing it: the app that picks the next video, the map that finds a faster way home, the phone camera that blurs the background, autocorrect. Point these out first, so AI feels like something ordinary rather than magic.
+
+## Three comparisons that work
+
+- **A very fast guesser.** A chatbot has read a huge amount of text and learned which words usually come next. When you ask it something, it guesses a likely answer, word by word. That's why it sounds so fluent.
+- **A parrot that has read millions of books.** It can repeat and remix what it has seen brilliantly, but it doesn't know whether something is true.
+- **A calculator for words.** It's useful for a job, like a calculator is for sums. You wouldn't let a calculator decide what's for dinner.
+
+## Three things every child should know
+
+- **It can be wrong and still sound sure.** Always check answers that matter.
+- **It isn't a person.** It can sound friendly, but it has no feelings and it isn't a friend. Real people are for secrets and worries.
+- **What you type may be saved.** Never type passwords, your address, your school or other people's secrets.
+
+## Try this together
+
+On your own account, ask a chatbot something you can check, like how many legs a spider has. Then ask something trickier, like a question about your own town. Compare the answers with a book or a trusted website. Kids love catching the AI out, and it teaches the most important habit of all.
+
+You can also try the predict-the-next-word game in the AI Skills Lab lesson "What AI is (and isn't)". It shows how a chatbot picks its next word, with real examples.
+
+## Keep it short and come back to it
+
+One five-minute chat beats one long lecture. Come back to it when AI comes up naturally, like when a fake video goes around school.`,
+  },
+  {
+    slug: "family-rules-for-ai-homework",
+    title: "Family rules for using AI for homework",
+    date: "2026-11-30",
+    body: `AI can be the best study partner your child has ever had, or a way to skip learning altogether. The difference is mostly a few clear rules, agreed before the first assignment.
+
+## Start with the school's rules
+
+Every school is working this out, and the rules differ. Ask the teacher, or check the school's policy, about what's allowed: brainstorming, checking spelling, explaining topics, or nothing at all. School rules come first.
+
+## Six house rules that work
+
+- **Try it yourself first.** Do the question, then use AI to check or explain, not the other way round.
+- **Ask it to explain, not to answer.** "Explain this so I can do it myself" beats "do this for me".
+- **Your words, your work.** Anything handed in is written by you. AI can suggest, but you decide and you write.
+- **Check the facts that matter.** Names, dates, numbers and quotes get checked in a book or on a trusted website.
+- **Say when AI helped.** If the school allows AI, be honest about how you used it.
+- **Keep private things private.** No full names, school names, photos or personal details in a chat.
+
+## Study prompts that keep the thinking with your child
+
+~~~
+Quiz me on [TOPIC] for my [CLASS OR EXAM]. Ask one question at a time, wait for my answer, then tell me if I'm right and why.
+~~~
+
+~~~
+Explain [TOPIC] like I'm 12 years old. Use one everyday example and keep it under 100 words.
+~~~
+
+~~~
+Here is my answer: [PASTE ANSWER]. Don't rewrite it. Tell me one thing that's good and one thing to improve.
+~~~
+
+## Put the rules where everyone can see them
+
+Write your house rules on a sheet and stick it by the computer. The AI Skills Lab guide for parents and teachers has a set of family AI rules you can print, and the Prompt Library has more study prompts like the ones above.`,
+  },
+  {
+    slug: "fun-ways-kids-learn-with-ai",
+    title: "Fun ways kids can learn with AI, safely",
+    date: "2026-11-30",
+    body: `Most advice about kids and AI is a list of warnings. Those matter, but AI can also be a lot of fun to learn with. Here are six activities that build real skills, with an adult nearby.
+
+## 1. Catch the AI out
+
+Ask a chatbot five questions you can check, then check them together and keep score. Kids learn fast that a confident answer isn't always a correct one.
+
+## 2. The quiz master
+
+Ask AI to quiz your child on spelling words, times tables or a science topic, one question at a time. It's patient, it never gets bored, and it explains the answers.
+
+## 3. Story partners
+
+Your child writes the start of a story. AI suggests three ideas for what happens next. Your child picks one, or ignores them all, and writes the next part themselves. The writing stays theirs.
+
+## 4. Explain it like I'm 8
+
+Pick something your child is curious about, like why the sky is blue or how volcanoes work, and ask the AI to explain it for an 8-year-old. Then ask your child to explain it back in their own words.
+
+## 5. Safe or not?
+
+Take turns describing everyday situations and deciding whether they're safe, like typing a home address into a chatbot, or asking it for feedback on a story. The AI Skills Lab "Safe or Not?" game has 20 ready-made situations, each with an explanation.
+
+## 6. Prompt detective
+
+Ask the same question two ways, a vague way and a clear way, and compare the answers: "Tell me about dogs" against "Give me three fun facts about dogs for a 9-year-old." Kids discover for themselves why clear questions get better answers.
+
+## Ground rules for every activity
+
+- Use AI together, on your account, if your child is under the app's minimum age.
+- No personal details in any chat.
+- Stop when it stops being fun.
+
+If your child enjoys these, the free AI Skills Lab course turns them into a path, with short lessons, quizzes, a daily challenge and Kai, a friendly guide who gets new outfits as they level up.`,
+  },
+  {
     slug: "why-i-built-ai-skills-lab",
     title: "Why I built AI Skills Lab",
     date: "2026-11-29",
