@@ -25,10 +25,10 @@
   --bad-solid: var(--bad-solid);
   --on-ok: #ffffff;
   --on-bad: #ffffff;
-  --beginner: var(--ok-solid);
-  --intermediate: #2563eb;
-  --advanced: #0891b2;
-  --pro: #d97706;
+  --beginner: #065f46;
+  --intermediate: #1d4ed8;
+  --advanced: #155e75;
+  --pro: #92400e;
   /* accent colours as R, G, B, used with rgba(var(--c-..), alpha) */
   --c-cy: 8, 145, 178;
   --c-vi: 37, 99, 235;
@@ -543,7 +543,7 @@ a:hover .arr, .btn:hover .arr { transform: translateX(4px); }
 .ticker { position: relative; width: 100vw; margin-left: calc(50% - 50vw); padding: 15px 0; overflow: hidden; border-block: 1px solid var(--line); background: rgba(var(--c-pn), 0.72); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .ticker-track { display: flex; align-items: center; width: max-content; animation: marquee 40s linear infinite; }
 .ticker-track > * { margin-right: 30px; }
-.ticker span { font: 700 clamp(1rem, 2vw, 1.35rem)/1.2 var(--f-display); letter-spacing: 0.02em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px rgba(var(--c-pv), 0.75); white-space: nowrap; }
+.ticker span { font: 700 clamp(1rem, 2vw, 1.35rem)/1.2 var(--f-display); letter-spacing: 0.02em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px rgba(var(--c-pv), 1); white-space: nowrap; }
 .ticker span:nth-child(4n + 1) { color: var(--text); -webkit-text-stroke: 0; }
 .ticker i { flex: none; width: 9px; height: 9px; rotate: 45deg; background: var(--grad); box-shadow: 0 0 10px rgba(var(--c-vi), 0.95); }
 @keyframes marquee { to { transform: translateX(-50%); } }

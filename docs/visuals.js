@@ -330,7 +330,7 @@ export function roundsChart(results) {
 export function tooltips() {
   const tip = document.createElement("div");
   tip.className = "tip";
-  tip.setAttribute("role", "tooltip");
+  tip.setAttribute("aria-hidden", "true"); // a visual copy of text the page already has
   document.body.append(tip);
   const show = (el) => {
     const r = el.getBoundingClientRect();
