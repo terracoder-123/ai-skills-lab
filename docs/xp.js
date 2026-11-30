@@ -63,9 +63,9 @@ const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient
 const ring = (frac, size, stroke) => {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r;
   return `<svg class="xp-ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(148,160,255,.18)" stroke-width="${stroke}"/>
-    <circle class="xp-arc" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="url(#xpR)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - frac)).toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
-    <defs><linearGradient id="xpR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>`;
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#e6dccb" stroke-width="${stroke}"/>
+    <circle class="xp-arc" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#e2603f" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - frac)).toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
+    </svg>`;
 };
 const frac = (lv) => Math.min(1, (lv.xp - lv.from) / Math.max(1, lv.to - lv.from));
 
@@ -162,7 +162,7 @@ export function levelUp(lv, onOpen, extra = "") {
   o.innerHTML = `
     <div class="lu-rays" aria-hidden="true"></div>
     <div class="lu-card">
-      <div class="lu-badge" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="luG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset=".55" stop-color="#4f46e5"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs><path d="M60 6l47 27v54L60 114 13 87V33z" fill="url(#luG)" stroke="#c4b5fd" stroke-width="2"/></svg><b>${lv.level}</b></div>
+      <div class="lu-badge" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 6l47 27v54L60 114 13 87V33z" fill="#f6c445" stroke="#221d17" stroke-width="3" stroke-linejoin="round"/></svg><b>${lv.level}</b></div>
       <p class="lu-kicker">Level up!</p>
       <h2 id="lu-title">${lv.title}</h2>
       <p class="lu-text">You reached Level ${lv.level} with ${lv.xp} XP.${lv.level < 10 ? ` Next up: ${lv.next} at ${lv.to} XP.` : " That's the top level!"}</p>

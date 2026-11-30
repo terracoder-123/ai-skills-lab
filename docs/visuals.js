@@ -1,5 +1,5 @@
-// Pictures (original inline SVG art), charts and animation helpers. No DOM access at import time.
-export { reveal } from "./fx.js";
+// Pictures (original inline SVG doodles), charts and small helpers. No DOM access at import time.
+// Icons and doodles wobble slightly through the "sketch" filter defined in each page, so they look hand-drawn.
 
 export const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -60,7 +60,7 @@ const ICON = {
   print: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
 };
 export const icon = (k, s = 24, cls = "") =>
-  `<svg class="${cls}" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${s < 18 ? 2.6 : 1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  `<svg class="${cls}" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${s < 18 ? 2.6 : 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s < 18 ? ICON[k] : `<g filter="url(#sketch)">${ICON[k]}</g>`}</svg>`;
 
 // ---------- Lesson diagrams ----------
 const flow = (steps, caption, tone = "") => `
@@ -102,107 +102,96 @@ export const FIGS = {
   "pro-safety|What is prompt injection?": () => flow([["globe", "Web page", "Hides an instruction aimed at AI"], ["robot", "AI reads it", "Can't always tell content from commands"], ["alert", "Hijacked answer", "Pushes a link, download or payment"]], "How prompt injection works", "danger"),
 };
 
-// ---------- Illustrations ----------
-const grad = (id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>`;
-const art = (body, vb = "0 0 200 140") => `<svg class="art" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
-const star = (x, y, s, fill, cls = "") =>
-  `<path class="${cls}" d="M${x} ${y - s}l${s * 0.3} ${s * 0.7} ${s * 0.7} ${s * 0.3}-${s * 0.7} ${s * 0.3}-${s * 0.3} ${s * 0.7}-${s * 0.3}-${s * 0.7}-${s * 0.7}-${s * 0.3} ${s * 0.7}-${s * 0.3}z" fill="${fill}"/>`;
-
-const robot = (id) => `${grad(id)}
-  <line x1="80" y1="20" x2="80" y2="34" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
-  <circle class="pulse" cx="80" cy="16" r="5" fill="#06b6d4"/>
-  <rect x="45" y="34" width="70" height="58" rx="18" fill="url(#${id})"/>
-  <rect x="55" y="46" width="50" height="30" rx="10" fill="#070b1f"/>
-  <g class="blink"><circle cx="69" cy="61" r="5" fill="#67e8f9"/><circle cx="91" cy="61" r="5" fill="#67e8f9"/></g>
-  <path d="M71 84q9 6 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+// ---------- Illustrations: ink doodles on paper colours ----------
+const INK = "#221d17", PAPER = "#fffdf8", YEL = "#ffe58f", SUN = "#f6c445", PINK = "#ffd3c4", MINT = "#cfeac4", SKY = "#d4e6f7", CORAL = "#e2603f";
+const art = (body, vb = "0 0 200 140") =>
+  `<svg class="art" viewBox="${vb}" aria-hidden="true"><g filter="url(#sketch)" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+const star = (x, y, s, fill) =>
+  `<path d="M${x} ${y - s}l${s * 0.3} ${s * 0.7} ${s * 0.7} ${s * 0.3}-${s * 0.7} ${s * 0.3}-${s * 0.3} ${s * 0.7}-${s * 0.3}-${s * 0.7}-${s * 0.7}-${s * 0.3} ${s * 0.7}-${s * 0.3}z" fill="${fill}" stroke-width="2"/>`;
+const hand = (x, y, text, size = 20, fill = INK) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Caveat, cursive" font-size="${size}" font-weight="700" fill="${fill}" stroke="none">${text}</text>`;
 
 export const ART = {
-  // "Bit" the robot + typing bubble
+  // a first chat: a question, an answer, and a little safety shield
   beginner: art(`
-    <g class="float">${robot("gB")}
-      <rect x="57" y="96" width="46" height="28" rx="9" fill="#1a1748" stroke="#5b4bc4"/>
-      <circle class="pulse" cx="80" cy="110" r="5" fill="#22d3ee"/>
+    <path d="M30 26h74a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H62L46 88V74H30a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12z" fill="${PAPER}"/>
+    <circle cx="48" cy="50" r="4" fill="${INK}" stroke="none"/><circle cx="64" cy="50" r="4" fill="${INK}" stroke="none"/><circle cx="80" cy="50" r="4" fill="${INK}" stroke="none"/>
+    <path d="M100 72h62a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-6v12l-14-12h-42a12 12 0 0 1-12-12V84a12 12 0 0 1 12-12z" fill="${YEL}"/>
+    ${hand(131, 100, "Hi there!", 21)}
+    <path d="M164 14l14 5v10c0 9-6 14-14 17-8-3-14-8-14-17V19z" fill="${MINT}"/><path d="M158 29l4 4 8-8" fill="none"/>`),
+  // a prompt written on an index card, and the pencil that wrote it
+  intermediate: art(`
+    <g transform="rotate(-4 88 70)">
+      <rect x="28" y="24" width="112" height="94" rx="6" fill="${PAPER}"/>
+      ${hand(66, 46, "my prompt", 18, "#b4452a")}
+      <path d="M42 62h82M42 78h82M42 94h82M42 110h60" stroke="#d2c4ac" stroke-width="2"/>
+      <path d="M42 60h20M68 60h30M42 76h36M84 76h14M42 92h46" stroke-width="2.4"/>
     </g>
-    <g class="float d2">
-      <rect x="122" y="26" width="64" height="36" rx="12" fill="#0d1334" stroke="#4c4f9e" stroke-width="2"/>
-      <path d="M134 61l-7 11 16-11z" fill="#0d1334" stroke="#4c4f9e" stroke-width="2" stroke-linejoin="round"/>
-      <rect x="133" y="58" width="12" height="4" fill="#0d1334"/>
-      <circle class="typing" cx="141" cy="44" r="4" fill="#a78bfa"/>
-      <circle class="typing t2" cx="154" cy="44" r="4" fill="#a78bfa"/>
-      <circle class="typing t3" cx="167" cy="44" r="4" fill="#a78bfa"/>
-    </g>`),
-  // a prompt card whose CRAFT bars grow in
-  intermediate: art(`${grad("gI")}
-    <rect x="38" y="14" width="124" height="112" rx="14" fill="#0b1132" stroke="#3d4290" stroke-width="2"/>
-    <text x="52" y="36" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#a78bfa">PROMPT</text>
-    ${["C", "R", "A", "F", "T"].map((c, i) => `
-      <text x="52" y="${55 + i * 15}" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" fill="#22d3ee">${c}</text>
-      <rect class="grow" style="animation-delay:${i * 0.18}s" x="66" y="${47 + i * 15}" width="${[80, 52, 70, 44, 60][i]}" height="8" rx="4" fill="url(#gI)"/>`).join("")}
-    <g class="float d2">${star(172, 26, 9, "#06b6d4")}</g>
-    <g class="float">${star(26, 110, 6, "#a78bfa")}</g>`),
-  // steps that draw themselves, with ticks popping in
-  advanced: art(`${grad("gA")}
-    <path class="draw" d="M18 120H58V94H98V68H138V42H178" stroke="url(#gA)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    ${[[38, 104], [78, 78], [118, 52], [158, 26]].map(([x, y], i) => `
-      <g class="pop" style="animation-delay:${0.5 + i * 0.3}s">
-        <circle cx="${x}" cy="${y}" r="11" fill="#0b1132" stroke="#a78bfa" stroke-width="2"/>
-        <path d="M${x - 5} ${y}l3.5 3.5 6-7" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>`).join("")}
-    <g class="float">${star(186, 14, 8, "#06b6d4", "pulse")}</g>`),
-  // shield + lock inside a slowly turning orbit
-  pro: art(`${grad("gP")}
-    <g class="spin">
-      <circle cx="100" cy="70" r="60" fill="none" stroke="#a78bfa" stroke-opacity=".55" stroke-dasharray="3 7" stroke-width="1.5"/>
-      <circle cx="160" cy="70" r="5" fill="#06b6d4"/><circle cx="40" cy="70" r="4" fill="#a78bfa"/><circle cx="100" cy="10" r="3.5" fill="#7c3aed"/>
-    </g>
-    <g class="float">
-      <path d="M100 24l34 12v26c0 24-15 38-34 45-19-7-34-21-34-45V36z" fill="url(#gP)"/>
-      <path d="M93 64v-6a7 7 0 0 1 14 0v6" stroke="#070b1f" stroke-width="4" fill="none"/>
-      <rect x="87" y="63" width="26" height="21" rx="5" fill="#070b1f"/>
-      <circle class="pulse" cx="100" cy="73" r="3.5" fill="#67e8f9"/>
-    </g>`),
-  // practice hub: game controller + sparkles
-  practice: art(`${grad("gG")}
-    <g class="float"><rect x="40" y="46" width="120" height="62" rx="31" fill="url(#gG)"/>
-      <rect x="62" y="70" width="22" height="7" rx="3" fill="#fff"/><rect x="69.5" y="62.5" width="7" height="22" rx="3" fill="#fff"/>
-      <circle class="pulse" cx="128" cy="68" r="6" fill="#fde68a"/><circle cx="142" cy="82" r="6" fill="#fff"/></g>
-    <g class="float d2">${star(30, 30, 9, "#06b6d4")}${star(176, 24, 7, "#a78bfa")}</g>`),
-  // parents & teachers: open book with a heart
-  family: art(`${grad("gF")}
-    <g class="float"><path d="M100 40c-20-12-46-12-62-4v76c16-8 42-8 62 4z" fill="#0d1334" stroke="#4c4f9e" stroke-width="2"/>
-      <path d="M100 40c20-12 46-12 62-4v76c-16-8-42-8-62 4z" fill="#111a42" stroke="#4c4f9e" stroke-width="2"/>
-      ${[58, 70, 82].map((y) => `<rect x="52" y="${y}" width="34" height="4" rx="2" fill="#c4b5fd"/><rect x="114" y="${y}" width="34" height="4" rx="2" fill="#a5f3fc"/>`).join("")}</g>
-    <g class="float d2"><path class="pulse" d="M100 30c-6-10-22-6-18 6 3 7 18 14 18 14s15-7 18-14c4-12-12-16-18-6z" fill="url(#gF)"/></g>`),
+    <path d="M160 24l16 16-52 52-16-16z" fill="${SUN}"/><path d="M108 76l16 16-22 7z" fill="${PAPER}"/><path d="M103 95l-1 4 4-1" fill="${INK}"/>
+    <path d="M160 24l7-7 16 16-7 7" fill="${PINK}"/>
+    ${star(182, 84, 7, YEL)}`),
+  // steps going up, each one ticked
+  advanced: art(`
+    <path d="M18 126V112h40V88h40V64h40V40h42v86z" fill="${SKY}"/>
+    ${[[38, 100], [78, 76], [118, 52]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="${MINT}"/><path d="M${x - 5} ${y}l3.5 3.5 6-7" fill="none"/>`).join("")}
+    ${star(159, 26, 11, SUN)}
+    <path d="M30 22c8-6 14 4 22-2" fill="none" stroke-width="2"/>`),
+  // a shield with a lock, and a couple of sparkles
+  pro: art(`
+    <path d="M100 18l40 14v30c0 28-17 44-40 52-23-8-40-24-40-52V32z" fill="${YEL}"/>
+    <path d="M90 66v-8a10 10 0 0 1 20 0v8" fill="none"/>
+    <rect x="84" y="64" width="32" height="26" rx="5" fill="${CORAL}"/><circle cx="100" cy="75" r="3" fill="${INK}" stroke="none"/><path d="M100 77v6"/>
+    ${star(40, 40, 9, PINK)}${star(162, 100, 8, MINT)}
+    <path d="M150 30c6-6 12 2 18-4" fill="none" stroke-width="2"/>`),
+  // practice: a game controller and stars
+  practice: art(`
+    <path d="M70 48h60c20 0 32 16 32 34s-10 30-22 30c-10 0-14-10-22-10H82c-8 0-12 10-22 10-12 0-22-12-22-30s12-34 32-34z" fill="${PINK}"/>
+    <path d="M70 70v20M60 80h20" stroke-width="3"/>
+    <circle cx="124" cy="74" r="5" fill="${SUN}"/><circle cx="138" cy="86" r="5" fill="${MINT}"/>
+    ${star(36, 34, 9, YEL)}${star(170, 28, 7, SKY)}`),
+  // parents & teachers: an open book with a heart
+  family: art(`
+    <path d="M100 42c-20-12-46-12-62-4v74c16-8 42-8 62 4z" fill="${PAPER}"/>
+    <path d="M100 42c20-12 46-12 62-4v74c-16-8-42-8-62 4z" fill="${SKY}"/>
+    <path d="M52 60h34M52 72h34M52 84h26M114 60h34M114 72h34M114 84h26" stroke-width="2"/>
+    <path d="M100 30c-6-10-22-6-18 6 3 7 18 14 18 14s15-7 18-14c4-12-12-16-18-6z" fill="${CORAL}"/>`),
 };
 
-// Small robot head for "In simple words" boxes and the tutor header
-export const MINI = art(robot("gM"), "40 8 80 90");
+// The site's logo: a speech bubble with a tick, on a sunny dot (also used on worksheets)
+export const LOGO = '<svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M16.4 2.6c7.4.2 13.2 5.7 13 13.3-.2 7.5-6.1 13.6-13.6 13.5C8.3 29.3 2.4 23.4 2.6 15.8 2.8 8.3 8.9 2.4 16.4 2.6z" fill="#f6c445"/><path d="M8.6 10.4c.1-1.5 1.2-2.5 2.7-2.5l9.4.1c1.5 0 2.6 1.2 2.5 2.7l-.1 6.1c0 1.4-1.2 2.5-2.6 2.5h-4.6l-4.2 3.6.1-3.6h-.7c-1.5 0-2.6-1.2-2.6-2.7z" fill="#fffdf8" stroke="#221d17" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.6 13.7l2.3 2.2 4.3-4.6" fill="none" stroke="#b4452a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-// A unique neon cover image for each blog post, generated from its slug
-const PAL = ["#7c3aed", "#06b6d4", "#d946ef", "#10b981", "#6366f1", "#f59e0b"];
+// Kai's face in a little circle, for "In simple words" boxes and slides
+export const KAI_FACE = '<span class="kai-face" aria-hidden="true"></span>';
+
+// A paper cover for each blog post: a coloured sheet, a few doodles and the post's own picture
+const COVER_BG = [YEL, PINK, MINT, SKY, "#ffdcae"];
+const COVER_ICON = { "why-i-built-ai-skills-lab": "pencil", "before-you-paste-anything": "lock", "ask-ai-for-questions": "ask", "ai-will-be-confidently-wrong": "alert", "prompting-is-clear-thinking": "spark", "talking-to-kids-about-ai": "users", "spotting-fakes-is-a-skill": "eye" };
+const COVER_ICONS = ["chat", "spark", "book", "shield", "search", "pencil"];
 export function cover(seed) {
   let n = [...seed].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
   const r = () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296;
-  const id = "cv-" + seed;
-  const blobs = Array.from({ length: 5 }, () =>
-    `<circle cx="${(r() * 400) | 0}" cy="${(r() * 200) | 0}" r="${40 + ((r() * 70) | 0)}" fill="${PAL[(r() * PAL.length) | 0]}" opacity=".7"/>`).join("");
+  const bg = COVER_BG[(r() * COVER_BG.length) | 0], ic = COVER_ICON[seed] || COVER_ICONS[(r() * COVER_ICONS.length) | 0];
+  const squig = (x, y) => `<path d="M${x} ${y}c12-10 24 10 36 0s24 10 36 0 24 10 36 0" stroke-opacity=".28" stroke-width="3"/>`;
   return `<svg class="cover" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
-    <pattern id="${id}-g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#a5b4fc" stroke-opacity=".16"/></pattern></defs>
-    <rect width="400" height="200" fill="#060a1e"/><g filter="url(#${id})">${blobs}</g><rect width="400" height="200" fill="url(#${id}-g)"/>
-    ${star(200, 100, 26, "#fff", "pulse")}</svg>`;
+    <rect width="400" height="200" fill="${bg}"/>
+    <g filter="url(#sketch)" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round">
+      ${squig(18 + ((r() * 30) | 0), 34 + ((r() * 20) | 0))}${squig(270 - ((r() * 30) | 0), 158 + ((r() * 18) | 0))}
+      <circle cx="${330 + ((r() * 30) | 0)}" cy="${40 + ((r() * 20) | 0)}" r="15" stroke-opacity=".3" stroke-width="3" stroke-dasharray="1 8"/>
+      <path d="M58 148l9 4M72 136l-2 10M54 132l9 3" stroke-opacity=".35" stroke-width="3"/>
+      <circle cx="200" cy="100" r="54" fill="${PAPER}" stroke-width="3"/>
+      <g transform="translate(164 64) scale(3)" stroke-width="1.6">${ICON[ic]}</g>
+    </g></svg>`;
 }
 
 // Badge medal
-export const medal = (on) => `<svg viewBox="0 0 40 48" width="40" height="48" aria-hidden="true">
-  <path d="M12 2h6l3 14h-8zM22 2h6l-3 14h-6z" fill="${on ? "#a78bfa" : "#2a3062"}"/>
-  <circle cx="20" cy="30" r="15" fill="${on ? "url(#gMd)" : "#161c44"}" stroke="${on ? "none" : "#2f3672"}"/>
-  ${on ? '<defs><linearGradient id="gMd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#fde047"/></linearGradient></defs>' : ""}
-  <path d="M20 21l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="${on ? "#fff" : "#3a4278"}"/></svg>`;
+export const medal = (on) => `<svg viewBox="0 0 40 48" width="40" height="48" aria-hidden="true"><g filter="url(#sketch)" stroke="${on ? INK : "#b9ad99"}" stroke-width="1.6" stroke-linejoin="round">
+  <path d="M12 2h6l3 14h-8zM22 2h6l-3 14h-6z" fill="${on ? CORAL : "#ece4d6"}"/>
+  <circle cx="20" cy="30" r="14" fill="${on ? SUN : "#f3ecdf"}"/>
+  <path d="M20 21.5l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z" fill="${on ? PAPER : "#e6dccb"}" stroke-width="1.2"/></g></svg>`;
 
 // ---------- Charts ----------
-// Palette for the dark surface: series violet (#6d28d9 to #a78bfa), highlight cyan (#0e7490 to #22d3ee),
-// "other" muted lavender; bar colours live in style.css. Values always sit in text beside each bar.
+// Bar colours live in style.css (ink blue series, coral highlight, pencil grey for "other").
+// Values always sit in text beside each bar.
 const hbar = (label, pct, value, tip, cls = "") =>
   `<div class="hrow ${cls}" tabindex="0" data-tip="${esc(tip)}"><span class="hl">${esc(label)}</span><span class="track"><i style="--w:${pct}%"></i></span><span class="hv">${value}</span></div>`;
 
@@ -291,20 +280,6 @@ export function scoreChart(lessons, p, passed) {
   </figure>`;
 }
 
-// Course at a glance: minutes per level (real course data, single series)
-export function courseChart(levels, lessons) {
-  const rows = levels.map((v) => {
-    const ls = lessons.filter((l) => l.level === v.id);
-    return { v, n: ls.length, mins: ls.reduce((s, l) => s + l.mins, 0) };
-  });
-  const max = Math.max(...rows.map((r) => r.mins));
-  return `
-  <figure class="card vchart">
-    <figcaption>Course at a glance: minutes per level</figcaption>
-    <div class="hbars wide">${rows.map((r) => hbar(r.v.name, (r.mins / max) * 100, `${r.mins} min · ${r.n} lessons`, `${r.v.name}: ${r.n} lessons, about ${r.mins} minutes`)).join("")}</div>
-  </figure>`;
-}
-
 // Safe or Not results: one cell per round, colour plus icon plus tooltip (never colour alone)
 export function roundsChart(results) {
   return `
@@ -336,7 +311,7 @@ export function tooltips() {
 
 export function confetti() {
   if (reduced()) return;
-  const colors = ["#a78bfa", "#22d3ee", "#34d399", "#fbbf24", "#f0abfc"];
+  const colors = ["#f6c445", "#e2603f", "#4f9a63", "#2f5f9e", "#ffb199"];
   const box = document.createElement("div");
   box.className = "confetti";
   box.setAttribute("aria-hidden", "true");

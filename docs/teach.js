@@ -2,7 +2,7 @@
 // from the lesson content plus two discussion questions each. No DOM access at import time; app.js
 // passes in md() and draws the pages.
 import { lessons, levels, kids } from "./content.js";
-import { esc, icon, ART, MINI, FIGS } from "./visuals.js";
+import { esc, icon, ART, LOGO, KAI_FACE, FIGS } from "./visuals.js";
 
 export const DISCUSS = {
   "ai-around-you": ["Which app did you use today that has AI inside it? What did the AI decide for you?", "A video app is built to keep you watching. What could you do to stay in charge of your time?"],
@@ -72,7 +72,7 @@ export function worksheetHtml(l, site) {
   </div>
   <article class="sheet" aria-label="Worksheet: ${esc(l.title)}">
     <header class="ws-head">
-      <div class="ws-brand">${MINI}<span>AI Skills Lab · Worksheet</span></div>
+      <div class="ws-brand">${LOGO}<span>AI Skills Lab · Worksheet</span></div>
       <div class="ws-meta">Lesson ${i + 1} of ${lessons.length} · ${lvName(l)} · ${l.mins} min</div>
     </header>
     <h1>${esc(l.title)}</h1>
@@ -95,7 +95,7 @@ export function worksheetHtml(l, site) {
 
   <article class="sheet ws-key" aria-label="Answer key: ${esc(l.title)}">
     <header class="ws-head">
-      <div class="ws-brand">${MINI}<span>AI Skills Lab · Answer key</span></div>
+      <div class="ws-brand">${LOGO}<span>AI Skills Lab · Answer key</span></div>
       <div class="ws-meta">For the teacher · Lesson ${i + 1}: ${esc(l.title)}</div>
     </header>
     <section class="ws-sec"><h2><b>3</b> Which prompt is better?</h2>
@@ -118,7 +118,7 @@ export function slidesFor(l, md) {
   const i = lessons.indexOf(l), ab = pair(l, i);
   const S = [];
   S.push({ cls: "s-title", html: `<p class="s-kicker">Lesson ${i + 1} of ${lessons.length} · ${lvName(l)}</p><h1>${esc(l.title)}</h1><p class="s-lead">${esc(l.intro)}</p><div class="s-art">${ART[l.level]}</div><p class="s-brand">AI Skills Lab</p>` });
-  if (kids[l.id]) S.push({ cls: "s-simple", html: `<div class="s-bit">${MINI}</div><h2>In simple words</h2><p class="s-big">${esc(kids[l.id])}</p>` });
+  if (kids[l.id]) S.push({ cls: "s-simple", html: `<div class="s-bit">${KAI_FACE}</div><h2>Kai says, in simple words</h2><p class="s-big">${esc(kids[l.id])}</p>` });
   for (const s of l.sections) S.push({ cls: "s-sec", html: `<h2>${esc(s.h)}</h2><div class="s-body">${md(s.body)}${FIGS[l.id + "|" + s.h]?.() || ""}</div>` });
   S.push({ cls: "s-pair", html: `<h2>Which prompt is better?</h2><div class="s-cols">${ab.map(([k, s]) => `<div class="s-prompt" data-good="${s === l.sim.good}"><b>${k}</b><p>${esc(s.prompt)}</p><p class="s-why">${esc(s.note)}</p></div>`).join("")}</div><p class="s-hint">Ask the class, then press <kbd>R</kbd> or tap <b>Reveal</b>.</p>`, reveal: true });
   l.quiz.forEach((q, n) => S.push({ cls: "s-quiz", html: `<p class="s-kicker">Quiz · Question ${n + 1} of ${l.quiz.length}</p><h2>${esc(q.q)}</h2><ol class="s-opts">${q.options.map((o, k) => `<li data-right="${k === q.answer}"><b>${L[k]}</b>${esc(o)}</li>`).join("")}</ol><p class="s-why">${esc(q.why)}</p>`, reveal: true }));
