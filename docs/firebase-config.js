@@ -1,11 +1,11 @@
 // Firebase web app settings. They are public by design (every Firebase web app ships them in its code);
-// what protects the data is firestore.rules. Until apiKey and appId are filled in, signing in stays
-// switched off and the site works exactly as it did without accounts.
+// what protects the data is firestore.rules. The Google sign-in pop-up runs on the default
+// firebaseapp.com auth domain, which Firebase's Google sign-in setup already trusts.
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "ai-skills-lab-ar26.web.app",
+  apiKey: "AIzaSyCSTMX_2MnTM95f8Z0gSmRUbKyYUw92i74",
+  authDomain: "ai-skills-lab-ar26.firebaseapp.com",
   projectId: "ai-skills-lab-ar26",
-  appId: "",
+  appId: "1:383901602829:web:f09840d1a9fae88c7e7144",
 };
 
 // Sign-in only runs on the site's own addresses (the ones allowed in Firebase Authentication), so the
