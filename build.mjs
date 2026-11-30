@@ -152,7 +152,7 @@ for (const p of posts) {
     <article class="post">
       <p class="crumb"><a href="${pre}#/blog">← All posts</a></p>
       <h1 class="split">${esc(p.title)}</h1>
-      <div class="byline"><span class="avatar"><img src="${pre}assets/althaf.webp" alt="" width="40" height="40"></span><span>By <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a> · <time datetime="${p.date}">${new Date(p.date + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></span></div>
+      <div class="byline"><span class="avatar">AR</span><span>By <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a> · <time datetime="${p.date}">${new Date(p.date + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></span></div>
       ${cover(p.slug)}
       ${md(p.body)}
       <aside class="callout try"><strong>Want to practise?</strong><p>The free course goes from Beginner to Pro, with a quiz in every lesson.</p><a class="btn small" href="${pre}#/learn">Open the course</a></aside>

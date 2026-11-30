@@ -449,7 +449,7 @@ function home() {
     </div>
   </section>
   <section class="sec about" id="about" data-core="sparkle" data-side="left">
-    <figure class="about-photo hud-frame"><img src="assets/althaf.webp" alt="Althaf Rismy" width="560" height="700" loading="lazy" decoding="async"></figure>
+    <div class="about-mono hud-frame" aria-hidden="true"><span>AR</span></div>
     <div class="about-copy">
       ${secHead(2, "The maker", "Hi, I'm Althaf")}
       <p class="lead">Most people I know use AI the same way. They type a short question, get a long answer, and then either trust all of it or none of it. Both are mistakes.</p>
@@ -1238,7 +1238,7 @@ function post(slug) {
   <article class="post">
     <p class="crumb"><a href="#/blog">← All posts</a></p>
     <h1>${esc(p.title)}</h1>
-    <div class="byline"><span class="avatar"><img src="assets/althaf.webp" alt="" width="40" height="40"></span><span>By <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a> · ${fmtDate(p.date)} · ${readMins(p.body)} min read</span></div>
+    <div class="byline"><span class="avatar">AR</span><span>By <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a> · ${fmtDate(p.date)} · ${readMins(p.body)} min read</span></div>
     ${cover(p.slug)}
     ${md(p.body)}
     <aside class="callout try"><strong>Want to practise?</strong><p>The free course goes from Beginner to Pro, with a quiz in every lesson.</p><a class="btn small" href="#/learn">Open the course</a></aside>
