@@ -189,10 +189,32 @@ const pre = (home.match(/<!--seo:home-->([\s\S]*?)<!--\/seo:home-->/) || [])[1] 
 assert.ok(pre.includes("<h1>Learn to use AI safely and smartly</h1>"), "index.html needs the readable home copy: run node build.mjs");
 assert.ok(new Set(pre.match(/href="lesson\/[\w-]+\/"/g)).size === lessons.length, "the readable home copy links every lesson");
 assert.ok(/html\.js \.prerender\s*\{\s*display:\s*none/.test(readFileSync(new URL("./docs/style.css", import.meta.url), "utf8")), "visitors with JavaScript must not see the readable copy");
+// the AI for kids page and llms.txt (a plain summary for AI assistants) are built, complete and linked
+const kidsPage = readFileSync(new URL("./docs/ai-for-kids/index.html", import.meta.url), "utf8");
+assert.ok(sitemap.includes("/ai-for-kids/") && kidsPage.includes('"@type":"FAQPage"') && kidsPage.includes('"typicalAgeRange":"8-16"'), "AI for kids page is missing or stale: run node build.mjs");
+for (const l of lessons.filter((l) => l.level === "beginner")) assert.ok(kidsPage.includes(`lesson/${l.id}/`), `the AI for kids page must link ${l.id}`);
+assert.ok(home.includes('<a href="ai-for-kids/">AI for kids</a>') && pre.includes('href="ai-for-kids/"'), "the home page must link the AI for kids page");
+assert.ok(home.includes('"typicalAgeRange":"8-"'), "the course needs its age range for search engines");
+const llms = readFileSync(new URL("./docs/llms.txt", import.meta.url), "utf8");
+assert.ok(llms.startsWith("# AI Skills Lab\n\n> "), "llms.txt needs a title and a one-line summary");
+for (const l of lessons) assert.ok(llms.includes(`/lesson/${l.id}/)`), `llms.txt is missing ${l.id}: run node build.mjs`);
+for (const p of posts) assert.ok(llms.includes(`/blog/${p.slug}/)`), `llms.txt is missing ${p.slug}: run node build.mjs`);
 
-for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js"]) {
+for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js", "theme.js"]) {
   const hit = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8").replace(/©/g, "").match(/\p{Extended_Pictographic}/u);
   assert.ok(!hit, `${f}: contains emoji ${hit}`);
+}
+
+// Light and dark themes: every page picks a theme before it paints and has the switch; every colour
+// token the stylesheet uses is defined for both themes; the logo comes from one place
+const css = readFileSync(new URL("./docs/style.css", import.meta.url), "utf8");
+const block = (sel) => css.slice(css.indexOf(sel), css.indexOf("}", css.indexOf(sel)));
+const light = block(":root {"), dark = block(':root[data-theme="dark"] {');
+for (const t of new Set(css.match(/var\(--c-[a-z0-9]+\)/g).map((v) => v.slice(4, -1))))
+  assert.ok(light.includes(t + ":") && dark.includes(t + ":"), `${t} needs a light and a dark value`);
+for (const f of ["index.html", "ai-for-kids/index.html", `lesson/${lessons[0].id}/index.html`]) {
+  const html = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8");
+  assert.ok(html.includes('localStorage.getItem("asl-theme")') && html.includes("data-theme-toggle") && html.includes('class="logo"'), `${f}: theme script, switch or logo missing: run node build.mjs`);
 }
 
 // Misc

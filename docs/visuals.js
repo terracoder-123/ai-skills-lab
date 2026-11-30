@@ -104,13 +104,13 @@ export const FIGS = {
 };
 
 // ---------- Illustrations ----------
-const grad = (id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>`;
+const grad = (id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>`;
 const art = (body, vb = "0 0 200 140") => `<svg class="art" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
 const star = (x, y, s, fill, cls = "") =>
   `<path class="${cls}" d="M${x} ${y - s}l${s * 0.3} ${s * 0.7} ${s * 0.7} ${s * 0.3}-${s * 0.7} ${s * 0.3}-${s * 0.3} ${s * 0.7}-${s * 0.3}-${s * 0.7}-${s * 0.7}-${s * 0.3} ${s * 0.7}-${s * 0.3}z" fill="${fill}"/>`;
 
 const robot = (id) => `${grad(id)}
-  <line x1="80" y1="20" x2="80" y2="34" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+  <line x1="80" y1="20" x2="80" y2="34" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/>
   <circle class="pulse" cx="80" cy="16" r="5" fill="#06b6d4"/>
   <rect x="45" y="34" width="70" height="58" rx="18" fill="url(#${id})"/>
   <rect x="55" y="46" width="50" height="30" rx="10" fill="#070b1f"/>
@@ -121,40 +121,40 @@ export const ART = {
   // a friendly robot and a typing bubble
   beginner: art(`
     <g class="float">${robot("gB")}
-      <rect x="57" y="96" width="46" height="28" rx="9" fill="#1a1748" stroke="#5b4bc4"/>
+      <rect x="57" y="96" width="46" height="28" rx="9" fill="#0f1f48" stroke="#3b62c4"/>
       <circle class="pulse" cx="80" cy="110" r="5" fill="#22d3ee"/>
     </g>
     <g class="float d2">
-      <rect x="122" y="26" width="64" height="36" rx="12" fill="#0d1334" stroke="#4c4f9e" stroke-width="2"/>
-      <path d="M134 61l-7 11 16-11z" fill="#0d1334" stroke="#4c4f9e" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="122" y="26" width="64" height="36" rx="12" fill="#0d1334" stroke="#41609e" stroke-width="2"/>
+      <path d="M134 61l-7 11 16-11z" fill="#0d1334" stroke="#41609e" stroke-width="2" stroke-linejoin="round"/>
       <rect x="133" y="58" width="12" height="4" fill="#0d1334"/>
-      <circle class="typing" cx="141" cy="44" r="4" fill="#a78bfa"/>
-      <circle class="typing t2" cx="154" cy="44" r="4" fill="#a78bfa"/>
-      <circle class="typing t3" cx="167" cy="44" r="4" fill="#a78bfa"/>
+      <circle class="typing" cx="141" cy="44" r="4" fill="#60a5fa"/>
+      <circle class="typing t2" cx="154" cy="44" r="4" fill="#60a5fa"/>
+      <circle class="typing t3" cx="167" cy="44" r="4" fill="#60a5fa"/>
     </g>`),
   // a prompt card whose CRAFT bars grow in
   intermediate: art(`${grad("gI")}
-    <rect x="38" y="14" width="124" height="112" rx="14" fill="#0b1132" stroke="#3d4290" stroke-width="2"/>
-    <text x="52" y="36" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#a78bfa">PROMPT</text>
+    <rect x="38" y="14" width="124" height="112" rx="14" fill="#0b1132" stroke="#34558f" stroke-width="2"/>
+    <text x="52" y="36" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#60a5fa">PROMPT</text>
     ${["C", "R", "A", "F", "T"].map((c, i) => `
       <text x="52" y="${55 + i * 15}" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" fill="#22d3ee">${c}</text>
       <rect class="grow" style="animation-delay:${i * 0.18}s" x="66" y="${47 + i * 15}" width="${[80, 52, 70, 44, 60][i]}" height="8" rx="4" fill="url(#gI)"/>`).join("")}
     <g class="float d2">${star(172, 26, 9, "#06b6d4")}</g>
-    <g class="float">${star(26, 110, 6, "#a78bfa")}</g>`),
+    <g class="float">${star(26, 110, 6, "#60a5fa")}</g>`),
   // steps that draw themselves, with ticks popping in
   advanced: art(`${grad("gA")}
     <path class="draw" d="M18 120H58V94H98V68H138V42H178" stroke="url(#gA)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     ${[[38, 104], [78, 78], [118, 52], [158, 26]].map(([x, y], i) => `
       <g class="pop" style="animation-delay:${0.5 + i * 0.3}s">
-        <circle cx="${x}" cy="${y}" r="11" fill="#0b1132" stroke="#a78bfa" stroke-width="2"/>
+        <circle cx="${x}" cy="${y}" r="11" fill="#0b1132" stroke="#60a5fa" stroke-width="2"/>
         <path d="M${x - 5} ${y}l3.5 3.5 6-7" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       </g>`).join("")}
     <g class="float">${star(186, 14, 8, "#06b6d4", "pulse")}</g>`),
   // shield + lock inside a slowly turning orbit
   pro: art(`${grad("gP")}
     <g class="spin">
-      <circle cx="100" cy="70" r="60" fill="none" stroke="#a78bfa" stroke-opacity=".55" stroke-dasharray="3 7" stroke-width="1.5"/>
-      <circle cx="160" cy="70" r="5" fill="#06b6d4"/><circle cx="40" cy="70" r="4" fill="#a78bfa"/><circle cx="100" cy="10" r="3.5" fill="#7c3aed"/>
+      <circle cx="100" cy="70" r="60" fill="none" stroke="#60a5fa" stroke-opacity=".55" stroke-dasharray="3 7" stroke-width="1.5"/>
+      <circle cx="160" cy="70" r="5" fill="#06b6d4"/><circle cx="40" cy="70" r="4" fill="#60a5fa"/><circle cx="100" cy="10" r="3.5" fill="#2563eb"/>
     </g>
     <g class="float">
       <path d="M100 24l34 12v26c0 24-15 38-34 45-19-7-34-21-34-45V36z" fill="url(#gP)"/>
@@ -167,23 +167,31 @@ export const ART = {
     <g class="float"><rect x="40" y="46" width="120" height="62" rx="31" fill="url(#gG)"/>
       <rect x="62" y="70" width="22" height="7" rx="3" fill="#fff"/><rect x="69.5" y="62.5" width="7" height="22" rx="3" fill="#fff"/>
       <circle class="pulse" cx="128" cy="68" r="6" fill="#fde68a"/><circle cx="142" cy="82" r="6" fill="#fff"/></g>
-    <g class="float d2">${star(30, 30, 9, "#06b6d4")}${star(176, 24, 7, "#a78bfa")}</g>`),
+    <g class="float d2">${star(30, 30, 9, "#06b6d4")}${star(176, 24, 7, "#60a5fa")}</g>`),
   // parents & teachers: open book with a heart
   family: art(`${grad("gF")}
-    <g class="float"><path d="M100 40c-20-12-46-12-62-4v76c16-8 42-8 62 4z" fill="#0d1334" stroke="#4c4f9e" stroke-width="2"/>
-      <path d="M100 40c20-12 46-12 62-4v76c-16-8-42-8-62 4z" fill="#111a42" stroke="#4c4f9e" stroke-width="2"/>
-      ${[58, 70, 82].map((y) => `<rect x="52" y="${y}" width="34" height="4" rx="2" fill="#c4b5fd"/><rect x="114" y="${y}" width="34" height="4" rx="2" fill="#a5f3fc"/>`).join("")}</g>
+    <g class="float"><path d="M100 40c-20-12-46-12-62-4v76c16-8 42-8 62 4z" fill="#0d1334" stroke="#41609e" stroke-width="2"/>
+      <path d="M100 40c20-12 46-12 62-4v76c-16-8-42-8-62 4z" fill="#111a42" stroke="#41609e" stroke-width="2"/>
+      ${[58, 70, 82].map((y) => `<rect x="52" y="${y}" width="34" height="4" rx="2" fill="#93c5fd"/><rect x="114" y="${y}" width="34" height="4" rx="2" fill="#a5f3fc"/>`).join("")}</g>
     <g class="float d2"><path class="pulse" d="M100 30c-6-10-22-6-18 6 3 7 18 14 18 14s15-7 18-14c4-12-12-16-18-6z" fill="url(#gF)"/></g>`),
 };
 
-// The site's logo (also on the printable worksheets)
-export const LOGO = '<svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lgo)"/><path d="M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#fff"/></svg>';
+// The logo: a chat bubble with an AI spark. Its colours come from the theme (--logo-* in style.css);
+// the fill attributes are the fallback where the stylesheet isn't loaded. Also on the printable worksheets.
+const BUBBLE = "M9 3h14a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6h-8l-6 5v-5.3A6 6 0 0 1 3 18V9a6 6 0 0 1 6-6z";
+const SPARK = "M16 6.8l1.9 4.8 4.8 1.9-4.8 1.9-1.9 4.8-1.9-4.8-4.8-1.9 4.8-1.9z";
+export const LOGO = `<svg class="logo" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="lg1" stop-color="#2563eb"/><stop offset="1" class="lg2" stop-color="#06b6d4"/></linearGradient></defs><path class="lgb" fill="url(#lgo)" d="${BUBBLE}"/><path class="lgf" fill="#fff" d="${SPARK}"/><circle class="lgf" fill="#fff" cx="23.6" cy="7.6" r="1.5"/></svg>`;
+// The same mark with fixed colours, for the browser tab and the app icons
+export const LOGO_FLAT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><path fill="url(#g)" d="${BUBBLE}"/><path fill="#fff" d="${SPARK}"/><circle fill="#fff" cx="23.6" cy="7.6" r="1.5"/></svg>`;
+
+// The light/dark switch in the top bar (theme.js makes it work)
+export const THEME_BTN = '<button class="theme-btn" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode" data-theme-toggle><span class="tb-ic tb-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></span><span class="tb-ic tb-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></span><span class="tb-knob" aria-hidden="true"><span class="tb-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></span><span class="tb-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></span></span></button>';
 
 // Kai's face in a little circle, for "In simple words" boxes and slides
 export const KAI_FACE = '<span class="kai-face" aria-hidden="true"></span>';
 
 // A unique neon cover image for each blog post, generated from its slug
-const PAL = ["#7c3aed", "#06b6d4", "#d946ef", "#10b981", "#6366f1", "#f59e0b"];
+const PAL = ["#2563eb", "#06b6d4", "#0ea5e9", "#10b981", "#3b82f6", "#f59e0b"];
 export function cover(seed) {
   let n = [...seed].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
   const r = () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -192,20 +200,20 @@ export function cover(seed) {
     `<circle cx="${(r() * 400) | 0}" cy="${(r() * 200) | 0}" r="${40 + ((r() * 70) | 0)}" fill="${PAL[(r() * PAL.length) | 0]}" opacity=".7"/>`).join("");
   return `<svg class="cover" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs><filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
-    <pattern id="${id}-g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#a5b4fc" stroke-opacity=".16"/></pattern></defs>
-    <rect width="400" height="200" fill="#060a1e"/><g filter="url(#${id})">${blobs}</g><rect width="400" height="200" fill="url(#${id}-g)"/>
-    ${star(200, 100, 26, "#fff", "pulse")}</svg>`;
+    <pattern id="${id}-g" width="20" height="20" patternUnits="userSpaceOnUse"><path class="cv-grid" d="M20 0H0V20" fill="none" stroke="#93c5fd" stroke-opacity=".16"/></pattern></defs>
+    <rect class="cv-bg" width="400" height="200" fill="#060a1e"/><g filter="url(#${id})">${blobs}</g><rect width="400" height="200" fill="url(#${id}-g)"/>
+    ${star(200, 100, 26, "#fff", "pulse cv-star")}</svg>`;
 }
 
 // Badge medal
 export const medal = (on) => `<svg viewBox="0 0 40 48" width="40" height="48" aria-hidden="true">
-  <path d="M12 2h6l3 14h-8zM22 2h6l-3 14h-6z" fill="${on ? "#a78bfa" : "#2a3062"}"/>
-  <circle cx="20" cy="30" r="15" fill="${on ? "url(#gMd)" : "#161c44"}" stroke="${on ? "none" : "#2f3672"}"/>
+  <path d="M12 2h6l3 14h-8zM22 2h6l-3 14h-6z" fill="${on ? "#60a5fa" : "#233a62"}"/>
+  <circle cx="20" cy="30" r="15" fill="${on ? "url(#gMd)" : "#121e44"}" stroke="${on ? "none" : "#263f72"}"/>
   ${on ? '<defs><linearGradient id="gMd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#fde047"/></linearGradient></defs>' : ""}
-  <path d="M20 21l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="${on ? "#fff" : "#3a4278"}"/></svg>`;
+  <path d="M20 21l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="${on ? "#fff" : "#33497a"}"/></svg>`;
 
 // ---------- Charts ----------
-// Palette for the dark surface: series violet (#6d28d9 to #a78bfa), highlight cyan (#0e7490 to #22d3ee),
+// Palette for the dark surface: series violet (#1d4ed8 to #60a5fa), highlight cyan (#0e7490 to #22d3ee),
 // "other" muted lavender; bar colours live in style.css. Values always sit in text beside each bar.
 const hbar = (label, pct, value, tip, cls = "") =>
   `<div class="hrow ${cls}" tabindex="0" data-tip="${esc(tip)}"><span class="hl">${esc(label)}</span><span class="track"><i style="--w:${pct}%"></i></span><span class="hv">${value}</span></div>`;
@@ -340,7 +348,7 @@ export function tooltips() {
 
 export function confetti() {
   if (reduced()) return;
-  const colors = ["#a78bfa", "#22d3ee", "#34d399", "#fbbf24", "#f0abfc"];
+  const colors = ["#60a5fa", "#22d3ee", "#34d399", "#fbbf24", "#38bdf8"];
   const box = document.createElement("div");
   box.className = "confetti";
   box.setAttribute("aria-hidden", "true");

@@ -9,6 +9,7 @@ import { RenderPass } from "./vendor/three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "./vendor/three/addons/postprocessing/UnrealBloomPass.js";
 import { NEBULA_VERT, NEBULA_FRAG } from "./nebula.js";
 import { clock, input, sky, bus, onFrame, whenBooted } from "./fx.js";
+import { isDark } from "./theme.js";
 
 THREE.ColorManagement.enabled = false; // every colour below is written exactly as it should look
 
@@ -254,7 +255,7 @@ export function mountCore({ hero, sections = [] }) {
 
   // the same nebula fx.js draws, so arriving and leaving are seamless
   const skyScene = new THREE.Scene(), skyCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const skyU = { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uMouse: { value: new THREE.Vector2() }, uScroll: { value: 0 } };
+  const skyU = { uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uMouse: { value: new THREE.Vector2() }, uScroll: { value: 0 }, uDark: { value: 1 }, uPortal: { value: new THREE.Vector4() } };
   const skyQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.RawShaderMaterial({ vertexShader: NEBULA_VERT, fragmentShader: NEBULA_FRAG, uniforms: skyU, depthTest: false, depthWrite: false }));
   skyQuad.frustumCulled = false;
   skyScene.add(skyQuad);
@@ -356,6 +357,23 @@ export function mountCore({ hero, sections = [] }) {
     bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.85, 0.55, 0.45);
     composer.addPass(bloom);
   }
+
+  // Themes. Glowing light can't show on white (light added to white is still white). So in the light
+  // theme the core gets a dark round window while it sits on its stage (behind Kai in the hero, and
+  // the story stage), where it glows exactly as designed; when it drifts beside other sections it's
+  // drawn in the same colours without the glow. The dark theme shows it as designed everywhere.
+  const glowMats = new Set();
+  scene.traverse((o) => { if (o.material?.blending === THREE.AdditiveBlending) glowMats.add(o.material); });
+  let glowOn = null;
+  const setGlow = (on) => {
+    if (on === glowOn) return;
+    glowOn = on;
+    glowMats.forEach((m) => { m.blending = on ? THREE.AdditiveBlending : THREE.NormalBlending; m.needsUpdate = true; });
+    if (bloom) bloom.enabled = on;
+  };
+  const look = () => { skyU.uDark.value = isDark() ? 1 : 0; };
+  look();
+  addEventListener("asl:theme", look);
 
   let w = 0, h = 0;
   const resize = () => {
@@ -476,6 +494,9 @@ export function mountCore({ hero, sections = [] }) {
     const L = easeIO(lock);
     world.position.set(lerp(amb.x, hx, L), lerp(amb.y, hy, L), 0);
     world.scale.setScalar(lerp(amb.s, hs, L));
+    const dark = skyU.uDark.value > 0.5, win = dark ? 0 : L;
+    skyU.uPortal.value.set((world.position.x / visW + 0.5) * w * pr, (world.position.y / visH + 0.5) * h * pr, ((world.scale.x * R * 2.1) / visH) * h * pr, win);
+    setGlow(dark || win > 0.5);
     intro = Math.min(1, intro + dt / 1.4);
     const alpha = lerp(mobile ? 0.38 : 0.62, 1, L) * intro;
     // the orb, lattice and rings belong to the sphere; they fade out for every other shape
@@ -545,6 +566,7 @@ export function mountCore({ hero, sections = [] }) {
       bus?.removeEventListener("shape", onShape);
       anchors.forEach((a) => a.removeEventListener("click", pulse));
       removeEventListener("resize", resize);
+      removeEventListener("asl:theme", look);
       sky.paused = false;
       sky.draw?.();
       document.body.classList.remove("core-on");

@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { AUTHOR, AUTHOR_URL, INSTAGRAM, levels, lessons, posts, kids } from "./docs/content.js";
 import { glossary, parents, library, game } from "./docs/extras.js";
 import { esc, md, simBlock, HOME, AUDIENCE, RULES, STORY } from "./docs/app.js";
-import { ART, KAI_FACE, FIGS, cover } from "./docs/visuals.js";
+import { ART, KAI_FACE, FIGS, cover, LOGO, LOGO_FLAT, THEME_BTN } from "./docs/visuals.js";
 
 export const BASE = "https://ai-skills-lab.online"; // canonical host (ai-skills-lab-ar26.web.app and GitHub Pages are mirrors)
 const DOCS = new URL("./docs/", import.meta.url);
@@ -18,7 +18,9 @@ const slug = (s) => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...o }).replace(/</g, "\\u003c")}</script>`;
 
 const INDEX = readFileSync(new URL("index.html", DOCS), "utf8");
-const FAVICON = INDEX.match(/<link rel="icon"[^>]+>/)[0];
+const FAVICON = `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(LOGO_FLAT).replace(/%20/g, " ")}">`;
+// Picks light or dark before the page paints: the visitor's saved choice, else their device setting (theme.js does the rest)
+const THEME_JS = `<script>try{var t=localStorage.getItem("asl-theme")}catch(e){}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;t=="dark"&&document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")</script>`;
 const FONTS = INDEX.match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]+>/)[0]; // same fonts as the app
 
 function footer(pre) {
@@ -27,7 +29,7 @@ function footer(pre) {
     <div class="wrap">
       ${lessonLinks(pre)}
       <nav class="foot-links" aria-label="Footer">
-        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}prompts/">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/blog">Blog</a>
+        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}prompts/">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}ai-for-kids/">AI for kids</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/blog">Blog</a>
       </nav>
       <a class="social-ig" href="${INSTAGRAM}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg><span>Follow Kai on Instagram <b>@kai_ai_tutor</b></span></a>
       <p class="muted small">Free to use. Lessons are general guidance, not professional advice.</p>
@@ -64,7 +66,8 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${image}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#050816">
+  <meta name="theme-color" content="#ffffff">
+  ${THEME_JS}
   <link rel="manifest" href="${pre}manifest.webmanifest">
   <link rel="apple-touch-icon" href="${pre}assets/apple-touch-icon.png">
   ${FAVICON}
@@ -80,13 +83,13 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <header class="top">
     <div class="wrap bar">
       <a class="brand" href="${pre}">
-        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#fff"/></svg>
+        ${LOGO}
         <span>AI Skills <span class="grad">Lab</span></span>
       </a>
       <nav class="nav" aria-label="Main">
         <a href="${pre}">Home</a><a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/tutor">Talk to Kai</a><a href="${pre}#/blog">Blog</a><a href="${pre}parents/">For Parents</a>
       </nav>
-      <a class="btn primary small cta" href="${pre}#/learn">Start learning</a>
+      <div class="bar-end">${THEME_BTN}<a class="btn primary small cta" href="${pre}#/learn">Start learning</a></div>
     </div>
   </header>
   <main class="wrap">${body(pre)}</main>
@@ -101,6 +104,7 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
 }
 
 const urls = [""];
+const firstSentence = (body) => { const p = body.split("\n")[0]; return (p.match(/^.*?[.!?](?=\s|$)/) || [p])[0]; };
 
 // Lessons
 for (const [i, l] of lessons.entries()) {
@@ -196,7 +200,54 @@ urls.push(page({
   body: (pre) => `
     <section class="page-head with-art"><div><p class="eyebrow" data-decode>Parents and teachers</p><h1 class="split">${parents.title}</h1><p class="lead">${parents.lead}</p></div><div class="head-art">${ART.family}</div></section>
     <a class="card teach-promo" href="${pre}#/teach"><span><b>Teacher pack</b><small>A printable worksheet with an answer key, and slides to present, for every one of the ${lessons.length} lessons. Free.</small></span><span class="arr">→</span></a>
+    <a class="card teach-promo" href="${pre}ai-for-kids/"><span><b>AI for kids</b><small>Where to start with a child: what AI is in simple words, the 5 golden rules, the Beginner lessons and a game to play together.</small></span><span class="arr">→</span></a>
     <article class="lesson doc">${md(parents.body)}</article>`,
+}));
+
+// AI for kids: one page for parents (and kids) searching for a safe way to learn about AI
+const beginner = lessons.filter((l) => l.level === "beginner");
+const KIDS_POSTS = ["is-chatgpt-safe-for-kids", "what-age-can-kids-use-ai", "how-to-explain-ai-to-a-child", "family-rules-for-ai-homework", "fun-ways-kids-learn-with-ai", "talking-to-kids-about-ai"]
+  .map((s) => posts.find((p) => p.slug === s) || fail(`AI for kids links to a missing post: ${s}`));
+function fail(msg) { throw new Error(msg); }
+export const KIDS_FAQ = [
+  ["What age is AI Skills Lab for?", "Children from about 8 can start with the Beginner level, which is written in simple words and can be read aloud. Older kids, teens and adults can carry on through the Intermediate, Advanced and Pro levels."],
+  ["Does my child need a chatbot account?", "No. The lessons, quizzes and games all work without a chatbot account, and there's no sign-up for AI Skills Lab either. Progress is saved in the browser."],
+  ["Is it free?", "Yes. Every lesson, quiz, game and tool is free, with no ads."],
+  ["Is Kai a real chatbot?", "No. Kai is a helper that runs in the browser and only answers from the course itself, so nothing your child types to Kai leaves the device. If they type something private, like a phone number or a password, Kai tells them not to share it."],
+  ["Can we do it together, or in class?", "Yes. The lessons work well side by side with a grown-up, and the free teacher pack has a printable worksheet with an answer key, and a slide deck, for every lesson."],
+  ["Where should we start?", `With the first lesson, "${beginner[0].title}". It takes ${beginner[0].mins} minutes. Then play Safe or Not? together.`],
+];
+const kidsDesc = "Free AI course for kids aged 8 and up: short lessons in simple words, games, quizzes and a friendly guide. Learn what AI is and how to use it safely.";
+urls.push(page({
+  path: "ai-for-kids/",
+  title: "AI for kids: a free, safe AI course with games and quizzes",
+  desc: kidsDesc,
+  schema: [
+    { "@type": "FAQPage", name: "AI for kids", description: kidsDesc, url: `${BASE}/ai-for-kids/`, inLanguage: "en", typicalAgeRange: "8-16", audience: { "@type": "EducationalAudience", educationalRole: "student", audienceType: "Children and teenagers" }, isPartOf: { "@type": "WebSite", name: SITE, url: `${BASE}/` },
+      hasPart: beginner.map((l) => ({ "@type": "LearningResource", name: l.title, url: `${BASE}/lesson/${l.id}/`, description: kids[l.id], educationalLevel: "Beginner", timeRequired: `PT${l.mins}M`, typicalAgeRange: "8-", isAccessibleForFree: true })),
+      mainEntity: KIDS_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+    { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: `${BASE}/` }, { "@type": "ListItem", position: 2, name: "AI for kids", item: `${BASE}/ai-for-kids/` }] },
+  ],
+  body: (pre) => `
+    <section class="page-head with-art"><div><p class="eyebrow" data-decode>Ages 8 and up · Free · No sign-up</p><h1 class="split">AI for kids</h1><p class="lead">Short lessons in simple words, games and quizzes that teach kids what AI is, what's safe to share with it, and how to check what it says. Kai, a friendly guide, explains every lesson. It's free, with no sign-up and no chatbot account needed.</p>
+      <div class="row"><a class="btn primary" href="${pre}lesson/${beginner[0].id}/">Start the first lesson</a><a class="btn" href="${pre}#/game">Play Safe or Not?</a></div></div><div class="head-art">${ART.beginner}</div></section>
+    <article class="lesson doc kids-page">
+      <aside class="kids">${KAI_FACE}<div><b>Kai says, in simple words</b><p>${esc(kids["what-is-ai"])}</p></div></aside>
+      <section><h2>What is AI? Explained for kids</h2><p>${esc(kids["ai-around-you"])}</p><p>The first ${beginner.length} lessons explain how chatbots work, what's safe to ask them, and why it's always worth checking what they say. Every lesson can be read aloud, and each one ends with a short quiz.</p></section>
+      <section><h2>The 5 golden rules of AI safety</h2><ol class="rules">${RULES.map(([h, d]) => `<li>${esc(h)}<span>${esc(d)}</span></li>`).join("")}</ol></section>
+      <section><h2>Start here: ${beginner.length} lessons for beginners</h2><div class="kid-lessons">${beginner.map((l, i) => `<a class="card lesson-card lvl beginner" href="${pre}lesson/${l.id}/"><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="t">${esc(l.title)}<small>${esc(kids[l.id])}</small></span><span class="badge dim">${l.mins} min</span></a>`).join("")}</div></section>
+      <section><h2>Learn by playing</h2><ul>
+        <li><a href="${pre}#/game"><strong>Safe or Not?</strong></a> Decide whether ${game.length} everyday AI situations are safe, and find out why.</li>
+        <li><a href="${pre}#/daily"><strong>Daily challenge</strong></a>: one new question every day, worth bonus XP.</li>
+        <li><a href="${pre}#/tutor"><strong>Talk to Kai</strong></a>: ask about any AI word or idea. Kai runs in the browser and only answers from the course.</li>
+        <li><strong>XP, streaks and levels</strong>, and new outfits for Kai as you level up.</li>
+        <li><a href="${pre}glossary/"><strong>AI glossary</strong></a>: ${glossary.length} AI words explained simply.</li></ul></section>
+      <section><h2>For parents and teachers</h2><p>It's even better when a grown-up joins in. These guides answer the questions parents ask most:</p>
+        <ul>${KIDS_POSTS.map((p) => `<li><a href="${pre}blog/${p.slug}/">${esc(p.title)}</a></li>`).join("")}</ul>
+        <p>The <a href="${pre}parents/">guide for parents and teachers</a> has family AI rules and conversation starters, and the free <a href="${pre}#/teach">teacher pack</a> has a printable worksheet with an answer key, and a slide deck, for every lesson.</p></section>
+      <section><h2>Questions parents ask</h2>${KIDS_FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>
+      <aside class="callout try"><strong>Ready to start?</strong><p>The first lesson takes ${beginner[0].mins} minutes, and there's nothing to sign up for.</p><a class="btn primary small" href="${pre}lesson/${beginner[0].id}/">Start the first lesson</a></aside>
+    </article>`,
 }));
 
 // Sitemap + robots
@@ -207,16 +258,44 @@ ${urls.map((u) => `  <url><loc>${BASE}/${u}</loc><lastmod>${today}</lastmod></ur
 `);
 writeFileSync(new URL("robots.txt", DOCS), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 
+// llms.txt (llmstxt.org): a plain summary of the site with links, for AI assistants and AI search
+const quizTotal = lessons.reduce((n, l) => n + l.quiz.length, 0);
+const item = (name, path, note) => `- [${name}](${BASE}/${path})${note ? ": " + note : ""}`;
+writeFileSync(new URL("llms.txt", DOCS), `# ${SITE}
+
+> A free online course that teaches kids, students and adults to use AI safely and write better prompts: ${lessons.length} short lessons from Beginner to Pro, each with a quiz, plus games, a prompt library and a glossary. No ads, and no sign-up needed.
+
+${SITE} was designed and built by ${AUTHOR}. Children from about 8 can start with the Beginner level, which is written in simple words, and every lesson has a "Kai says, in simple words" summary and can be read aloud. Older kids, teens and adults carry on through the Intermediate, Advanced and Pro levels. The lessons and ${quizTotal} quiz questions work without a chatbot account, progress is saved in the browser, and the app works offline once installed. Kai, the course's guide, is a helper that runs in the browser and answers only from the course.
+
+## Start here
+${item(SITE, "", "the course, the 5 golden rules of AI safety and the full lesson list")}
+${item("AI for kids", "ai-for-kids/", "where to start with a child: what AI is in simple words, the golden rules and the Beginner lessons")}
+${item("AI safety for parents and teachers", "parents/", "family AI rules, conversation starters and classroom activities, plus a free teacher pack")}
+
+${levels.map((v) => `## ${v.name} lessons: ${v.blurb}
+${lessons.filter((l) => l.level === v.id).map((l) => item(l.title, `lesson/${l.id}/`, `${l.intro} (${l.mins} min)`)).join("\n")}`).join("\n\n")}
+
+## Practice and reference
+${item("Prompt Library", "prompts/", `${library.reduce((n, c) => n + c.items.length, 0)} copy-ready prompts for study, writing, work, research, creativity and family`)}
+${item("AI glossary", "glossary/", `${glossary.length} AI words explained simply`)}
+
+## Blog
+${posts.map((p) => item(p.title, `blog/${p.slug}/`, firstSentence(p.body))).join("\n")}
+
+## Optional
+${item("Sitemap", "sitemap.xml", "every page on the site")}
+- [Kai on Instagram](${INSTAGRAM}): short tips about using AI safely and writing better prompts
+`);
+
 // Home page: structured data + footer lesson links, between markers
 const mins = lessons.reduce((n, l) => n + l.mins, 0);
 const homeSchema = [
   { "@type": "WebSite", name: SITE, url: `${BASE}/`, inLanguage: "en" },
   { "@type": "Organization", name: SITE, url: `${BASE}/`, logo: `${BASE}/assets/icon-512.png`, sameAs: [INSTAGRAM] },
-  { "@type": "Course", name: COURSE, description: "Free course on using AI safely and writing better prompts, from Beginner to Pro, with quizzes, games and a prompt library.", url: `${BASE}/`, provider: { "@type": "Person", name: AUTHOR, url: AUTHOR_URL }, inLanguage: "en", isAccessibleForFree: true, educationalLevel: "Beginner to advanced", offers: { "@type": "Offer", price: 0, priceCurrency: "USD", category: "Free" }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: `PT${mins}M` }, hasPart: lessons.map((l) => ({ "@type": "LearningResource", name: l.title, url: `${BASE}/lesson/${l.id}/` })) },
+  { "@type": "Course", name: COURSE, description: "Free course on using AI safely and writing better prompts, from Beginner to Pro, with quizzes, games and a prompt library.", url: `${BASE}/`, provider: { "@type": "Person", name: AUTHOR, url: AUTHOR_URL }, inLanguage: "en", isAccessibleForFree: true, educationalLevel: "Beginner to advanced", typicalAgeRange: "8-", audience: ["student", "parent", "teacher"].map((educationalRole) => ({ "@type": "EducationalAudience", educationalRole })), offers: { "@type": "Offer", price: 0, priceCurrency: "USD", category: "Free" }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: `PT${mins}M` }, hasPart: lessons.map((l) => ({ "@type": "LearningResource", name: l.title, url: `${BASE}/lesson/${l.id}/` })) },
 ];
 // A readable copy of the home page for search engines and AI tools that don't run JavaScript.
 // Visitors with JavaScript never see it: an html.js class hides it, and the app replaces it.
-const firstSentence = (body) => { const p = body.split("\n")[0]; return (p.match(/^.*?[.!?](?=\s|$)/) || [p])[0]; };
 function homeCopy() {
   const ms = lessons.map((l) => l.mins), quizTotal = lessons.reduce((n, l) => n + l.quiz.length, 0);
   const promptTotal = library.reduce((n, c) => n + c.items.length, 0);
@@ -225,7 +304,7 @@ function homeCopy() {
       <div class="row"><a class="btn primary" href="lesson/${lessons[0].id}/">Start the first lesson</a><a class="btn" href="#/learn">See the course</a></div></section>
     <section><h2>Meet Kai, your friendly AI guide</h2><p>${esc(HOME.kai)}</p></section>
     <section><h2>Hi, I'm Althaf</h2>${HOME.about.map((t) => `<p>${esc(t)}</p>`).join("")}<p><a href="blog/why-i-built-ai-skills-lab/">Read why I built AI Skills Lab</a></p></section>
-    <section><h2>Who it's for</h2><ul>${AUDIENCE.map(([, h, d]) => `<li><strong>${esc(h)}:</strong> ${esc(d)}</li>`).join("")}</ul></section>
+    <section><h2>Who it's for</h2><ul>${AUDIENCE.map(([, h, d]) => `<li><strong>${esc(h)}:</strong> ${esc(d)}</li>`).join("")}</ul><p>Teaching a child about AI? Start with <a href="ai-for-kids/">AI for kids</a>: what AI is in simple words, the 5 golden rules and the Beginner lessons on one page.</p></section>
     <section><h2>The 5 golden rules of AI safety</h2><ol>${RULES.map(([h, d]) => `<li><strong>${esc(h)}.</strong> ${esc(d)}</li>`).join("")}</ol></section>
     <section><h2>What you'll learn</h2><ul>${STORY.map(([, , , h, d, id]) => `<li><a href="lesson/${id}/"><strong>${esc(h)}</strong></a>: ${esc(d)}</li>`).join("")}</ul></section>
     <section><h2>The course: ${lessons.length} short lessons from Beginner to Pro</h2>
@@ -255,6 +334,10 @@ let index = readFileSync(new URL("index.html", DOCS), "utf8");
 index = swap(index, "seo:jsonld", "\n  " + homeSchema.map(ld).join("\n  ") + "\n  ");
 index = swap(index, "seo:lessons", lessonLinks(""));
 index = swap(index, "seo:home", homeCopy());
+index = swap(index, "theme-js", THEME_JS);
+index = swap(index, "logo", LOGO);
+index = swap(index, "theme-btn", THEME_BTN);
+index = index.replace(/<link rel="icon"[^>]+>/, FAVICON);
 writeFileSync(new URL("index.html", DOCS), index);
 
 // Offline app: the files the service worker saves when it installs (the app shell, its modules, the 3D
@@ -272,4 +355,4 @@ const sw = readFileSync(new URL("sw.js", DOCS), "utf8")
   .replace(/^const PRECACHE = .*\/\/ build:precache$/m, `const PRECACHE = ${JSON.stringify(["./", ...SHELL])}; // build:precache`);
 writeFileSync(new URL("sw.js", DOCS), sw);
 
-console.log(`built ${urls.length - 1} pages + sitemap.xml (${urls.length} URLs) + robots.txt, and sw.js (${SHELL.length + 1} files saved for offline, version ${version})`);
+console.log(`built ${urls.length - 1} pages + sitemap.xml (${urls.length} URLs) + robots.txt + llms.txt, and sw.js (${SHELL.length + 1} files saved for offline, version ${version})`);
