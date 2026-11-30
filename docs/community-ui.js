@@ -3,6 +3,7 @@
 import * as A from "./account.js";
 import * as C from "./community.js";
 import { readStats, count } from "./stats.js";
+import { deleteEverything } from "./cloud.js";
 import { lessons } from "./content.js";
 
 const STATUS = { pending: ["Waiting for review", "wait"], published: ["Published", "ok"], rejected: ["Not approved", "no"] };
@@ -42,6 +43,7 @@ export function signInCard(ui, title, text) {
         <label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="new-password" minlength="8" required><small>At least 8 characters.</small></label>
         <label class="check"><input type="checkbox" name="age" required> <span>I'm 13 or older, or a parent or guardian has said I can make an account.</span></label>
         <p class="auth-msg" role="alert" hidden></p>
+        <p class="small muted">By creating an account you agree to the <a href="terms/">terms</a> and <a href="privacy/">privacy policy</a>.</p>
         <button class="btn primary" type="submit">Create account</button>
       </form>
       <form class="auth-form" data-auth="reset" novalidate hidden>
@@ -138,6 +140,51 @@ export function signInPage(ui) {
   if (!st.ready) return void loading(ui, title);
   if (st.user) return void ui.view(`${ui.head(title, `You're signed in as ${ui.esc(st.profile?.name || st.user.displayName || "Learner")}.`, "", "Community")}<div class="row"><a class="btn primary" href="#/write">Write a post</a><a class="btn" href="#/my-posts">My posts</a></div>`, title);
   ui.view(`${ui.head(title, "An account is optional. It lets you write for the AI Skills Lab blog.", "", "Community")}${signInCard(ui, "Welcome", "Log in, or create a free account in a minute.")}`, title);
+}
+
+// #/account: your account, and deleting it with everything saved in it
+export function accountPage(ui) {
+  const title = "Your account";
+  const st = gate(ui, title, "Sign in to see your account.", "Sign in to see your account.");
+  if (!st) return;
+  const u = st.user, google = u.providerData.some((p) => p.providerId === "google.com");
+  ui.view(`${ui.head(title, "What's saved in your account, and how to delete it.", "", "Community")}
+    <section class="card signin-card">
+      ${avatar(ui, st.profile?.name || u.displayName, st.profile?.photo || "")}
+      <div class="auth">
+        <h2>${ui.esc(st.profile?.name || u.displayName || "Learner")}</h2>
+        <p class="small muted">${ui.esc(u.email || "")} · ${google ? "Signs in with Google" : "Signs in with email and password"}${A.needsConfirm() ? " · email not confirmed yet" : ""}</p>
+        <p>Your account keeps your name, your progress, the classes you've joined or teach, your certificate link if you made one, and any blog posts you wrote. <a href="privacy/">Privacy policy</a></p>
+      </div>
+    </section>
+    <section class="card danger-zone">
+      <h2>Delete my account</h2>
+      <p>This deletes your account and everything saved in it: your progress, classes (as a student you leave them; as a teacher they're deleted for everyone), your certificate link and your blog posts. It can't be undone.</p>
+      ${A.isSuper() ? `<p class="auth-msg">Super admin accounts can't be deleted here, so the site always has someone in charge.</p>` : `
+      <label class="field"><span>Type DELETE to confirm</span><input class="input" id="confirm-del" autocomplete="off" spellcheck="false"></label>
+      <button class="btn danger" type="button" id="do-del" disabled>Delete my account and data</button>
+      <p class="auth-msg" id="del-msg" role="alert" hidden></p>`}
+    </section>`, title);
+  const box = ui.$("#confirm-del");
+  if (!box) return;
+  const btn = ui.$("#do-del"), msg = ui.$("#del-msg");
+  const say = (t) => { msg.textContent = t; msg.hidden = false; };
+  box.oninput = () => { btn.disabled = box.value.trim().toUpperCase() !== "DELETE"; };
+  btn.onclick = async () => {
+    if (!A.recentSignIn()) return say("For your safety, please sign out and sign in again, then come back here to delete your account.");
+    btn.disabled = true;
+    say("Deleting...");
+    try {
+      await deleteEverything();
+      count("account-deleted");
+      ui.notify("Account deleted", "Your account and everything in it are gone. You can still use the course without one.");
+      location.hash = "#/";
+    } catch (e) {
+      console.warn(e);
+      btn.disabled = false;
+      say(e?.code === "auth/requires-recent-login" ? "For your safety, please sign out and sign in again, then try once more." : failed(e));
+    }
+  };
 }
 
 // Email accounts confirm their address before they can post (the database rules check it too)

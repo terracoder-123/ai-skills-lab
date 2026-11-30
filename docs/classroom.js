@@ -7,6 +7,7 @@ import { signInCard } from "./community-ui.js";
 import { onCloudSave, summary } from "./cloud.js";
 import { progress } from "./store.js";
 import { lessons } from "./content.js";
+import { teacherMail } from "./visuals.js";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I to mix up
 export const CODE = /^[A-HJ-NP-Z2-9]{6}$/;
@@ -145,7 +146,7 @@ export async function classPage(ui, preset = "") {
           <button class="btn primary" type="submit">Join</button>
         </form>
         <p class="auth-msg" id="join-msg" role="alert" hidden></p>
-        <p class="small muted">${PRIVACY}</p>
+        <p class="small muted">${PRIVACY} No code yet? <a href="${teacherMail()}">Tell your teacher about AI Skills Lab</a>.</p>
         ${mine.length ? `<h3>Your classes</h3><ul class="class-list">${mine.map((c) => `<li><span><b>${ui.esc(c.name)}</b><small>${ui.esc(c.teacherName || "Teacher")} · ${ui.esc(c.code)}</small></span><button class="btn small" type="button" data-leave="${ui.esc(c.code)}">Leave</button></li>`).join("")}</ul>` : ""}
       </section>
       <section class="card class-card">

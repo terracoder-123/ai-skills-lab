@@ -20,3 +20,7 @@ Put `ai-skills-lab.online` in the Instagram bio, since captions can't have click
 To post them from Claude: connect the Buffer connector at claude.ai, connect the Instagram account
 (a professional account: Business or Creator) inside Buffer, then start a new session and ask Claude
 to schedule these posts. Instagram carousels take up to 10 images, and every post here fits.
+
+## Schools and parents (Australia)
+
+Ready-to-send emails, posts, listings and a send-by calendar for teachers, principals, parent groups, teacher associations and media: [schools-outreach.md](schools-outreach.md). The one-page flyer is `schools-flyer.png` here, and the printable PDF is on the site at https://ai-skills-lab.online/schools/ai-skills-lab-flyer.pdf.

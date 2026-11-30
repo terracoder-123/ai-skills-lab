@@ -1,6 +1,6 @@
 import { AUTHOR, AUTHOR_URL, INSTAGRAM, levels, lessons, posts, faq, kids } from "./content.js";
 import { glossary, library, game, parents } from "./extras.js";
-import { esc, icon, ART, cover, medal, nextWord, craftScoreHtml, scoreChart, courseChart, roundsChart, FIGS, tooltips, reveal, confetti } from "./visuals.js";
+import { esc, icon, ART, cover, medal, nextWord, craftScoreHtml, scoreChart, courseChart, roundsChart, FIGS, tooltips, reveal, confetti, tellTeacher } from "./visuals.js";
 import { enhance, transition, sweep, reduced } from "./fx.js";
 import * as buddy from "./buddy.js";
 import { award, newXP, levelFor, threshold, dayKey, renderChip, xpCard, xpPop, streakToast, levelUp } from "./xp.js";
@@ -637,6 +637,7 @@ function learn() {
     <div class="sync-txt"><h2 id="app-h">Use it like an app</h2><p>Install AI Skills Lab on this device. It opens in its own window, and the lessons, quizzes and Kai all work without internet.</p></div>
     <div class="row sync-btns" id="app-act"></div>
   </section>
+  ${tellTeacher()}
   <h2>Your badges</h2>
   <div class="badges">${b.map((x) => `<div class="card bdg${x.on ? "" : " off"}" tabindex="0" data-tip="${esc(x.how)}">${medal(x.on)}<b>${esc(x.name)}</b><span>${x.on ? "Earned!" : esc(x.how)}</span></div>`).join("")}</div>
   <h2>Your scores</h2>
@@ -1414,7 +1415,8 @@ function certificate() {
     <h3>AI Skills Lab: Beginner to Pro</h3>
     <p class="muted">Safe AI use · What to ask · Prompt engineering · ${lessons.length} lessons and quizzes</p>
     <div class="cert-foot"><span>${fmtDate(new Date())}</span><span>Developed by ${AUTHOR}</span></div>
-  </div></div>`, "Certificate");
+  </div></div>
+  <div class="no-print cert-tell">${tellTeacher()}</div>`, "Certificate");
   confetti();
   $("#name").oninput = (e) => {
     $("#cname").textContent = e.target.value || "Your Name";
@@ -1441,8 +1443,10 @@ function certificate() {
     lnk.disabled = true;
     try {
       shared = `${location.origin}${location.pathname}#/verify/${await issueCertificate(nm())}`;
-      $("#share").innerHTML = `<div class="row center"><input class="input" id="slink" readonly value="${esc(shared)}" aria-label="Share link"><button class="btn small" type="button" id="scopy">Copy</button></div><p class="small muted">Anyone with this link can check your certificate is real. The picture now includes it too.</p>`;
+      $("#share").innerHTML = `<div class="row center"><input class="input" id="slink" readonly value="${esc(shared)}" aria-label="Share link"><button class="btn small" type="button" id="scopy">Copy</button>${navigator.share ? `<button class="btn small primary" type="button" id="sshare">${icon("link", 14)} Share</button>` : ""}</div><p class="small muted">Anyone with this link can check your certificate is real. The picture now includes it too.</p>`;
       $("#scopy").onclick = async () => { try { await navigator.clipboard.writeText(shared); notify("Link copied", "Share it with your family or teacher."); } catch { $("#slink").select(); } };
+      const sh = $("#sshare");
+      if (sh) sh.onclick = () => navigator.share({ title: "My AI Skills Lab certificate", text: `I finished all ${lessons.length} lessons of AI Skills Lab!`, url: shared }).catch(() => {});
       count("certificate");
     } catch (err) {
       console.warn(err);
@@ -1513,6 +1517,7 @@ function renderAccount(st) {
       <a href="#/my-posts">${icon("doc", 16)} My posts</a>
       <a href="#/class">${icon("users", 16)} Classes</a>
       ${account.isAdmin() ? `<a href="#/admin">${icon("shield", 16)} Admin panel</a>` : ""}
+      <a href="#/account">${icon("user", 16)} Your account</a>
       <button type="button" class="acct-out">${icon("logout", 16)} Sign out</button>
     </div>`;
   const btn = el.querySelector(".acct-me"), menu = el.querySelector(".acct-menu");
@@ -1552,6 +1557,7 @@ const routes = [
   [/^#\/blog\/([\w-]+)$/, post, "blog"],
   [/^#\/blog\/c\/([\w-]+)$/, (id) => CU.communityPostPage(UI, id), "blog"],
   [/^#\/signin$/, () => CU.signInPage(UI), "blog"],
+  [/^#\/account$/, () => CU.accountPage(UI), "blog"],
   [/^#\/class$/, () => CL.classPage(UI), "parents"],
   [/^#\/class\/join\/([A-Za-z0-9]{6})$/, (code) => CL.classPage(UI, code), "parents"],
   [/^#\/class\/([A-Za-z0-9]{6})$/, (code) => CL.teacherPage(UI, code), "parents"],
@@ -1645,7 +1651,7 @@ if (typeof document !== "undefined") {
   account.onAccount((st) => {
     renderAccount(st);
     const key = st.ready ? `${st.user?.uid || ""}:${account.role() || ""}` : undefined;
-    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin|signin|class|certificate)/.test(location.hash)) render();
+    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin|signin|class|certificate|account)/.test(location.hash)) render();
     if (key !== undefined) seen = key;
     // signed in from the sign-in page: back to where you were
     if (st.ready && st.user && location.hash === "#/signin") {
