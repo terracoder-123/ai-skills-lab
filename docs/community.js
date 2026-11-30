@@ -2,7 +2,7 @@
 // may do what). Public reads (published posts, Kai's settings) use Firestore's REST API, so visitors
 // never download the Firebase SDK; anything signed in goes through account.js.
 import { firebaseConfig, configured, emulators, EMU } from "./firebase-config.js";
-import { firebase, current } from "./account.js";
+import { firebase, current, photoOf } from "./account.js";
 
 // ---------- rules shared with firestore.rules (test.mjs and test-rules.mjs check them) ----------
 export const LIMITS = { title: [4, 120], body: [80, 20000], tips: 12, tip: [2, 140], greeting: [0, 220], announcement: [0, 180] };
@@ -89,7 +89,7 @@ const byNewest = (a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.crea
 const me = () => {
   const { user, profile } = current();
   if (!user) throw new Error("Please sign in first.");
-  return { uid: user.uid, name: (profile?.name || user.displayName || "Learner").slice(0, 80), photo: (profile?.photo || user.photoURL || "").slice(0, 500) };
+  return { uid: user.uid, name: (profile?.name || user.displayName || "Learner").slice(0, 80), photo: photoOf(profile?.photo || user.photoURL) };
 };
 
 // A new post: people's posts wait for review; admins can publish straight away as an official post

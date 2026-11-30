@@ -59,6 +59,8 @@ console.log("firestore.rules");
 
 await test("people create their own profile, as a user only", async () => {
   ok(await write("sam", "users/sam", { name: "Sam", photo: "", role: "user", createdAt: NOW }), "own profile");
+  ok(await write("lea", "users/lea", { name: "Lea", photo: "https://example.com/" + "p".repeat(1500), role: "user", createdAt: NOW }), "a long Google picture link");
+  no(await write("max", "users/max", { name: "Max", photo: "x".repeat(3000), role: "user", createdAt: NOW }), "a picture link over 2048 characters");
   no(await write("ana", "users/ana", { name: "Ana", photo: "", role: "admin", createdAt: NOW }), "profile as admin");
   no(await write("ana", "users/sam2", { name: "Ana", photo: "", role: "user", createdAt: NOW }), "someone else's profile");
   no(await write(null, "users/x", { name: "X", photo: "", role: "user", createdAt: NOW }), "signed out");

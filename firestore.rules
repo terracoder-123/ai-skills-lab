@@ -22,14 +22,14 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['name', 'photo', 'role', 'createdAt'])
         && request.resource.data.role == 'user'
         && text(request.resource.data.name, 1, 80)
-        && text(request.resource.data.get('photo', ''), 0, 500)
+        && text(request.resource.data.get('photo', ''), 0, 2048)
         && request.resource.data.createdAt == request.time;
       allow update: if signedIn() && (
         // people may update their own name and photo
         (request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'photo'])
           && text(request.resource.data.name, 1, 80)
-          && text(request.resource.data.get('photo', ''), 0, 500))
+          && text(request.resource.data.get('photo', ''), 0, 2048))
         // a super admin may make someone an admin or a user again, but not change themselves or another super admin
         || (isSuper() && request.auth.uid != uid && resource.data.role != 'super'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
@@ -43,7 +43,7 @@ service cloud.firestore {
         && text(d.title, 4, 120)
         && text(d.body, 80, 20000)
         && text(d.authorName, 1, 80)
-        && text(d.get('authorPhoto', ''), 0, 500)
+        && text(d.get('authorPhoto', ''), 0, 2048)
         && text(d.get('note', ''), 0, 300)
         && d.status in ['pending', 'published', 'rejected']
         && d.official is bool;

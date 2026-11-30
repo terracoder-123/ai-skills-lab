@@ -50,11 +50,14 @@ export function firebase() {
   })());
 }
 
+// Google picture links can be long; a cut-off link would show a broken picture, so keep it whole or not at all
+export const photoOf = (url) => (url && url.length <= 2048 ? url : "");
+
 // The person's profile, made on their first sign-in. If Firestore isn't reachable they still count as a user.
 async function profileFor(user) {
   const { sdk, db } = fb;
   const ref = sdk.doc(db, "users", user.uid);
-  const name = (user.displayName || "Learner").slice(0, 80), photo = (user.photoURL || "").slice(0, 500);
+  const name = (user.displayName || "Learner").slice(0, 80), photo = photoOf(user.photoURL);
   try {
     const snap = await sdk.getDoc(ref);
     if (snap.exists()) {
