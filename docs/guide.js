@@ -16,14 +16,8 @@ export const VIEWS = { full: [-60, -90, 527, 1170], bust: [-40, -70, 507, 720] }
 const EYES = [[133, 204, 24, 16, 188, 220, 176], [226, 198, 23, 17, 181, 215, 169]];
 // The mouth sprite's rectangle, and where the upper lip sits in it (fraction of its height)
 const MOUTH = [134, 242, 104, 60, 0.283];
-export const TIPS = [
-  "Hi, I'm Kai! Ready to learn AI the safe way?",
-  "Rule 1: never share passwords with a chatbot.",
-  "Try the CRAFT formula for better prompts!",
-  "AI can sound sure and still be wrong. Check it!",
-  "Use AI to help you think, not to think for you.",
-  "Tap me for another tip!",
-];
+import { TIPS } from "./guide-tips.js";
+export { TIPS };
 
 const VERT = `
 attribute vec2 aPos;
@@ -180,7 +174,8 @@ const loadMask = () => (maskImg ||= new Promise((ok, no) => {
 }));
 
 // root holds .kai-stage (canvas + fallback picture) and an optional .guide-say speech bubble.
-// tips: lines to rotate through in the bubble, or false for a quiet guide that speaks when asked.
+// tips: lines to rotate through in the bubble (an array, or a function returning one so admins' changes
+// show up live), or false for a quiet guide that speaks when asked.
 // still: draw him without any movement (for reduced motion); he still wears his look and talks in text.
 export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true, still = false } = {}) {
   const stage = root.querySelector(".kai-stage") || root;
@@ -287,6 +282,7 @@ export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true,
   let waveFrom = hello ? 0.9 : -9, waveTo = hello ? 3.1 : -9, nextWave = tips ? 11 : Infinity, waveEnv = 0;
   let hops = [], nodT = -1, tiltT = -1, lookHold = null, lookUntil = 0, lastHop = "";
   let talking = false, talkUntil = 0, mouth = 0, mouthTo = 0, nextSyl = 0;
+  const nextTip = () => { const l = (typeof tips === "function" ? tips() : tips) || TIPS; return l[tip++ % l.length] || ""; };
   let tip = 0, tipAt = tips ? 1.4 : Infinity, quietAt = Infinity, text = say?.textContent || "", typed = still ? text.length : 0;
   const look = { x: 0, y: 0 };
 
@@ -303,7 +299,7 @@ export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true,
     else quietAt = t + secs;
   };
   const onEnter = () => wave(1.8);
-  const onClick = () => { hop(1); wave(1.6); if (tips) show(tips[tip++ % tips.length], 7.5); };
+  const onClick = () => { hop(1); wave(1.6); if (tips) show(nextTip(), 7.5); };
   root.addEventListener("pointerenter", onEnter);
   root.addEventListener("click", onClick);
 
@@ -364,7 +360,7 @@ export function mountGuide(root, { view = VIEWS.full, tips = TIPS, hello = true,
     if (!speaking) mouthTo = 0;
     mouth += (mouthTo - mouth) * (1 - Math.exp(-dt * 22));
     // the speech bubble types its text; a quiet guide hides it again afterwards
-    if (tips && t > tipAt) show(tips[tip++ % tips.length], 7.5);
+    if (tips && t > tipAt) show(nextTip(), 7.5);
     if (say && typed < text.length) {
       typed = Math.min(text.length, typed + dt * 34);
       say.textContent = text.slice(0, Math.ceil(typed));

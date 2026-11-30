@@ -55,6 +55,9 @@ const ICON = {
   download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   wifi: '<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><path d="M12 19h.01"/>',
   slides: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M10 8l4 2-4 2z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+  logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
   print: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
 };
 export const icon = (k, s = 24, cls = "") =>
@@ -115,7 +118,7 @@ const robot = (id) => `${grad(id)}
   <path d="M71 84q9 6 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
 
 export const ART = {
-  // "Bit" the robot + typing bubble
+  // a friendly robot and a typing bubble
   beginner: art(`
     <g class="float">${robot("gB")}
       <rect x="57" y="96" width="46" height="28" rx="9" fill="#1a1748" stroke="#5b4bc4"/>
@@ -173,8 +176,11 @@ export const ART = {
     <g class="float d2"><path class="pulse" d="M100 30c-6-10-22-6-18 6 3 7 18 14 18 14s15-7 18-14c4-12-12-16-18-6z" fill="url(#gF)"/></g>`),
 };
 
-// Small robot head for "In simple words" boxes and the tutor header
-export const MINI = art(robot("gM"), "40 8 80 90");
+// The site's logo (also on the printable worksheets)
+export const LOGO = '<svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lgo)"/><path d="M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#fff"/></svg>';
+
+// Kai's face in a little circle, for "In simple words" boxes and slides
+export const KAI_FACE = '<span class="kai-face" aria-hidden="true"></span>';
 
 // A unique neon cover image for each blog post, generated from its slug
 const PAL = ["#7c3aed", "#06b6d4", "#d946ef", "#10b981", "#6366f1", "#f59e0b"];

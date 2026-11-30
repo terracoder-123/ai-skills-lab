@@ -9,6 +9,7 @@ import { POOL, challengeFor, record, answered, lastWeek, newDaily, dayNum } from
 import { COLORS, ITEMS, ICONS, DEFAULT_LOOK, cleanLook, wear, unlocksBetween, lookOf } from "./docs/looks.js";
 import { pack, unpack, encodeProgress, decodeProgress, merge, codeFrom } from "./docs/sync.js";
 import { DISCUSS, worksheetHtml, slidesFor } from "./docs/teach.js";
+import { LIMITS, checkPost, checkKai, fromFs } from "./docs/community.js";
 
 // Every lesson diagram still points at a real lesson section
 for (const key of Object.keys(FIGS)) {
@@ -121,7 +122,7 @@ assert.equal(unpack(pack(pA, "Sam")).name, "Sam");
 const code = await encodeProgress(pA, "");
 assert.ok(code.length < 400, "the link code stays short enough for an easy QR code");
 assert.deepEqual((await decodeProgress(code)).p, pA, "link code round trip");
-assert.equal(codeFrom(`https://ai-skills-lab-ar26.web.app/#/sync/${code}`), code);
+assert.equal(codeFrom(`https://ai-skills-lab.online/#/sync/${code}`), code);
 assert.equal(codeFrom("not a link at all"), "");
 await assert.rejects(decodeProgress("zzzz!!"), "rejects junk");
 const evil = unpack({ v: 1, l: "9x" + "-".repeat(30), g: [1e9, 5], x: [1e12, -4, "a", [20000, 1, 1]], k: ["<img>", 7] }).p;
@@ -156,6 +157,23 @@ for (const p of posts) assert.ok(sitemap.includes(`/blog/${p.slug}/`) && existsS
 const home = readFileSync(new URL("./docs/index.html", import.meta.url), "utf8");
 assert.ok(home.includes('"@type":"Course"') && home.includes(`lesson/${lessons.at(-1).id}/`) && home.includes(`"courseWorkload":"PT${lessons.reduce((n, l) => n + l.mins, 0)}M"`), "home page SEO block is stale, run node build.mjs");
 assert.ok(home.includes('name="google-site-verification"'), "Search Console verification tag removed from index.html; keep it or the site loses verification");
+// Accounts and community posts: the app's checks match firestore.rules (test-rules.mjs runs the rules themselves)
+const longBody = "This is a post about checking AI answers before trusting them, with enough words to pass the check.";
+assert.deepEqual(checkPost({ title: "Check before you trust", body: longBody }), []);
+assert.equal(checkPost({ title: "Hi", body: "short" }).length, 2, "short title and body are both reported");
+assert.ok(checkPost({ title: "x".repeat(LIMITS.title[1] + 1), body: longBody }).length === 1);
+assert.deepEqual(checkKai({ tips: ["Check before you trust!"], greeting: "Hi!", announcement: "" }), []);
+assert.ok(checkKai({ tips: Array(LIMITS.tips + 1).fill("A line") }).length >= 1, "too many lines");
+assert.ok(checkKai({ tips: ["x"] }).length === 1, "a line that is too short");
+assert.equal(fromFs({ stringValue: "hi" }), "hi");
+assert.equal(fromFs({ timestampValue: "2026-11-30T00:00:00Z" }), Date.parse("2026-11-30T00:00:00Z"));
+assert.deepEqual(fromFs({ arrayValue: { values: [{ stringValue: "a" }, { booleanValue: true }] } }), ["a", true]);
+assert.deepEqual(fromFs({ mapValue: { fields: { n: { integerValue: "3" } } } }), { n: 3 });
+const rules = readFileSync(new URL("./firestore.rules", import.meta.url), "utf8");
+assert.ok(rules.includes(`text(d.title, ${LIMITS.title[0]}, ${LIMITS.title[1]})`) && rules.includes(`text(d.body, ${LIMITS.body[0]}, ${LIMITS.body[1]})`), "post limits differ between community.js and firestore.rules");
+assert.ok(rules.includes(`tips.size() <= ${LIMITS.tips}`) && rules.includes(`text(request.resource.data.greeting, ${LIMITS.greeting[0]}, ${LIMITS.greeting[1]})`) && rules.includes(`text(request.resource.data.announcement, ${LIMITS.announcement[0]}, ${LIMITS.announcement[1]})`), "Kai limits differ between community.js and firestore.rules");
+assert.ok(existsSync(new URL("./docs/vendor/firebase/firebase.js", import.meta.url)), "the bundled Firebase SDK is missing");
+
 // Offline app: every file the service worker saves exists (or installing fails), and every module is saved
 const swSrc = readFileSync(new URL("./docs/sw.js", import.meta.url), "utf8");
 const precache = JSON.parse(swSrc.match(/^const PRECACHE = (.*); \/\/ build:precache$/m)[1]);
@@ -167,7 +185,7 @@ for (const i of manifest.icons) assert.ok(existsSync(new URL("./docs/" + i.src, 
 assert.ok(manifest.icons.some((i) => i.sizes === "512x512") && manifest.icons.some((i) => i.sizes === "192x192"), "install needs 192px and 512px icons");
 assert.ok(home.includes('rel="manifest"'), "index.html must link the manifest");
 
-for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest"]) {
+for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js"]) {
   const hit = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8").replace(/©/g, "").match(/\p{Extended_Pictographic}/u);
   assert.ok(!hit, `${f}: contains emoji ${hit}`);
 }

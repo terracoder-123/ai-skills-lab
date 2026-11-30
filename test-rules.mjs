@@ -1,0 +1,141 @@
+// Checks firestore.rules on the Firestore emulator, with plain HTTP calls and made-up sign-in tokens.
+// Run (needs Java and firebase-tools):  firebase emulators:exec --only firestore --project demo-asl "node test-rules.mjs"
+import assert from "node:assert/strict";
+
+const P = "demo-asl";
+const HOST = process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8080";
+const BASE = `http://${HOST}/v1/projects/${P}/databases/(default)/documents`;
+const NAME = `projects/${P}/databases/(default)/documents`;
+
+// An unsigned ID token for a made-up Google account (the emulator doesn't check signatures)
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const token = (uid) => {
+  const now = Math.floor(Date.now() / 1000);
+  return `${b64({ alg: "none", typ: "JWT" })}.${b64({ iss: `https://securetoken.google.com/${P}`, aud: P, auth_time: now, user_id: uid, sub: uid, iat: now, exp: now + 3600, email: `${uid}@example.com`, email_verified: true, firebase: { identities: {}, sign_in_provider: "google.com" } })}.`;
+};
+const auth = (who) => (who === "owner" ? { Authorization: "Bearer owner" } : who ? { Authorization: `Bearer ${token(who)}` } : {});
+
+const toFs = (v) => {
+  if (v === null) return { nullValue: null };
+  if (typeof v === "string") return { stringValue: v };
+  if (typeof v === "boolean") return { booleanValue: v };
+  if (typeof v === "number") return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(toFs) } };
+  return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, toFs(x)])) } };
+};
+const NOW = Symbol("server time");
+
+// One write through :commit, so server timestamps and preconditions work like the SDK
+async function write(who, path, data, { update = false, merge = null } = {}) {
+  const fields = {}, transforms = [];
+  for (const [k, v] of Object.entries(data)) v === NOW ? transforms.push({ fieldPath: k, setToServerValue: "REQUEST_TIME" }) : (fields[k] = toFs(v));
+  const w = { update: { name: `${NAME}/${path}`, fields }, updateTransforms: transforms };
+  if (update) { w.currentDocument = { exists: true }; w.updateMask = { fieldPaths: (merge || Object.keys(data)).filter((k) => data[k] !== NOW) }; }
+  else w.currentDocument = { exists: false };
+  const r = await fetch(`${BASE}:commit`, { method: "POST", headers: { "Content-Type": "application/json", ...auth(who) }, body: JSON.stringify({ writes: [w] }) });
+  return r.status;
+}
+const get = async (who, path) => (await fetch(`${BASE}/${path}`, { headers: auth(who) })).status;
+const del = async (who, path) => (await fetch(`${BASE}/${path}`, { method: "DELETE", headers: auth(who) })).status;
+const list = async (who, collection, filter) => {
+  const q = { from: [{ collectionId: collection }] };
+  if (filter) q.where = { fieldFilter: { field: { fieldPath: filter[0] }, op: "EQUAL", value: toFs(filter[1]) } };
+  return (await fetch(`${BASE}:runQuery`, { method: "POST", headers: { "Content-Type": "application/json", ...auth(who) }, body: JSON.stringify({ structuredQuery: q }) })).status;
+};
+const reset = () => fetch(`http://${HOST}/emulator/v1/projects/${P}/databases/(default)/documents`, { method: "DELETE" });
+
+const ok = (s, what) => assert.equal(s, 200, `${what}: expected allowed, got ${s}`);
+const no = (s, what) => assert.equal(s, 403, `${what}: expected denied, got ${s}`);
+let n = 0;
+async function test(name, fn) { await reset(); await fn(); n++; console.log("  ok -", name); }
+
+const body = "This is a post about checking AI answers before trusting them. It is long enough to pass the rules.";
+const post = (uid, extra = {}) => ({ title: "Check before you trust", body, authorUid: uid, authorName: "Sam", authorPhoto: "", status: "pending", official: false, createdAt: NOW, updatedAt: NOW, ...extra });
+async function seed() {
+  for (const [uid, role] of [["sam", "user"], ["ana", "user"], ["mod", "admin"], ["boss", "super"]]) ok(await write("owner", `users/${uid}`, { name: uid, photo: "", role, createdAt: NOW }), "seed " + uid);
+}
+
+console.log("firestore.rules");
+
+await test("people create their own profile, as a user only", async () => {
+  ok(await write("sam", "users/sam", { name: "Sam", photo: "", role: "user", createdAt: NOW }), "own profile");
+  no(await write("ana", "users/ana", { name: "Ana", photo: "", role: "admin", createdAt: NOW }), "profile as admin");
+  no(await write("ana", "users/sam2", { name: "Ana", photo: "", role: "user", createdAt: NOW }), "someone else's profile");
+  no(await write(null, "users/x", { name: "X", photo: "", role: "user", createdAt: NOW }), "signed out");
+});
+
+await test("nobody can promote themselves; only a super admin manages admins", async () => {
+  await seed();
+  no(await write("sam", "users/sam", { role: "admin" }, { update: true }), "user promotes self");
+  no(await write("mod", "users/mod", { role: "super" }, { update: true }), "admin promotes self");
+  no(await write("mod", "users/sam", { role: "admin" }, { update: true }), "admin promotes someone");
+  ok(await write("sam", "users/sam", { name: "Samira" }, { update: true }), "rename self");
+  ok(await write("boss", "users/sam", { role: "admin" }, { update: true }), "super makes an admin");
+  ok(await write("boss", "users/sam", { role: "user" }, { update: true }), "super removes an admin");
+  no(await write("boss", "users/boss", { role: "user" }, { update: true }), "super changes own role");
+  no(await write("boss", "users/ana", { role: "super" }, { update: true }), "super makes another super");
+  ok(await list("boss", "users"), "super lists users");
+  ok(await list("mod", "users"), "admin lists users");
+  no(await list("sam", "users"), "user lists users");
+  no(await get("sam", "users/ana"), "user reads another profile");
+});
+
+await test("posts from users wait for review; only admins publish", async () => {
+  await seed();
+  ok(await write("sam", "posts/p1", post("sam")), "user submits a post");
+  no(await write("sam", "posts/p2", post("sam", { status: "published" })), "user publishes directly");
+  no(await write("sam", "posts/p3", post("ana")), "post as someone else");
+  no(await write("sam", "posts/p4", post("sam", { official: true })), "user marks post official");
+  no(await write("sam", "posts/p5", post("sam", { body: "too short" })), "body too short");
+  no(await write("sam", "posts/p6", post("sam", { title: "x".repeat(121) })), "title too long");
+  no(await write("sam", "posts/p7", post("sam", { sneaky: true })), "extra field");
+  no(await write(null, "posts/p8", post("sam")), "signed out");
+  ok(await write("mod", "posts/o1", post("mod", { status: "published", official: true, publishedAt: NOW })), "admin publishes an official post");
+});
+
+await test("who can read which posts", async () => {
+  await seed();
+  ok(await write("sam", "posts/p1", post("sam")), "pending post");
+  ok(await write("owner", "posts/p2", post("ana", { status: "published", publishedAt: NOW })), "published post");
+  ok(await get(null, "posts/p2"), "anyone reads a published post");
+  no(await get(null, "posts/p1"), "anyone reads a pending post");
+  no(await get("ana", "posts/p1"), "another user reads a pending post");
+  ok(await get("sam", "posts/p1"), "author reads own pending post");
+  ok(await get("mod", "posts/p1"), "admin reads a pending post");
+  ok(await list(null, "posts", ["status", "published"]), "anyone lists published posts");
+  no(await list(null, "posts"), "anyone lists every post");
+  no(await list(null, "posts", ["status", "pending"]), "anyone lists pending posts");
+  ok(await list("sam", "posts", ["authorUid", "sam"]), "author lists own posts");
+  ok(await list("mod", "posts", ["status", "pending"]), "admin lists the review queue");
+});
+
+await test("editing and deleting posts", async () => {
+  await seed();
+  ok(await write("sam", "posts/p1", post("sam")), "pending post");
+  ok(await write("sam", "posts/p1", { title: "Check it twice", status: "pending", updatedAt: NOW }, { update: true }), "author edits pending post");
+  no(await write("sam", "posts/p1", { status: "published" }, { update: true }), "author publishes own post");
+  no(await write("ana", "posts/p1", { title: "Hacked title" }, { update: true }), "someone else edits it");
+  ok(await write("mod", "posts/p1", { status: "published", publishedAt: NOW, updatedAt: NOW }, { update: true }), "admin approves");
+  no(await write("sam", "posts/p1", { title: "Changed after approval", status: "pending", updatedAt: NOW }, { update: true }), "author edits after publishing");
+  no(await write("mod", "posts/p1", { authorUid: "mod" }, { update: true }), "admin steals authorship");
+  ok(await write("mod", "posts/p1", { status: "rejected", note: "Please remove the phone number.", updatedAt: NOW }, { update: true }), "admin rejects with a note");
+  ok(await write("sam", "posts/p1", { body: body + " Fixed.", status: "pending", note: "", updatedAt: NOW }, { update: true }), "author fixes and resubmits");
+  no(await del("ana", "posts/p1"), "someone else deletes it");
+  ok(await del("sam", "posts/p1"), "author deletes own post");
+  ok(await write("sam", "posts/p2", post("sam")), "another post");
+  ok(await del("mod", "posts/p2"), "admin deletes any post");
+});
+
+await test("only admins control Kai; everyone can read his settings", async () => {
+  await seed();
+  const kai = { tips: ["Check before you trust!"], greeting: "Hi, I'm Kai!", announcement: "New lesson this week.", buddy: true, updatedAt: NOW, updatedBy: "mod" };
+  no(await write("sam", "settings/kai", kai), "user changes Kai");
+  no(await write(null, "settings/kai", kai), "signed out changes Kai");
+  ok(await write("mod", "settings/kai", kai), "admin changes Kai");
+  ok(await get(null, "settings/kai"), "anyone reads Kai's settings");
+  no(await write("mod", "settings/kai", { ...kai, tips: Array(13).fill("Too many lines") }, { update: true }), "too many lines");
+  no(await write("mod", "settings/kai", { ...kai, buddy: "yes" }, { update: true }), "wrong type");
+  no(await write("mod", "settings/other", kai), "a different settings document");
+});
+
+console.log(`all ${n} rule groups passed`);

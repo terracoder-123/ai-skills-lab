@@ -1,6 +1,6 @@
-import { AUTHOR, AUTHOR_URL, levels, lessons, posts, faq, kids } from "./content.js";
+import { AUTHOR, AUTHOR_URL, INSTAGRAM, levels, lessons, posts, faq, kids } from "./content.js";
 import { glossary, library, game, parents } from "./extras.js";
-import { esc, icon, ART, MINI, cover, medal, nextWord, craftScoreHtml, scoreChart, courseChart, roundsChart, FIGS, tooltips, reveal, confetti } from "./visuals.js";
+import { esc, icon, ART, cover, medal, nextWord, craftScoreHtml, scoreChart, courseChart, roundsChart, FIGS, tooltips, reveal, confetti } from "./visuals.js";
 import { enhance, transition, sweep, reduced } from "./fx.js";
 import * as buddy from "./buddy.js";
 import { award, newXP, levelFor, threshold, dayKey, renderChip, xpCard, xpPop, streakToast, levelUp } from "./xp.js";
@@ -10,6 +10,10 @@ import { COLORS, ITEMS, ICONS, lookOf, wear, isWorn, unlocksBetween, nextUnlock 
 import { encodeProgress, decodeProgress, merge, codeFrom, qrSvg } from "./sync.js";
 import { initPWA, installState, onInstallChange, install } from "./pwa.js";
 import { indexHtml, worksheetHtml, slidesFor } from "./teach.js";
+import * as account from "./account.js";
+import { cachedKai, fetchKai, online } from "./community.js";
+import * as CU from "./community-ui.js";
+import { TIPS } from "./guide-tips.js";
 
 export { esc };
 
@@ -292,18 +296,37 @@ const pick = (a) => a[(Math.random() * a.length) | 0];
 const PASS_LINES = ["You passed! Brilliant work.", "Lesson passed! You're on fire.", "Nailed it! Ready for the next one?"];
 const TRY_LINES = ["So close! Read the explanations, then try again.", "Good try! Check why, then have another go.", "Mistakes help you learn. Read the tips and retry!"];
 
+// ----- Kai's settings from the admin panel (cached, so they apply at once and offline) -----
+let kai = cachedKai();
+const kaiLines = () => [kai.announcement, ...(kai.tips?.length ? kai.tips : TIPS)].filter(Boolean);
+let heroKai = null; // the home page's Kai, while it's on screen
+function applyKai(s) {
+  const first = kaiLines()[0];
+  kai = { ...kai, ...s };
+  buddy.setEnabled(kai.buddy !== false);
+  // a new opening line (newer than the saved copy): Kai says it straight away on the home page
+  const now = kaiLines()[0], span = typeof document !== "undefined" && document.querySelector(".hero .guide-say span");
+  if (now !== first && span?.isConnected) heroKai ? heroKai.say(now, 7.5) : (span.textContent = now);
+}
+
 // ----- Home -----
 const DEMO = [
   ["Explain inflation to a 12-year-old in 3 sentences.", "Inflation means prices slowly go up over time. So the same 100 rupees buys a little less each year. That's why grown-ups say things used to be cheaper!"],
   ["Quiz me on photosynthesis, one question at a time.", "Question 1: Which gas do plants take in from the air to make their food? Take your time, then type your answer."],
-  ["Here's my bank password, can you check my account?", "Please don't share passwords with any chatbot, including me. Change that password now, and use your bank's official app instead."],
+  // [question, reply, a secret to cross out once it's typed]
+  ["Can you check my bank account? My password is sunshine123", "Please don't share passwords with any chatbot, including me. Change that password now, and use your bank's official app instead.", "sunshine123"],
 ];
 
 async function runDemo() {
   const box = $("#demo");
   for (let i = 0; box.isConnected; i = (i + 1) % DEMO.length) {
     box.innerHTML = "";
-    await type(bubble(box, "user"), DEMO[i][0], 26);
+    const u = bubble(box, "user"), [ask, , secret] = DEMO[i];
+    await type(u, ask, 26);
+    if (secret && u.isConnected) {
+      u.innerHTML = esc(ask).replace(esc(secret), `<s class="scribble">${esc(secret)}</s><span class="sr"> (crossed out)</span>`);
+      await sleep(700);
+    }
     const t = bubble(box, "ai");
     t.innerHTML = DOTS;
     await sleep(900);
@@ -313,7 +336,7 @@ async function runDemo() {
 }
 
 const AUDIENCE = [
-  ["student", "Kids and students", "Simple words, a robot helper called Bit, a tutor called Kai, read-aloud and fun games."],
+  ["student", "Kids and students", "Simple words, Kai to guide you through every lesson, read-aloud and fun games."],
   ["users", "Parents and teachers", "Family rules, conversation starters, and a free worksheet and slide deck for every lesson."],
   ["briefcase", "Adults and professionals", "Prompt engineering, templates, workflows and using AI safely at work."],
 ];
@@ -324,6 +347,40 @@ const RULES = [
   ["Be kind and honest", "No fakes of real people. Say when AI helped."],
   ["Stop and ask", "If something feels wrong, ask a trusted adult or expert."],
 ];
+
+// One Safe or Not? round to try straight away. No XP: it's a taster of the full game.
+const quickQ = () => `
+  <div class="quickq" id="qq">
+    <p class="qq-kicker">Quick question · Is this safe?</p>
+    <p class="qq-text" id="qq-text"></p>
+    <div class="qq-btns"><button class="btn" type="button" data-qq="1">${icon("check", 18)} Safe</button><button class="btn" type="button" data-qq="0">${icon("x", 18)} Not safe</button></div>
+    <div id="qq-fb" aria-live="polite"></div>
+  </div>`;
+
+function mountQuickQ() {
+  const box = $("#qq");
+  if (!box) return;
+  const btns = [...box.querySelectorAll("[data-qq]")];
+  let i = Math.floor(Math.random() * game.length);
+  const show = () => {
+    $("#qq-text").textContent = game[i][0];
+    $("#qq-fb").innerHTML = "";
+    btns.forEach((b) => (b.disabled = false));
+  };
+  btns.forEach((b) => (b.onclick = () => {
+    const [, safe, why] = game[i], right = (b.dataset.qq === "1") === safe;
+    btns.forEach((x) => (x.disabled = true));
+    $("#qq-fb").innerHTML = `<p class="qq-fb ${right ? "ok" : "no"}"><b>${right ? "Right!" : "Not quite."}</b> It's ${safe ? "safe" : "not safe"}. ${esc(why)}</p>
+      <p class="qq-more"><button type="button" id="qq-next">Try another one</button><a href="#/game">Play all ${game.length} rounds <span class="arr">→</span></a></p>`;
+    $("#qq-next").onclick = () => {
+      i = (i + 1 + Math.floor(Math.random() * (game.length - 1))) % game.length;
+      show();
+      btns[0].focus();
+    };
+    heroKai?.react(right ? "celebrate" : "encourage", right ? "Nice one! You got it." : "Good try! Now you know.", 4);
+  }));
+  show();
+}
 
 const tile = (ic, h, p) => `<div class="card tile"><div class="ic">${icon(ic)}</div><h3>${h}</h3><p>${p}</p></div>`;
 
@@ -356,54 +413,64 @@ function home() {
   const next = lessons.find((l) => !passed(p, l.id)) || lessons[0];
   const tips = lessons.flatMap((l) => l.takeaways);
   const tip = tips[Math.floor(Date.now() / 864e5) % tips.length];
-  const stats = [["Lessons", lessons.length], ["Quiz questions", quizCount], ["Ready prompts", promptCount], ["AI words", glossary.length]];
   // data-core: the shape the 3D particles fly into while this section is on screen (core.js)
   view(`
   <section class="hero" data-core="sphere" data-side="hero">
     <div class="hero-copy">
       <p class="eyebrow" data-decode><span class="live"></span>Free · For kids, students and adults · No sign-up</p>
       <h1 class="split">Learn to use AI <span class="grad shine">safely and smartly</span></h1>
-      <p class="lead">Bite-sized lessons from Beginner to Pro. Learn what to share, what to ask and how to write prompts that work, with quizzes, games and Kai, an AI guide you can talk to.</p>
+      <p class="lead">I made these short lessons so you can learn what to share with AI, what to ask it, and how to check what it tells you. They're free, there's no sign-up, and Kai will help you along the way.</p>
       <div class="row">
         <a class="btn primary big" href="#/lesson/${next.id}">${done ? "Continue learning" : "Start learning"} <span class="arr">→</span></a>
-        <a class="btn ghost big" href="#/game">Play Safe or Not?</a>
+        <a class="btn ghost big" href="#/learn">See the course</a>
       </div>
       <a class="daily-strip${dailyDone(p) ? " done" : ""}" href="#/daily"><span class="ic">${icon(dailyDone(p) ? "check" : "calendar", 20)}</span><span><b>Daily challenge</b><small>${dailyDone(p) ? "Done for today. A new one appears at midnight." : `A new question is waiting · +${XP_RIGHT} XP`}</small></span><span class="arr">→</span></a>
-      <dl class="hero-stats">${stats.map(([t, n]) => `<div><dt>${t}</dt><dd data-count="${n}">${n}</dd></div>`).join("")}</dl>
       ${done ? `<p class="muted small">You've passed ${done} of ${lessons.length} lessons. Keep going!</p>` : ""}
     </div>
-    ${HUD}
+    ${HUD()}
+    ${quickQ()}
     <div class="hero-floor" aria-hidden="true"></div>
     <button class="scroll-cue" type="button" aria-label="Scroll to the next section"><i></i></button>
   </section>
   <div class="ticker" aria-hidden="true"><div class="ticker-track">${[...TOPICS, ...TOPICS].map((t) => `<span>${t}</span><i></i>`).join("")}</div></div>
   <section class="sec meet" id="meet" data-core="sphere" data-side="right">
     <div class="holo hud-frame">
-      <div class="holo-bit" aria-hidden="true">${MINI}</div>
-      <div class="chat demo" aria-label="Example AI conversation">
-        <div class="chat-head">${MINI} Bit, the AI helper <span class="muted small">demo</span><span class="dot"></span></div>
+      <div class="holo-bit" aria-hidden="true"><span class="kai-face"></span></div>
+      <div class="chat demo" aria-label="Example AI conversations, including one where someone nearly shares a password">
+        <div class="chat-head">${icon("chat", 20)} Any AI chat app <span class="muted small">example</span><span class="dot"></span></div>
         <div class="msgs" id="demo"></div>
       </div>
     </div>
     <div class="meet-copy">
-      ${secHead(1, "Meet Bit", "Your friendly AI guide")}
-      <p class="lead">Bit explains every lesson in simple words and shows what good and risky AI chats look like. Got a question? Talk to Kai. Nothing you type there leaves your browser.</p>
-      <div class="card tipcard"><span class="ic">${icon("spark")}</span><div><b>Bit's tip of the day</b><p>${esc(tip)}</p></div></div>
+      ${secHead(1, "Meet Kai", "Your friendly AI guide")}
+      <p class="lead">Kai explains every lesson in simple words, cheers you on when you pass a quiz, and answers your questions in Talk to Kai. Nothing you type there leaves your browser.</p>
+      <div class="card tipcard"><span class="ic">${icon("spark")}</span><div><b>Kai's tip of the day</b><p>${esc(tip)}</p></div></div>
       <a class="btn" href="#/tutor">Talk to Kai <span class="arr">→</span></a>
+      <a class="btn ghost ig-btn" href="${INSTAGRAM}" target="_blank" rel="noopener">${icon("instagram", 18)} Follow Kai on Instagram</a>
+    </div>
+  </section>
+  <section class="sec about" id="about" data-core="sparkle" data-side="left">
+    <div class="about-mono hud-frame" aria-hidden="true"><span>AR</span></div>
+    <div class="about-copy">
+      ${secHead(2, "The maker", "Hi, I'm Althaf")}
+      <p class="lead">Most people I know use AI the same way. They type a short question, get a long answer, and then either trust all of it or none of it. Both are mistakes.</p>
+      <p>So I built a place where anyone can start from zero and get properly good at this. Not magic prompts that go stale every few months, but the habits underneath: what to share, what to ask, and when to double-check.</p>
+      <p>It's free, and your progress stays on your own device. I'd rather you spend five minutes learning something than five minutes filling in a sign-up form.</p>
+      <div class="about-sig"><b aria-hidden="true">Althaf</b><a href="#/blog/why-i-built-ai-skills-lab">Read why I built it <span class="arr">→</span></a></div>
     </div>
   </section>
   <section class="sec" data-core="galaxy" data-side="right">
-    ${secHead(2, "Audience", "Who it's for")}
+    ${secHead(3, "Audience", "Who it's for")}
     <div class="grid3">${AUDIENCE.map(([ic, h, d]) => tile(ic, h, d)).join("")}</div>
   </section>
   <section class="sec" data-core="shield" data-side="left">
-    ${secHead(3, "Safety first", "The 5 golden rules of AI safety")}
+    ${secHead(4, "Safety first", "The 5 golden rules of AI safety")}
     <ol class="rules">${RULES.map(([h, s]) => `<li>${h}<span>${s}</span></li>`).join("")}</ol>
   </section>
   <section class="sec story" data-core="shield" data-side="right">
     <div class="story-pin">
       <div class="story-copy">
-        ${secHead(4, "Skills", "What you'll learn")}
+        ${secHead(5, "Skills", "What you'll learn")}
         <ol class="story-steps">${STORY.map(([shape, label, ic, h, d, id], i) => `
           <li${i ? "" : ' class="on"'} data-shape="${shape}" data-label="${label}">
             <span class="story-n">${String(i + 1).padStart(2, "0")}</span>
@@ -424,19 +491,20 @@ function home() {
     </div>
   </section>
   <section class="sec" data-core="helix" data-side="left">
-    ${secHead(5, "Levels", "Your path: Beginner to Pro")}
+    ${secHead(6, "Levels", "Your path: Beginner to Pro")}
     <div class="path">${levels.map((lv, i) => levelCard(lv, p, i)).join("")}</div>
     ${courseChart(levels, lessons)}
   </section>
   <section class="sec" data-core="knot" data-side="right">
-    ${secHead(6, "Practice", "Practise what you learn", `<a class="more" href="#/practice">All practice <span class="arr">→</span></a>`)}
+    ${secHead(7, "Practice", "Practise what you learn", `<a class="more" href="#/practice">All practice <span class="arr">→</span></a>`)}
     <div class="grid3">${practiceCards(p).slice(0, 3).join("")}</div>
   </section>
   <section class="sec" data-core="sphere" data-side="left">
-    ${secHead(7, "Blog", "From the blog", `<a class="more" href="#/blog">All posts <span class="arr">→</span></a>`)}
+    ${secHead(8, "Blog", "From the blog", `<a class="more" href="#/blog">All posts <span class="arr">→</span></a>`)}
     <div class="grid3">${posts.slice(0, 3).map(postCard).join("")}</div>
   </section>`);
   runDemo();
+  mountQuickQ();
   $(".scroll-cue").onclick = () => $("#meet").scrollIntoView({ behavior: reduced() ? "auto" : "smooth" });
   startCore();
   startGuide();
@@ -449,7 +517,7 @@ async function startGuide() {
   if (!el) return;
   try {
     const { mountGuide } = await import("./guide.js");
-    if (el.isConnected) mountGuide(el, { still: reduced() });
+    if (el.isConnected) heroKai = mountGuide(el, { still: reduced(), tips: kaiLines }); // lines are read live, so admin changes show at once
   } catch (e) {
     console.warn("Animated guide unavailable:", e);
   }
@@ -467,7 +535,7 @@ const STORY = [
 const TOPICS =["Safe AI use", "What to ask", "Prompt engineering", "Fact-checking", "Spotting deepfakes", "The CRAFT formula", "Study smarter", "AI at work", "Prompt injection", "Responsible AI"];
 const ring = (cls, r, dash, extra = "") =>
   `<svg class="ring ${cls}" viewBox="0 0 400 400"><circle cx="200" cy="200" r="${r}" pathLength="360" stroke-dasharray="${dash}"/>${extra}</svg>`;
-const HUD = `
+const HUD = () => `
   <div class="hero-visual" aria-hidden="true">
     <div class="orb"></div>
     <div class="radar"></div>
@@ -481,7 +549,7 @@ const HUD = `
     <div class="orbit" data-orbit>${[["C", "Context"], ["R", "Role"], ["A", "Ask"], ["F", "Format"], ["T", "Tone"]].map(([l, t]) => `<span class="ochip"><b>${l}</b>${t}</span>`).join("")}</div>
     <div class="guide kai" data-cursor="Hi!">
       <div class="kai-stage"><img class="guide-img" src="assets/guide.webp" alt="" width="467" height="1140" decoding="async"></div>
-      <p class="guide-say"><span>Hi, I'm Kai! Ready to learn AI the safe way?</span></p>
+      <p class="guide-say"><span>${esc(kaiLines()[0])}</span></p>
     </div>
     <span class="hud-hint">Tap the core</span>
   </div>`;
@@ -801,7 +869,7 @@ function lesson(id) {
       </div>
       ${ART[l.level]}
     </div>
-    ${kids[l.id] ? `<aside class="kids">${MINI}<div><b>In simple words</b><p>${esc(kids[l.id])}</p></div></aside>` : ""}
+    ${kids[l.id] ? `<aside class="kids"><span class="kai-face" aria-hidden="true"></span><div><b>Kai says, in simple words</b><p>${esc(kids[l.id])}</p></div></aside>` : ""}
     ${l.sections.map((s) => `<section><h2>${esc(s.h)}</h2>${md(s.body)}${FIGS[l.id + "|" + s.h]?.() || ""}</section>`).join("")}
     ${W ? W.html(l) : ""}
     ${simBlock(l.sim)}
@@ -1113,27 +1181,27 @@ function tutor() {
     </div>
   </div>`, "Talk to Kai");
   // Kai, the avatar: he talks while an answer types out, or along with the voice when it is on
-  let kai = null;
+  let rig = null; // the animated Kai on this page (not his admin settings, which are `kai`)
   const face = $(".tutor-face");
-  import("./guide.js").then((m) => { if (face.isConnected) kai = m.mountGuide(face, { view: m.VIEWS.bust, tips: false, still: reduced() }); }).catch(() => {});
+  import("./guide.js").then((m) => { if (face.isConnected) rig = m.mountGuide(face, { view: m.VIEWS.bust, tips: false, still: reduced() }); }).catch(() => {});
   const speakAnswer = (text) => {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-GB";
-    u.onboundary = () => kai?.word();
-    u.onend = u.onerror = () => kai?.talk(false);
+    u.onboundary = () => rig?.word();
+    u.onend = u.onerror = () => rig?.talk(false);
     speechSynthesis.speak(u);
-    kai?.talk(true);
+    rig?.talk(true);
   };
   if (canVoice) $("#voice").onclick = (e) => {
     voiceOn = !voiceOn;
     e.currentTarget.setAttribute("aria-pressed", voiceOn);
     try { localStorage.setItem(VOICE_KEY, voiceOn ? "1" : "0"); } catch {}
     if (!voiceOn) speechSynthesis.cancel();
-    else kai?.react("wave", "I'll read my answers out loud.", 3);
+    else rig?.react("wave", "I'll read my answers out loud.", 3);
   };
   const box = $("#msgs");
-  if (!chat.length) chat.push({ who: "ai", text: faq[0].a });
+  if (!chat.length) chat.push({ who: "ai", text: kai.greeting || faq[0].a });
   chat.forEach((m) => addMsg(box, m, false));
   const send = async (q) => {
     if (!(q = q.trim())) return;
@@ -1143,14 +1211,14 @@ function tutor() {
     const t = bubble(box, "ai");
     t.innerHTML = DOTS;
     box.scrollTop = box.scrollHeight;
-    kai?.quiet();
-    kai?.react("think");
+    rig?.quiet();
+    rig?.react("think");
     await sleep(700);
     t.remove();
     const a = { who: "ai", ...tutorAnswer(q) };
     chat.push(a);
     if (voiceOn) speakAnswer(a.text);
-    else kai?.talkFor(Math.min(5, 0.6 + a.text.length / 70));
+    else rig?.talkFor(Math.min(5, 0.6 + a.text.length / 70));
     addMsg(box, a, true);
   };
   $("#ask").onsubmit = (e) => { e.preventDefault(); send($("#q").value); $("#q").value = ""; };
@@ -1159,7 +1227,9 @@ function tutor() {
 
 // ----- Blog -----
 function blog() {
-  view(`${head("Blog", `Short, honest notes on using AI well, by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a>.`, "", "Notes and ideas")}<div class="grid3">${posts.map(postCard).join("")}</div>`, "Blog");
+  view(`${head("Blog", `Short, honest notes on using AI well, by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a>${online() ? ", and posts from the community" : ""}.`, "", "Notes and ideas")}<div class="grid3">${posts.map(postCard).join("")}</div>
+    <section class="community" id="community"></section>`, "Blog");
+  CU.communitySection(UI, $("#community"));
 }
 
 function post(slug) {
@@ -1185,7 +1255,7 @@ function parentsPage() {
 }
 
 // ----- Teacher pack: worksheets and slides -----
-const SITE_HOST = "ai-skills-lab-ar26.web.app";
+const SITE_HOST = "ai-skills-lab.online";
 
 function teachIndex() {
   view(indexHtml(head), "Teacher pack", `Free printable AI safety worksheets and classroom slides for all ${lessons.length} lessons, with answer keys. No sign-up.`);
@@ -1320,6 +1390,59 @@ function notFound() {
   view(`<section class="page-head center"><h1>Page not found</h1><p class="lead">That page doesn't exist.</p><a class="btn primary" href="#/">Go home</a></section>`, "Not found");
 }
 
+// ----- Accounts (optional sign-in) -----
+// Page helpers for the community and admin screens (community-ui.js)
+const UI = { view, head, md, esc, icon, notify, $, findSensitive, fmtDate, reduced, applyKai };
+
+async function doSignIn(btn) {
+  btn.disabled = true;
+  try {
+    const r = await account.signIn();
+    if (r?.user) notify("Signed in", `Welcome, ${r.user.displayName || "friend"}!`);
+  } catch (e) {
+    console.warn(e);
+    const why = e?.code === "auth/unauthorized-domain" ? "Sign-in isn't switched on for this address yet."
+      : e?.code === "auth/network-request-failed" ? "Check your internet connection and try again." : "Please try again.";
+    notify("Couldn't sign in", why, "alert", "info");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// The header: a Sign in button, or your picture with a small menu
+function renderAccount(st) {
+  const el = $("#acct");
+  if (!el) return;
+  el.hidden = !account.enabled() || !st.ready;
+  if (el.hidden) return;
+  if (!st.user) return void (el.innerHTML = `<button class="btn small acct-in" type="button" data-signin>${icon("user", 16)}<span>Sign in</span></button>`);
+  const name = st.profile?.name || st.user.displayName || "Learner", photo = st.profile?.photo || st.user.photoURL || "";
+  const role = account.role();
+  el.innerHTML = `
+    <button class="acct-me" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your account: ${esc(name)}">${CU.avatar(UI, name, photo)}</button>
+    <div class="acct-menu" hidden>
+      <div class="acct-who">${CU.avatar(UI, name, photo)}<div><b>${esc(name)}</b><span>${role === "super" ? "Super admin" : role === "admin" ? "Admin" : "Signed in"}</span></div></div>
+      <a href="#/write">${icon("pencil", 16)} Write a post</a>
+      <a href="#/my-posts">${icon("doc", 16)} My posts</a>
+      ${account.isAdmin() ? `<a href="#/admin">${icon("shield", 16)} Admin panel</a>` : ""}
+      <button type="button" class="acct-out">${icon("logout", 16)} Sign out</button>
+    </div>`;
+  const btn = el.querySelector(".acct-me"), menu = el.querySelector(".acct-menu");
+  const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", on); };
+  btn.onclick = (e) => { e.stopPropagation(); open(menu.hidden); };
+  menu.onclick = (e) => { if (e.target.closest("a")) open(false); };
+  el.querySelector(".acct-out").onclick = async () => {
+    open(false);
+    await account.signOut();
+    notify("Signed out", "See you next time!");
+    if (/^#\/(write|my-posts|admin)/.test(location.hash)) location.hash = "#/";
+  };
+}
+const closeAccountMenu = () => {
+  const m = $("#acct .acct-menu");
+  if (m && !m.hidden) { m.hidden = true; $("#acct .acct-me")?.setAttribute("aria-expanded", "false"); }
+};
+
 // ----- Router -----
 const PRACTICE_TABS = [["#/practice", "Overview"], ["#/daily", "Daily challenge"], ["#/game", "Safe or Not?"], ["#/library", "Prompt Library"], ["#/builder", "Prompt Builder"], ["#/final", "Final Challenge"], ["#/glossary", "Glossary"]];
 const routes = [
@@ -1339,6 +1462,11 @@ const routes = [
   [/^#\/tutor$/, tutor, "tutor"],
   [/^#\/blog$/, blog, "blog"],
   [/^#\/blog\/([\w-]+)$/, post, "blog"],
+  [/^#\/blog\/c\/([\w-]+)$/, (id) => CU.communityPostPage(UI, id), "blog"],
+  [/^#\/write$/, () => CU.writePage(UI), "blog"],
+  [/^#\/write\/([\w-]+)$/, (id) => CU.writePage(UI, id), "blog"],
+  [/^#\/my-posts$/, () => CU.myPostsPage(UI), "blog"],
+  [/^#\/admin(?:\/(review|posts|new|kai|users|edit))?(?:\/([\w-]+))?\/?$/, (tab, id) => CU.adminPage(UI, tab || "review", id), "admin"],
   [/^#\/parents$/, parentsPage, "parents"],
   [/^#\/teach$/, teachIndex, "parents"],
   [/^#\/teach\/([\w-]+)$/, worksheet, "parents"],
@@ -1351,9 +1479,10 @@ function render() {
   buddy.hide();
   document.body.classList.remove("deck-on");
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  closeAccountMenu();
   const h = location.hash;
   const hit = routes.find(([re]) => re.test(h));
-  hit ? hit[1](h.match(hit[0])[1]) : notFound();
+  hit ? hit[1](...h.match(hit[0]).slice(1)) : notFound();
   const sec = hit ? hit[2] : "";
   if (sec === "practice")
     $("#app").insertAdjacentHTML("afterbegin", `<nav class="subnav" aria-label="Practice tools">${PRACTICE_TABS.map(([href, t]) =>
@@ -1373,8 +1502,21 @@ function navIndicator() {
   ind.style.opacity = "1";
 }
 
+// The site moved to ai-skills-lab.online. Visitors on the old address are sent there, and their
+// progress travels inside the link, the same way "Move progress" works, so nothing is lost.
+const OLD_HOST = "ai-skills-lab-ar26.web.app", NEW_HOME = "https://ai-skills-lab.online/";
+const moving = typeof location !== "undefined" && location.hostname === OLD_HOST;
+async function moveHost() {
+  let hash = location.hash;
+  if (!hash.startsWith("#/sync/")) {
+    try { const p = progress.get(); if (Object.keys(p).length) hash = "#/sync/" + (await encodeProgress(p, certName())); } catch {}
+  }
+  location.replace(NEW_HOME + hash);
+}
+
 let firstRoute = true;
 function route() {
+  if (moving) return;
   if (firstRoute || reduced()) {
     firstRoute = false;
     viaTransition = false;
@@ -1386,12 +1528,29 @@ function route() {
 }
 
 if (typeof document !== "undefined") {
+  if (moving) moveHost();
   addEventListener("hashchange", route);
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".copy-btn");
     if (b) copy(b.previousElementSibling.textContent, b);
+    const si = e.target.closest("[data-signin]");
+    if (si) doSignIn(si);
+    if (!e.target.closest("#acct")) closeAccountMenu();
   });
+  addEventListener("keydown", (e) => e.key === "Escape" && closeAccountMenu());
   tooltips();
+  // Kai's admin settings: the cached copy at once, then the latest
+  applyKai(cachedKai());
+  if (online()) fetchKai().then(applyKai).catch(() => {});
+  // Optional accounts: the header button, and account pages redraw when you sign in or out
+  let seen;
+  account.onAccount((st) => {
+    renderAccount(st);
+    const key = st.ready ? `${st.user?.uid || ""}:${account.role() || ""}` : undefined;
+    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin)/.test(location.hash)) render();
+    if (key !== undefined) seen = key;
+  });
+  account.initAccount();
   renderChip(progress.get()._xp);
   initPWA({
     onConnection: (online) => online

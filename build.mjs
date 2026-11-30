@@ -3,12 +3,12 @@
 // ponytail: pages for deleted lessons/posts are not removed; delete their folders by hand if that ever happens.
 import { writeFileSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { AUTHOR, AUTHOR_URL, levels, lessons, posts, kids } from "./docs/content.js";
-import { glossary, parents } from "./docs/extras.js";
+import { AUTHOR, AUTHOR_URL, INSTAGRAM, levels, lessons, posts, kids } from "./docs/content.js";
+import { glossary, parents, library } from "./docs/extras.js";
 import { esc, md, simBlock } from "./docs/app.js";
-import { ART, MINI, FIGS, cover } from "./docs/visuals.js";
+import { ART, KAI_FACE, FIGS, cover } from "./docs/visuals.js";
 
-export const BASE = "https://ai-skills-lab-ar26.web.app"; // canonical host (GitHub Pages is a mirror)
+export const BASE = "https://ai-skills-lab.online"; // canonical host (ai-skills-lab-ar26.web.app and GitHub Pages are mirrors)
 const DOCS = new URL("./docs/", import.meta.url);
 const today = new Date().toISOString().slice(0, 10);
 const SITE = "AI Skills Lab";
@@ -27,8 +27,9 @@ function footer(pre) {
     <div class="wrap">
       ${lessonLinks(pre)}
       <nav class="foot-links" aria-label="Footer">
-        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}#/library">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/blog">Blog</a>
+        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}prompts/">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/blog">Blog</a>
       </nav>
+      <a class="social-ig" href="${INSTAGRAM}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg><span>Follow Kai on Instagram <b>@kai_ai_tutor</b></span></a>
       <p class="muted small">Free to use. Lessons are general guidance, not professional advice.</p>
     </div>
     <div class="credit"><div class="wrap">© 2026 AI Skills Lab <span aria-hidden="true">·</span> Designed and developed by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a></div></div>
@@ -55,6 +56,7 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <meta name="description" content="${esc(desc)}">
   <meta name="author" content="${AUTHOR}">
   <link rel="canonical" href="${url}">
+  <script>if(location.hostname==="ai-skills-lab-ar26.web.app")location.replace("${BASE}"+location.pathname+location.hash)</script>
   <meta property="og:type" content="${type}">
   <meta property="og:site_name" content="${SITE}">
   <meta property="og:title" content="${esc(title)}">
@@ -123,7 +125,7 @@ for (const [i, l] of lessons.entries()) {
         </div>
         ${ART[l.level]}
       </div>
-      ${kids[l.id] ? `<aside class="kids">${MINI}<div><b>In simple words</b><p>${esc(kids[l.id])}</p></div></aside>` : ""}
+      ${kids[l.id] ? `<aside class="kids">${KAI_FACE}<div><b>Kai says, in simple words</b><p>${esc(kids[l.id])}</p></div></aside>` : ""}
       ${l.sections.map((s) => `<section><h2>${esc(s.h)}</h2>${md(s.body)}${FIGS[l.id + "|" + s.h]?.() || ""}</section>`).join("")}
       ${simBlock(l.sim)}
       <aside class="callout"><strong>Key takeaways</strong><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></aside>
@@ -171,6 +173,20 @@ urls.push(page({
     <dl class="gloss">${glossary.map(([t, d]) => `<div class="card" id="${slug(t)}"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`,
 }));
 
+// Prompt library: every prompt on one crawlable page
+const promptTotal = library.reduce((n, c) => n + c.items.length, 0);
+urls.push(page({
+  path: "prompts/",
+  title: "Free AI prompt library: copy-ready prompts for study, writing and work",
+  desc: `${promptTotal} free, copy-ready AI prompts for students, parents, teachers and professionals, for study, writing, work, research, creativity and family. Fill in the [BRACKETS] and paste into any AI chatbot.`,
+  schema: [{ "@type": "CollectionPage", name: "AI Skills Lab prompt library", description: `${promptTotal} free, copy-ready AI prompts with [BRACKETS] to fill in.`, url: `${BASE}/prompts/`, inLanguage: "en", isPartOf: { "@type": "WebSite", name: SITE, url: `${BASE}/` }, hasPart: library.flatMap((c) => c.items.map(([t, p]) => ({ "@type": "CreativeWork", name: t, text: p, genre: c.cat }))) }],
+  body: (pre) => `
+    <section class="page-head with-art"><div><p class="eyebrow" data-decode>Copy · Fill · Paste</p><h1 class="split">Prompt Library</h1><p class="lead">${promptTotal} ready-made prompts for study, writing, work, research, creativity and family. Copy one, replace the [BRACKETS] with your own details, and paste it into any AI tool.</p><a class="btn primary" href="${pre}#/library">Open the interactive library</a></div><div class="head-art">${ART.practice}</div></section>
+    <aside class="callout"><strong>Safety reminder</strong><p>Never put passwords, ID numbers or other people's private details into the brackets.</p></aside>
+    ${library.map((c) => `<h2>${esc(c.cat)}</h2><div class="grid3">${c.items.map(([t, p]) => `<div class="card lib-card"><h3>${esc(t)}</h3><div class="prompt-box"><pre>${esc(p)}</pre></div></div>`).join("")}</div>`).join("")}
+    <aside class="callout try"><strong>Want to write your own?</strong><p>The free course teaches the CRAFT formula, so your prompts work first time.</p><a class="btn small" href="${pre}lesson/craft/">Learn the CRAFT formula</a></aside>`,
+}));
+
 // Parents & teachers
 urls.push(page({
   path: "parents/",
@@ -195,6 +211,7 @@ writeFileSync(new URL("robots.txt", DOCS), `User-agent: *\nAllow: /\n\nSitemap: 
 const mins = lessons.reduce((n, l) => n + l.mins, 0);
 const homeSchema = [
   { "@type": "WebSite", name: SITE, url: `${BASE}/`, inLanguage: "en" },
+  { "@type": "Organization", name: SITE, url: `${BASE}/`, logo: `${BASE}/assets/icon-512.png`, sameAs: [INSTAGRAM] },
   { "@type": "Course", name: COURSE, description: "Free course on using AI safely and writing better prompts, from Beginner to Pro, with quizzes, games and a prompt library.", url: `${BASE}/`, provider: { "@type": "Person", name: AUTHOR, url: AUTHOR_URL }, inLanguage: "en", isAccessibleForFree: true, educationalLevel: "Beginner to advanced", offers: { "@type": "Offer", price: 0, priceCurrency: "USD", category: "Free" }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: `PT${mins}M` }, hasPart: lessons.map((l) => ({ "@type": "LearningResource", name: l.title, url: `${BASE}/lesson/${l.id}/` })) },
 ];
 const swap = (html, name, inner) => html.replace(new RegExp(`(<!--${name}-->)[\\s\\S]*?(<!--/${name}-->)`), `$1${inner}$2`);
@@ -208,7 +225,7 @@ writeFileSync(new URL("index.html", DOCS), index);
 // Other pages are saved the first time they're visited. App icons aren't needed offline.
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(new URL(e.name + "/", dir)) : [new URL(e.name, dir).href.slice(DOCS.href.length)]));
 export const SHELL = walk(DOCS)
-  .filter((p) => /\.(js|css|webp|png|webmanifest)$/.test(p) && !/(^|\/)(sw\.js|og-image\.png|icon-[\w-]+\.png|apple-touch-icon\.png)$/.test(p))
+  .filter((p) => /\.(js|css|webp|png|webmanifest)$/.test(p) && !/(^|\/)(sw\.js|og-image\.png|icon-[\w-]+\.png|apple-touch-icon\.png)$/.test(p) && !p.startsWith("vendor/firebase/")) // sign-in needs the internet anyway
   .sort();
 const hash = createHash("sha256");
 for (const p of ["index.html", ...SHELL]) hash.update(p).update(readFileSync(new URL(p, DOCS)));

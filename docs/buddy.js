@@ -4,7 +4,10 @@
 import { reduced } from "./fx.js";
 import { icon } from "./visuals.js";
 
-let el = null, kai = null, ready = null, hideT = 0, talking = false;
+let el = null, kai = null, ready = null, hideT = 0, talking = false, on = true;
+
+// Admins can switch Kai's corner pop-ups off in the admin panel
+export const setEnabled = (v) => { on = v; if (!v) hide(); };
 
 function ensure() {
   if (el?.isConnected) return;
@@ -37,6 +40,7 @@ function stillSay(text) {
 
 // kind: celebrate | encourage | cheer | think | wave
 export async function react(kind, text, secs = 4.5) {
+  if (!on) return;
   ensure();
   show();
   await ready;
@@ -45,10 +49,11 @@ export async function react(kind, text, secs = 4.5) {
 }
 
 // Read-aloud: Kai stays in the corner and moves his mouth while the speech plays
-export async function talkAlong(on, text) {
+export async function talkAlong(start, text) {
+  if (!on && start) return;
   ensure();
-  talking = on;
-  if (on) {
+  talking = start;
+  if (start) {
     show();
     await ready;
     if (text) kai ? kai.say(text, 3.5) : stillSay(text);

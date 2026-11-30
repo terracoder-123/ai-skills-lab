@@ -1,0 +1,343 @@
+// Screens for signing in, community blog posts and the admin panel. app.js passes in its page helpers
+// as `ui` ({ view, head, md, esc, icon, notify, $, findSensitive, fmtDate, reduced }).
+import * as A from "./account.js";
+import * as C from "./community.js";
+
+const STATUS = { pending: ["Waiting for review", "wait"], published: ["Published", "ok"], rejected: ["Not approved", "no"] };
+const badge = (s) => `<span class="badge st-${(STATUS[s] || STATUS.pending)[1]}">${(STATUS[s] || STATUS.pending)[0]}</span>`;
+const when = (ui, t) => (t ? ui.fmtDate(new Date(t)) : "just now");
+const excerpt = (body) => body.replace(/^## /gm, "").replace(/\*\*/g, "").replace(/^- /gm, "").replace(/\s+/g, " ").trim().slice(0, 140);
+export const avatar = (ui, name, photo, cls = "") => photo
+  ? `<img class="av ${cls}" src="${ui.esc(photo)}" alt="" referrerpolicy="no-referrer" loading="lazy" width="36" height="36">`
+  : `<span class="av ${cls}" aria-hidden="true">${ui.esc(((name || "?").trim()[0] || "?").toUpperCase())}</span>`;
+const failed = (e) => (e?.code === "permission-denied" ? "You don't have permission to do that." : e?.code === "unavailable" || !navigator.onLine ? "You seem to be offline. Try again when you're connected." : "Something went wrong. Please try again.");
+const loading = (ui, title) => ui.view(`${ui.head(title, "Loading...", "", "Community")}<p class="muted">One moment...</p>`, title);
+
+export function signInCard(ui, title, text) {
+  return `<section class="card signin-card">
+    <span class="sync-ic">${ui.icon("user", 26)}</span>
+    <div>
+      <h2>${title}</h2><p>${text}</p>
+      <button class="btn primary" type="button" data-signin>${ui.icon("user", 16)} Sign in with Google</button>
+      <p class="small muted">Signing in is optional: the course works without it. We keep only your name and profile picture from Google.</p>
+    </div>
+  </section>`;
+}
+
+// Shown until accounts are switched on, and while a returning session is restored
+function gate(ui, title, lead, signInText) {
+  const st = A.current();
+  if (!A.enabled()) return void ui.view(`${ui.head(title, "Accounts are coming soon. Check back shortly!", "", "Community")}`, title);
+  if (!st.ready) return void loading(ui, title);
+  if (!st.user) return void ui.view(`${ui.head(title, lead, "", "Community")}${signInCard(ui, "Sign in to continue", signInText)}`, title);
+  return st;
+}
+
+// ---------- the editor (people's posts, official posts, admin edits) ----------
+const GUIDE = `<aside class="callout"><strong>Before you post</strong><ul>
+  <li>An admin reads every post before it appears on the blog.</li>
+  <li>Keep it kind, honest and about using AI well.</li>
+  <li>Never include personal details, yours or anyone else's: addresses, phone numbers, school names or passwords.</li>
+  <li>Write in your own words. If AI helped, say so!</li></ul></aside>`;
+
+function editorHtml(ui, { title = "", body = "", submit, cancel, extra = "" }) {
+  return `
+  <form class="card editor" id="ed" novalidate>
+    <label class="field"><span>Title</span><input class="input" name="title" maxlength="${C.LIMITS.title[1]}" value="${ui.esc(title)}" placeholder="e.g. How I check AI answers before I trust them" autocomplete="off"></label>
+    <div class="ed-tabs" role="tablist">
+      <button type="button" class="chip on" data-tab="write" role="tab" aria-selected="true">Write</button>
+      <button type="button" class="chip" data-tab="preview" role="tab" aria-selected="false">Preview</button>
+      <span class="small muted ed-count" id="ed-count"></span>
+    </div>
+    <label class="field ed-write"><span class="sr">Your post</span><textarea name="body" rows="14" maxlength="${C.LIMITS.body[1]}" placeholder="Write your post here...">${ui.esc(body)}</textarea></label>
+    <div class="ed-preview lesson" id="ed-prev" hidden></div>
+    <p class="small muted ed-help">Blank line: new paragraph · <code>- </code> starts a list · <code>## </code> makes a heading · <code>**bold**</code></p>
+    ${extra}
+    <div id="ed-msg" role="status"></div>
+    <div class="row"><button class="btn primary" type="submit">${submit}</button><a class="btn" href="${cancel}">Cancel</a></div>
+  </form>`;
+}
+
+function bindEditor(ui, onSubmit) {
+  const f = ui.$("#ed"), msg = ui.$("#ed-msg"), prev = ui.$("#ed-prev");
+  const val = () => ({ title: f.elements.title.value, body: f.elements.body.value });
+  const count = () => (ui.$("#ed-count").textContent = `${f.elements.body.value.trim().length.toLocaleString("en")} / ${C.LIMITS.body[1].toLocaleString("en")}`);
+  f.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => {
+    const p = b.dataset.tab === "preview";
+    f.querySelectorAll("[data-tab]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
+    f.querySelector(".ed-write").hidden = p;
+    prev.hidden = !p;
+    if (p) prev.innerHTML = `<h1>${ui.esc(val().title.trim() || "Your title")}</h1>${ui.md(val().body || "Nothing to preview yet.")}`;
+  }));
+  f.elements.body.oninput = count;
+  count();
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const v = val(), problems = C.checkPost(v), secret = ui.findSensitive(v.title + "\n" + v.body);
+    if (secret.length) problems.push(`This looks like it contains ${secret.join(" and ")}. Please remove personal details first.`);
+    if (problems.length) return void (msg.innerHTML = `<div class="warn">${ui.icon("alert", 18)}<span>${problems.map(ui.esc).join("<br>")}</span></div>`);
+    const btn = f.querySelector('[type="submit"]'), label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+    msg.innerHTML = "";
+    try {
+      await onSubmit(v);
+    } catch (err) {
+      console.warn(err);
+      msg.innerHTML = `<div class="warn">${ui.icon("alert", 18)}<span>${failed(err)}</span></div>`;
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  };
+}
+
+// ---------- people's side ----------
+export async function writePage(ui, id) {
+  const title = id ? "Edit your post" : "Write a post";
+  const st = gate(ui, title, "Share what you've learned about using AI well. Posts appear on the blog once an admin approves them.", "Sign in with Google to write for the AI Skills Lab blog.");
+  if (!st) return;
+  let post = null;
+  if (id) {
+    post = await C.getPost(id).catch(() => null);
+    if (!post || post.authorUid !== st.user.uid || post.status === "published")
+      return void ui.view(`${ui.head(title, "This post can't be edited. Published posts can only be changed by an admin.", "", "Community")}<a class="btn" href="#/my-posts">My posts</a>`, title);
+  }
+  ui.view(`${ui.head(title, "Share what you've learned about using AI well. Posts appear on the blog once an admin approves them.", "", "Community")}
+    <div class="write-wrap">${editorHtml(ui, { title: post?.title, body: post?.body, submit: id ? "Save and send for review" : "Send for review", cancel: "#/my-posts" })}${GUIDE}</div>`, title);
+  bindEditor(ui, async (v) => {
+    id ? await C.updateMyPost(id, v) : await C.submitPost(v);
+    ui.notify("Sent for review", "An admin will read your post soon. Thanks for writing!");
+    location.hash = "#/my-posts";
+  });
+}
+
+export async function myPostsPage(ui) {
+  const st = gate(ui, "My posts", "Your blog posts and where they're up to.", "Sign in with Google to see the posts you've written.");
+  if (!st) return;
+  loading(ui, "My posts");
+  let posts;
+  try { posts = await C.myPosts(); } catch (e) {
+    return void ui.view(`${ui.head("My posts", failed(e), "", "Community")}`, "My posts");
+  }
+  if (location.hash !== "#/my-posts") return;
+  ui.view(`${ui.head("My posts", "Your blog posts and where they're up to. Posts appear on the blog once an admin approves them.", "", "Community")}
+    <p><a class="btn primary" href="#/write">${ui.icon("pencil", 16)} Write a new post</a></p>
+    ${posts.length ? `<div class="mine">${posts.map((p) => `
+      <article class="card mine-row">
+        <div class="mine-main">
+          <h3>${ui.esc(p.title)}</h3>
+          <p class="small muted">${badge(p.status)} <span>${p.status === "published" ? "Published" : "Updated"} ${when(ui, p.status === "published" ? p.publishedAt : p.updatedAt || p.createdAt)}</span></p>
+          ${p.status === "rejected" && p.note ? `<p class="mine-note"><b>Note from the admin:</b> ${ui.esc(p.note)}</p>` : ""}
+        </div>
+        <div class="row">${p.status === "published" ? `<a class="btn small" href="#/blog/c/${p.id}">View</a>` : `<a class="btn small" href="#/write/${p.id}">Edit</a>`}<button class="btn small ghost" type="button" data-del="${p.id}">Delete</button></div>
+      </article>`).join("")}</div>` : `<p class="muted">You haven't written any posts yet.</p>`}`, "My posts");
+  document.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => {
+    if (!confirm("Delete this post? This can't be undone.")) return;
+    try { await C.deletePost(b.dataset.del); ui.notify("Post deleted", "It's gone for good."); myPostsPage(ui); }
+    catch (e) { ui.notify("Couldn't delete", failed(e), "alert", "info"); }
+  }));
+}
+
+// Community posts on the Blog page (filled in after the page shows)
+export async function communitySection(ui, el) {
+  if (!el || !C.online()) return;
+  let posts = [];
+  try { posts = await C.publishedPosts(); } catch (e) { console.warn(e); }
+  if (!el.isConnected) return;
+  const write = A.enabled() ? `<a class="card post-card c-write" href="#/write"><div class="pc-body"><span class="meta">Community</span><h3>Write for the blog</h3><p>Share what you've learned about using AI safely and well. Sign in with Google, and an admin will review your post.</p><span class="btn small">${ui.icon("pencil", 16)} Write a post</span></div></a>` : "";
+  el.innerHTML = `<h2>From the community</h2>
+    <div class="grid3">${posts.map((p) => `
+      <a class="card post-card c-post" href="#/blog/c/${p.id}"><div class="pc-body">
+        <span class="meta">${when(ui, p.publishedAt)} · ${p.official ? "From the team" : "Community post"}</span>
+        <h3>${ui.esc(p.title)}</h3><p>${ui.esc(excerpt(p.body))}...</p>
+        <span class="c-by">${avatar(ui, p.authorName, p.authorPhoto, "sm")}${ui.esc(p.authorName)}</span>
+      </div></a>`).join("")}${write}</div>
+    ${posts.length ? "" : `<p class="muted small">No community posts yet. Yours could be the first!</p>`}`;
+}
+
+export async function communityPostPage(ui, id) {
+  ui.view(`<article class="post"><p class="crumb"><a href="#/blog">← All posts</a></p><p class="muted">Loading...</p></article>`, "Blog");
+  const p = await C.publishedPost(id).catch(() => null);
+  if (location.hash !== `#/blog/c/${id}`) return;
+  if (!p) return void ui.view(`<section class="page-head center"><h1>Post not found</h1><p class="lead">This post isn't available. It may have been removed.</p><a class="btn primary" href="#/blog">Back to the blog</a></section>`, "Not found");
+  ui.view(`
+  <article class="post">
+    <p class="crumb"><a href="#/blog">← All posts</a> <span class="tag">${p.official ? "From the team" : "Community post"}</span></p>
+    <h1>${ui.esc(p.title)}</h1>
+    <div class="byline">${avatar(ui, p.authorName, p.authorPhoto)}<span>By ${ui.esc(p.authorName)} · ${when(ui, p.publishedAt)}</span></div>
+    ${ui.md(p.body)}
+    <aside class="callout try"><strong>Want to write for the blog?</strong><p>Share what you've learned about using AI well. An admin reviews every post.</p><a class="btn small" href="#/write">Write a post</a></aside>
+  </article>`, p.title, excerpt(p.body));
+}
+
+// ---------- admin panel ----------
+const TABS = [["review", "Review"], ["posts", "Posts"], ["new", "New post"], ["kai", "Control Kai"], ["users", "Users", true]];
+
+export async function adminPage(ui, tab = "review", arg) {
+  const st = gate(ui, "Admin panel", "For admins only.", "Sign in with your admin account to open the admin panel.");
+  if (!st) return;
+  if (!A.isAdmin()) {
+    // they may have been made an admin since they signed in
+    const before = A.role();
+    await A.refreshProfile().catch(() => {});
+    if (A.role() !== before) return; // the page redraws itself for the new role
+    if (!A.isAdmin()) return void ui.view(`${ui.head("Admin panel", "Your account doesn't have admin access. Ask the super admin if you need it.", "", "Admin")}`, "Admin panel");
+  }
+  if (tab === "users" && !A.isSuper()) tab = "review";
+  const sup = A.isSuper();
+  const nav = `<nav class="subnav admin-tabs" aria-label="Admin">${TABS.filter(([, , s]) => !s || sup).map(([k, t]) => `<a href="#/admin/${k}"${k === tab || (tab === "edit" && k === "posts") ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
+  const page = (inner, lead) => ui.view(`${nav}${ui.head("Admin panel", lead, "", sup ? "Super admin" : "Admin")}${inner}`, "Admin panel");
+  const P = { review, posts, new: newPost, edit, kai, users }[tab] || review;
+  return P(ui, page, arg);
+}
+
+const row = (ui, p, actions) => `
+  <article class="card adm-post" data-id="${p.id}">
+    <div class="adm-head">
+      ${avatar(ui, p.authorName, p.authorPhoto)}
+      <div><h3>${ui.esc(p.title)}</h3><p class="small muted">${ui.esc(p.authorName)} · ${badge(p.status)}${p.official ? ' <span class="badge">Official</span>' : ""} · ${when(ui, p.updatedAt || p.createdAt)}</p></div>
+    </div>
+    <details class="adm-body"><summary>Read the post</summary><div class="lesson">${ui.md(p.body)}</div></details>
+    ${p.note ? `<p class="mine-note"><b>Note:</b> ${ui.esc(p.note)}</p>` : ""}
+    <div class="row adm-act">${actions}</div>
+  </article>`;
+
+async function review(ui, page) {
+  page(`<p class="muted">Loading the review queue...</p>`, "Posts waiting for review. Approve them to publish, or send them back with a note.");
+  let list;
+  try { list = await C.postsByStatus("pending"); } catch (e) { return void page(`<p class="warn">${failed(e)}</p>`, "Posts waiting for review."); }
+  if (location.hash.replace(/\/$/, "") !== "#/admin" && location.hash !== "#/admin/review") return;
+  page(list.length ? `<div class="adm-list">${list.map((p) => row(ui, p, `
+      <button class="btn small primary" type="button" data-act="approve">Approve</button>
+      <button class="btn small" type="button" data-act="reject">Send back</button>
+      <a class="btn small" href="#/admin/edit/${p.id}">Edit</a>
+      <button class="btn small ghost" type="button" data-act="delete">Delete</button>`)).join("")}</div>`
+    : `<section class="card adm-empty">${ui.icon("check", 28)}<p>All caught up! No posts are waiting for review.</p></section>`,
+    `${list.length} post${list.length === 1 ? "" : "s"} waiting for review. Approve them to publish, or send them back with a note.`);
+  bindActions(ui, () => review(ui, page));
+}
+
+async function posts(ui, page) {
+  page(`<p class="muted">Loading posts...</p>`, "Published and returned posts.");
+  let pub, rej;
+  try { [pub, rej] = await Promise.all([C.postsByStatus("published"), C.postsByStatus("rejected")]); } catch (e) { return void page(`<p class="warn">${failed(e)}</p>`, "Posts."); }
+  if (location.hash !== "#/admin/posts") return;
+  const actions = (p) => `${p.status === "published" ? `<a class="btn small" href="#/blog/c/${p.id}">View</a><button class="btn small" type="button" data-act="unpublish">Unpublish</button>` : `<button class="btn small primary" type="button" data-act="approve">Approve</button>`}<a class="btn small" href="#/admin/edit/${p.id}">Edit</a><button class="btn small ghost" type="button" data-act="delete">Delete</button>`;
+  page(`<p><a class="btn primary small" href="#/admin/new">${ui.icon("pencil", 16)} New official post</a></p>
+    <h2>Published (${pub.length})</h2>${pub.length ? `<div class="adm-list">${pub.map((p) => row(ui, p, actions(p))).join("")}</div>` : `<p class="muted">Nothing published yet.</p>`}
+    <h2>Sent back (${rej.length})</h2>${rej.length ? `<div class="adm-list">${rej.map((p) => row(ui, p, actions(p))).join("")}</div>` : `<p class="muted">None.</p>`}`,
+    "Every community and official post. Unpublishing sends a post back to the review queue.");
+  bindActions(ui, () => posts(ui, page));
+}
+
+function bindActions(ui, refresh) {
+  document.querySelectorAll(".adm-post [data-act]").forEach((b) => (b.onclick = async () => {
+    const card = b.closest(".adm-post"), id = card.dataset.id, act = b.dataset.act;
+    try {
+      if (act === "approve") { await C.moderate(id, "published"); ui.notify("Published", "The post is live on the blog."); }
+      else if (act === "unpublish") { await C.moderate(id, "pending", "Unpublished by an admin."); ui.notify("Unpublished", "The post is back in the review queue."); }
+      else if (act === "reject") {
+        const note = prompt("Send it back with a note for the author (optional):", "Thanks for writing! Please ");
+        if (note === null) return;
+        await C.moderate(id, "rejected", note.trim());
+        ui.notify("Sent back", "The author can see your note, fix the post and send it again.");
+      } else if (act === "delete") {
+        if (!confirm("Delete this post for good?")) return;
+        await C.deletePost(id);
+        ui.notify("Deleted", "The post has been removed.");
+      }
+      refresh();
+    } catch (e) { ui.notify("That didn't work", failed(e), "alert", "info"); }
+  }));
+}
+
+function newPost(ui, page) {
+  page(editorHtml(ui, { submit: "Publish now", cancel: "#/admin/posts", extra: `<p class="small muted">Official posts are published straight away and labelled "From the team".</p>` }), "Write an official post. It goes live as soon as you publish it.");
+  bindEditor(ui, async (v) => {
+    const id = await C.submitPost(v, { official: true });
+    ui.notify("Published", "Your post is live on the blog.");
+    location.hash = `#/blog/c/${id}`;
+  });
+}
+
+async function edit(ui, page, id) {
+  const p = id && (await C.getPost(id).catch(() => null));
+  if (!p) return void page(`<p class="warn">That post doesn't exist any more.</p>`, "Edit a post.");
+  page(editorHtml(ui, { title: p.title, body: p.body, submit: "Save changes", cancel: "#/admin/posts", extra: `<p class="small muted">Editing a post by ${ui.esc(p.authorName)}. Its status stays ${(STATUS[p.status] || STATUS.pending)[0].toLowerCase()}.</p>` }), "Edit a post.");
+  bindEditor(ui, async (v) => {
+    await C.adminEdit(id, v);
+    ui.notify("Saved", "Your changes are saved.");
+    location.hash = p.status === "pending" ? "#/admin/review" : "#/admin/posts";
+  });
+}
+
+async function kai(ui, page) {
+  const s = await C.fetchKai().catch(() => C.cachedKai());
+  page(`
+  <div class="kai-admin">
+    <form class="card kai-form" id="kf">
+      <label class="field"><span>Announcement <small>Kai says this first on the home page. Leave empty for none.</small></span><input class="input" name="announcement" maxlength="${C.LIMITS.announcement[1]}" value="${ui.esc(s.announcement)}" placeholder="e.g. New lesson this week: spotting AI scams!"></label>
+      <label class="field"><span>Kai's tips <small>One per line, up to ${C.LIMITS.tips}. He rotates them on the home page. Leave empty for his usual tips.</small></span><textarea name="tips" rows="7" placeholder="Rule 1: never share passwords with a chatbot.">${ui.esc(s.tips.join("\n"))}</textarea></label>
+      <label class="field"><span>Greeting in Talk to Kai <small>His first message. Leave empty for the usual one.</small></span><textarea name="greeting" rows="3" maxlength="${C.LIMITS.greeting[1]}">${ui.esc(s.greeting)}</textarea></label>
+      <label class="check"><input type="checkbox" name="buddy"${s.buddy !== false ? " checked" : ""}> Kai pops up in the corner to cheer during quizzes, games and read-aloud</label>
+      <div id="kf-msg" role="status"></div>
+      <div class="row"><button class="btn primary" type="submit">Save for everyone</button><button class="btn" type="button" id="kf-try">Preview</button></div>
+      ${s.updatedBy ? `<p class="small muted">Last changed by ${ui.esc(s.updatedBy)}${s.updatedAt ? ", " + when(ui, s.updatedAt) : ""}.</p>` : ""}
+    </form>
+    <aside class="card kai-prev">
+      <div class="kai tutor-face" id="kp"><div class="kai-stage"><img class="guide-img" src="assets/guide.webp" alt="" width="467" height="1140" decoding="async"></div><p class="guide-say"><span>Press Preview to hear my lines.</span></p></div>
+      <p class="small muted">Preview shows Kai's lines here only. Nothing changes for visitors until you save.</p>
+    </aside>
+  </div>`, "Choose what Kai says around the site, and whether he pops up to cheer people on.");
+  let face = null;
+  import("./guide.js").then((m) => { const el = ui.$("#kp"); if (el) face = m.mountGuide(el, { view: m.VIEWS.bust, tips: false, still: ui.reduced() }); }).catch(() => {});
+  const f = ui.$("#kf");
+  const read = () => ({
+    announcement: f.elements.announcement.value.trim(),
+    tips: f.elements.tips.value.split("\n").map((t) => t.trim()).filter(Boolean),
+    greeting: f.elements.greeting.value.trim(),
+    buddy: f.elements.buddy.checked,
+  });
+  let n = 0, timer = 0;
+  ui.$("#kf-try").onclick = () => {
+    const v = read(), lines = [v.announcement, ...v.tips, v.greeting].filter(Boolean);
+    clearTimeout(timer);
+    if (!lines.length) return face?.say("Add a line, then press Preview.", 3);
+    n = 0;
+    const next = () => { if (!face || n >= lines.length || !ui.$("#kp")) return; face.react(n ? "wave" : "cheer", lines[n], 3.5); n++; timer = setTimeout(next, 3800); };
+    next();
+  };
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const v = read(), problems = C.checkKai(v), msg = ui.$("#kf-msg");
+    if (problems.length) return void (msg.innerHTML = `<div class="warn">${ui.icon("alert", 18)}<span>${problems.map(ui.esc).join("<br>")}</span></div>`);
+    try {
+      await C.saveKai(v);
+      msg.innerHTML = "";
+      ui.applyKai?.(v);
+      ui.notify("Kai is updated", "Everyone sees the new lines from their next visit.");
+      face?.react("celebrate", "Thanks! I'll say that from now on.", 3);
+    } catch (err) { msg.innerHTML = `<div class="warn">${ui.icon("alert", 18)}<span>${failed(err)}</span></div>`; }
+  };
+}
+
+async function users(ui, page) {
+  page(`<p class="muted">Loading people...</p>`, "Everyone who has signed in.");
+  let list;
+  try { list = await C.listUsers(); } catch (e) { return void page(`<p class="warn">${failed(e)}</p>`, "People."); }
+  if (location.hash !== "#/admin/users") return;
+  const me = A.current().user.uid;
+  const ROLE = { user: "User", admin: "Admin", super: "Super admin" };
+  page(`<div class="table-wrap"><table class="sync-table users-table">
+    <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Joined</th></tr></thead>
+    <tbody>${list.map((u) => `<tr>
+      <td class="u-name">${avatar(ui, u.name, u.photo, "sm")}<span>${ui.esc(u.name || "Learner")}${u.uid === me ? " (you)" : ""}</span></td>
+      <td>${u.role === "super" || u.uid === me ? `<span class="badge${u.role === "super" ? " ok" : ""}">${ROLE[u.role] || "User"}</span>`
+        : `<select class="input role-pick" data-uid="${u.uid}" aria-label="Role for ${ui.esc(u.name || "Learner")}"><option value="user"${u.role !== "admin" ? " selected" : ""}>User</option><option value="admin"${u.role === "admin" ? " selected" : ""}>Admin</option></select>`}</td>
+      <td class="small muted">${u.createdAt ? when(ui, u.createdAt) : ""}</td></tr>`).join("")}</tbody>
+  </table></div>`, `${list.length} ${list.length === 1 ? "person has" : "people have"} signed in. Admins can review posts and control Kai. Only you, the super admin, can change roles.`);
+  document.querySelectorAll(".role-pick").forEach((s) => (s.onchange = async () => {
+    try { await C.setRole(s.dataset.uid, s.value); ui.notify("Role updated", s.value === "admin" ? "They can now review posts and control Kai." : "They're a regular user again."); }
+    catch (e) { ui.notify("That didn't work", failed(e), "alert", "info"); users(ui, page); }
+  }));
+}
