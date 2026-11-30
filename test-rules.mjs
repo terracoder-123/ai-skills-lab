@@ -224,4 +224,13 @@ await test("visitor counts only go up by one, and only admins read them", async 
   ok(await get("mod", "stats/2026-11-30/c/view:home"), "admins can");
 });
 
+await test("people can delete their own account data", async () => {
+  await seed();
+  ok(await write("ana", "progress/ana", { data: "{}", passed: 0, xp: 0, updatedAt: NOW }), "ana has progress");
+  ok(await del("ana", "progress/ana"), "she deletes her progress");
+  ok(await del("ana", "users/ana"), "and her profile");
+  no(await del("ana", "users/sam"), "but not anyone else's");
+  no(await del("boss", "users/boss"), "a super admin can't delete their own profile (someone must stay in charge)");
+});
+
 console.log(`all ${n} rule groups passed`);

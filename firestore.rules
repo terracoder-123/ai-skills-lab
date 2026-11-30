@@ -38,7 +38,8 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
           && request.resource.data.role in ['user', 'admin'])
       );
-      allow delete: if isSuper() && request.auth.uid != uid && resource.data.role != 'super';
+      allow delete: if (signedIn() && request.auth.uid == uid && resource.data.role != 'super')
+        || (isSuper() && request.auth.uid != uid && resource.data.role != 'super');
 
       // each student's own list of the classes they joined
       match /classes/{code} {

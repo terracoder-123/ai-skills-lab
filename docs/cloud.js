@@ -73,6 +73,17 @@ export function initCloud() {
   addEventListener("asl:progress", () => { if (uid) later(); });
 }
 
+// Delete the account: nothing more is saved, everything in the account goes, and so does this device's copy
+export async function deleteEverything() {
+  clearTimeout(timer);
+  timer = 0;
+  await pending;
+  await A.deleteAccount();
+  setOwner(null);
+  progress.set({});
+  dispatchEvent(new Event("asl:progress-loaded"));
+}
+
 // Sign out: save what's waiting, sign out, then clear this device (it's safe in the account)
 export async function signOut() {
   const had = !!uid;

@@ -357,3 +357,11 @@ export function confetti() {
   document.body.append(box);
   setTimeout(() => box.remove(), 3000);
 }
+
+// "Tell your teacher": an email the learner sends from their own email app (we never see who it goes to)
+export const teacherMail = () => "mailto:?" + new URLSearchParams({
+  subject: "A free AI safety course for our class",
+  body: "Hi,\n\nI've been learning on AI Skills Lab, a free course on using AI safely and writing better prompts. It has a classroom mode where you can see how the class is going, and a free worksheet and slides for every lesson.\n\nHave a look: https://ai-skills-lab.online/schools/\n\nThanks!",
+}).toString().replace(/\+/g, "%20");
+export const tellTeacher = () => `<a class="card teach-promo tell" href="${teacherMail()}"><span><b>Know a teacher who'd like this?</b><small>Send them a quick email about AI Skills Lab. It opens your own email app, and we don't see who you send it to.</small></span><span class="arr">→</span></a>`;
+

@@ -151,6 +151,34 @@ export async function checkConfirmed() {
   return u.emailVerified;
 }
 
+// Delete the account and everything saved with it: classes joined or taught, posts, certificate,
+// progress and profile, then the sign-in itself. Firebase only deletes a sign-in made in the last few
+// minutes, so we check that first (recentSignIn) and ask people to sign in again if needed.
+export const recentSignIn = () => {
+  const t = Date.parse(state.user?.metadata?.lastSignInTime || "");
+  return !!t && Date.now() - t < 4.5 * 60 * 1000;
+};
+export async function deleteAccount() {
+  const { sdk, db, auth } = await firebase();
+  const u = auth.currentUser;
+  if (!u) return;
+  const uid = u.uid, none = { docs: [] };
+  const del = (...path) => sdk.deleteDoc(sdk.doc(db, ...path));
+  for (const c of (await sdk.getDocs(sdk.collection(db, "users", uid, "classes")).catch(() => none)).docs) {
+    await del("classes", c.id, "members", uid).catch(() => {});
+    await del("users", uid, "classes", c.id);
+  }
+  for (const c of (await sdk.getDocs(sdk.query(sdk.collection(db, "classes"), sdk.where("teacherUid", "==", uid))).catch(() => none)).docs) {
+    for (const m of (await sdk.getDocs(sdk.collection(db, "classes", c.id, "members"))).docs) await del("classes", c.id, "members", m.id);
+    await del("classes", c.id);
+  }
+  for (const p of (await sdk.getDocs(sdk.query(sdk.collection(db, "posts"), sdk.where("authorUid", "==", uid))).catch(() => none)).docs) await del("posts", p.id);
+  await del("certificates", uid);
+  await del("progress", uid);
+  await del("users", uid);
+  await sdk.deleteUser(u);
+}
+
 export async function signOut() {
   const { sdk, auth } = await firebase();
   await sdk.signOut(auth);

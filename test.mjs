@@ -245,6 +245,23 @@ countVisit("view:home"); // does nothing outside the site (and never throws)
 const { summary } = await import("./docs/cloud.js");
 assert.deepEqual(summary({ [lessons[0].id]: { best: 3, total: 3 }, [lessons[1].id]: { best: 1, total: 3 }, _xp: { total: 99.6 } }), { passed: 1, xp: 100 });
 
+// School pack: privacy, terms and schools pages exist, are linked from every footer and give a contact;
+// the fonts are the site's own (no Google Fonts); the flyer is there; "tell your teacher" collects nothing
+for (const f of ["privacy", "terms", "schools"]) {
+  const html = readFileSync(new URL(`./docs/${f}/index.html`, import.meta.url), "utf8");
+  assert.ok(html.includes("hello@ai-skills-lab.online"), `${f}: needs the contact email`);
+  assert.ok(sitemap.includes(`/${f}/`), `${f}: missing from the sitemap`);
+}
+for (const f of ["index.html", "schools/index.html", `lesson/${lessons[0].id}/index.html`]) {
+  const html = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8");
+  assert.ok(html.includes('privacy/">Privacy</a>') && html.includes('terms/">Terms</a>') && html.includes('schools/">For schools</a>'), `${f}: footer links to Privacy, Terms and For schools`);
+  assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(html), `${f}: fonts must come from the site itself`);
+}
+assert.ok(existsSync(new URL("./docs/schools/ai-skills-lab-flyer.pdf", import.meta.url)), "the schools flyer is missing");
+for (const f of ["manrope", "space-grotesk", "jetbrains-mono", "orbitron"]) assert.ok(existsSync(new URL(`./docs/fonts/${f}.woff2`, import.meta.url)), `font ${f} is missing`);
+const { teacherMail } = await import("./docs/visuals.js");
+assert.ok(teacherMail().startsWith("mailto:?subject=") && teacherMail().includes("ai-skills-lab.online%2Fschools"), "tell-your-teacher opens the learner's own email app, with no address filled in");
+
 // Misc
 assert.deepEqual([...shuffle([1, 2, 3, 4])].sort(), [1, 2, 3, 4]);
 assert.equal(cover("abc"), cover("abc"), "covers must be stable per post");

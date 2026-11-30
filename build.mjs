@@ -6,10 +6,12 @@ import { createHash } from "node:crypto";
 import { AUTHOR, AUTHOR_URL, INSTAGRAM, levels, lessons, posts, kids } from "./docs/content.js";
 import { glossary, parents, library, game } from "./docs/extras.js";
 import { esc, md, simBlock, HOME, AUDIENCE, RULES, STORY } from "./docs/app.js";
-import { ART, KAI_FACE, FIGS, cover, LOGO, LOGO_FLAT, THEME_BTN } from "./docs/visuals.js";
+import { ART, KAI_FACE, FIGS, cover, LOGO, LOGO_FLAT, THEME_BTN, tellTeacher } from "./docs/visuals.js";
 import { REMINDERS } from "./docs/daily.js";
 
-export const BASE = "https://ai-skills-lab.online"; // canonical host (ai-skills-lab-ar26.web.app and GitHub Pages are mirrors)
+export const BASE = "https://ai-skills-lab.online";
+export const CONTACT = "hello@ai-skills-lab.online"; // public contact for privacy questions and schools
+const POLICY_DATE = "30 November 2026"; // when the privacy policy and terms last changed // canonical host (ai-skills-lab-ar26.web.app and GitHub Pages are mirrors)
 const DOCS = new URL("./docs/", import.meta.url);
 const today = new Date().toISOString().slice(0, 10);
 const SITE = "AI Skills Lab";
@@ -22,7 +24,8 @@ const INDEX = readFileSync(new URL("index.html", DOCS), "utf8");
 const FAVICON = `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(LOGO_FLAT).replace(/%20/g, " ")}">`;
 // Picks light or dark before the page paints: the visitor's saved choice, else their device setting (theme.js does the rest)
 const THEME_JS = `<script>try{var t=localStorage.getItem("asl-theme")}catch(e){}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;t=="dark"&&document.querySelector('meta[name="theme-color"]').setAttribute("content","#060e24")</script>`;
-const FONTS = INDEX.match(/<link rel="preload" as="style" href="https:\/\/fonts\.googleapis\.com[^>]+>\s*<noscript>.*?<\/noscript>/)[0]; // same fonts as the app, loaded without blocking the first paint
+// the site's own fonts (style.css has the @font-face rules); the two used for most text load first
+const FONTS = (pre) => ["manrope", "space-grotesk"].map((f) => `<link rel="preload" href="${pre}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join("\n  ");
 
 function footer(pre) {
   return `
@@ -30,10 +33,10 @@ function footer(pre) {
     <div class="wrap">
       ${lessonLinks(pre)}
       <nav class="foot-links" aria-label="Footer">
-        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}prompts/">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}ai-for-kids/">AI for kids</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/class">Classes</a><a href="${pre}#/blog">Blog</a>
+        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}prompts/">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}ai-for-kids/">AI for kids</a><a href="${pre}schools/">For schools</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/class">Classes</a><a href="${pre}#/blog">Blog</a>
       </nav>
       <a class="social-ig" href="${INSTAGRAM}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg><span>Follow Kai on Instagram <b>@kai_ai_tutor</b></span></a>
-      <p class="muted small">Free to use. Lessons are general guidance, not professional advice.</p>
+      <p class="muted small">Free to use. Lessons are general guidance, not professional advice. <a href="${pre}privacy/">Privacy</a> · <a href="${pre}terms/">Terms</a></p>
     </div>
     <div class="credit"><div class="wrap">© 2026 AI Skills Lab <span aria-hidden="true">·</span> Designed and developed by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a></div></div>
   </footer>`;
@@ -73,9 +76,7 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <link rel="manifest" href="${pre}manifest.webmanifest">
   <link rel="apple-touch-icon" href="${pre}assets/apple-touch-icon.png">
   ${FAVICON}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  ${FONTS}
+  ${FONTS(pre)}
   <link rel="stylesheet" href="${pre}style.css">
   <script type="module" src="${pre}fx.js"></script>
   ${schema.map(ld).join("\n  ")}
@@ -202,9 +203,11 @@ urls.push(page({
   body: (pre) => `
     <section class="page-head with-art"><div><p class="eyebrow" data-decode>Parents and teachers</p><h1 class="split">${parents.title}</h1><p class="lead">${parents.lead}</p></div><div class="head-art">${ART.family}</div></section>
     <a class="card teach-promo" href="${pre}#/teach"><span><b>Teacher pack</b><small>A printable worksheet with an answer key, and slides to present, for every one of the ${lessons.length} lessons. Free.</small></span><span class="arr">→</span></a>
+    <a class="card teach-promo" href="${pre}schools/"><span><b>For schools</b><small>How AI Skills Lab fits the Australian Framework for Generative AI in Schools, privacy in plain words, lesson plans and a flyer.</small></span><span class="arr">→</span></a>
     <a class="card teach-promo" href="${pre}#/class"><span><b>Classroom mode</b><small>Start a class, share a code, and see each student's lessons passed, XP and last activity. Free.</small></span><span class="arr">→</span></a>
     <a class="card teach-promo" href="${pre}ai-for-kids/"><span><b>AI for kids</b><small>Where to start with a child: what AI is in simple words, the 5 golden rules, the Beginner lessons and a game to play together.</small></span><span class="arr">→</span></a>
-    <article class="lesson doc">${md(parents.body)}</article>`,
+    <article class="lesson doc">${md(parents.body)}</article>
+    ${tellTeacher()}`,
 }));
 
 // AI for kids: one page for parents (and kids) searching for a safe way to learn about AI
@@ -247,9 +250,140 @@ urls.push(page({
         <li><a href="${pre}glossary/"><strong>AI glossary</strong></a>: ${glossary.length} AI words explained simply.</li></ul></section>
       <section><h2>For parents and teachers</h2><p>It's even better when a grown-up joins in. These guides answer the questions parents ask most:</p>
         <ul>${KIDS_POSTS.map((p) => `<li><a href="${pre}blog/${p.slug}/">${esc(p.title)}</a></li>`).join("")}</ul>
-        <p>The <a href="${pre}parents/">guide for parents and teachers</a> has family AI rules and conversation starters, and the free <a href="${pre}#/teach">teacher pack</a> has a printable worksheet with an answer key, and a slide deck, for every lesson.</p></section>
+        <p>The <a href="${pre}parents/">guide for parents and teachers</a> has family AI rules and conversation starters, and the free <a href="${pre}#/teach">teacher pack</a> has a printable worksheet with an answer key, and a slide deck, for every lesson. Schools can read <a href="${pre}schools/">how it fits the Australian framework for AI in schools</a>.</p>
+        ${tellTeacher()}</section>
       <section><h2>Questions parents ask</h2>${KIDS_FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>
       <aside class="callout try"><strong>Ready to start?</strong><p>The first lesson takes ${beginner[0].mins} minutes, and there's nothing to sign up for.</p><a class="btn primary small" href="${pre}lesson/${beginner[0].id}/">Start the first lesson</a></aside>
+    </article>`,
+}));
+
+// Privacy policy, terms and the page for schools (plain English; drafts for the owner to check)
+const mail = `<a href="mailto:${CONTACT}">${CONTACT}</a>`;
+const lessonLink = (pre, id) => { const l = lessons.find((x) => x.id === id) || fail(`unknown lesson ${id}`); return `<a href="${pre}lesson/${l.id}/">${esc(l.title)}</a>`; };
+const policyHead = (eyebrow, h1, lead) => `<section class="page-head"><p class="eyebrow" data-decode>${eyebrow}</p><h1 class="split">${h1}</h1><p class="lead">${lead}</p><p class="small muted">Last updated ${POLICY_DATE}</p></section>`;
+
+urls.push(page({
+  path: "privacy/",
+  title: "Privacy policy",
+  desc: "How AI Skills Lab handles information: no ads, no tracking cookies, nothing sold. Accounts are optional, and you can delete yours and everything in it at any time.",
+  schema: [{ "@type": "WebPage", name: "Privacy policy", url: `${BASE}/privacy/`, inLanguage: "en-AU", isPartOf: { "@type": "WebSite", name: SITE, url: `${BASE}/` } }],
+  body: (pre) => `
+    ${policyHead("Privacy", "Privacy policy", "AI Skills Lab is a free course for kids, students and adults. We collect as little as we can, never show ads, and never sell anything about you.")}
+    <article class="lesson doc policy">
+      <section><h2>The short version</h2><ul>
+        <li>No ads, no tracking cookies, and nothing is sold or shared for advertising.</li>
+        <li>You don't need an account. Without one, your progress stays in your browser.</li>
+        <li>With an account, we keep only what the site needs: your name or nickname, your sign-in, your progress, and things you choose to make, like a class or a blog post.</li>
+        <li>You can delete your account and everything in it at any time.</li></ul></section>
+      <section><h2>Without an account</h2><ul>
+        <li><strong>Your progress</strong> (lessons, quiz scores, XP, streaks and Kai's outfits) is saved in your browser, on your device. It isn't sent to us.</li>
+        <li><strong>Talk to Kai</strong> runs in your browser. What you type to Kai stays on your device.</li>
+        <li><strong>Visitor counts.</strong> To see which pages and lessons are useful, the site adds one to a counter, like "the CRAFT lesson was opened today". It records only the page and the date: no cookies, no IDs and nothing that identifies you, and each page counts once per visit. If your browser asks sites not to track you (Do Not Track or Global Privacy Control), nothing is counted.</li>
+        <li><strong>Moving progress</strong> with the QR code or link: the progress travels inside the link itself, not through our servers.</li>
+        <li>The site's fonts, pictures and code all come from the site itself. Nothing is loaded from advertising or tracking companies.</li></ul></section>
+      <section><h2>With an account</h2><p>Signing in is optional. You can sign in with Google, or with an email address and password. We keep:</p><ul>
+        <li><strong>Your name or nickname</strong>, and for Google sign-in, your profile picture.</li>
+        <li><strong>Your email address</strong>, to sign you in and send account emails, like confirming your address or resetting your password. We don't send newsletters or marketing.</li>
+        <li><strong>Your progress</strong>, so it follows you between devices.</li>
+        <li><strong>Classes</strong> you join or teach. A teacher sees each student's nickname, how many lessons they've passed, their XP and when they were last active. Nothing else.</li>
+        <li><strong>Your certificate</strong>, if you make a share link: your name, the lessons passed and the date. Anyone with the link can see it.</li>
+        <li><strong>Blog posts</strong> you write. An admin reads each post and, if it's approved, it appears on the blog with your name.</li></ul></section>
+      <section><h2>Who can see what</h2><ul>
+        <li><strong>You</strong> can see everything in your account.</li>
+        <li><strong>Your teacher</strong>, only for classes you choose to join, sees the details listed above.</li>
+        <li><strong>Admins</strong> review blog posts and can see account names and roles. They can't see your progress.</li>
+        <li><strong>Everyone</strong> can see published blog posts, and certificate links you share.</li></ul></section>
+      <section><h2>Where your information is kept</h2><p>The site and its data are hosted by Google Firebase (Firebase Hosting, Authentication and Cloud Firestore). Google processes this information for us as our service provider, and it may be stored on servers outside Australia. Database rules make sure people can only reach what they're allowed to see. When you sign in with Google, Google's own privacy policy also applies to that sign-in.</p></section>
+      <section><h2>Children</h2><p>AI Skills Lab is made for learners from about 8 years old, and nobody needs an account to use the lessons. To create an account, people confirm they're 13 or older, or that a parent or guardian has said yes. We ask for a first name or nickname, never a full name, and we never show ads or build profiles of children. Parents and guardians can ask us to delete a child's account at any time.</p></section>
+      <section><h2>Your choices</h2><ul>
+        <li><strong>Delete your account</strong> and everything saved in it at any time: open your account menu, then <a href="${pre}#/account">Your account</a>.</li>
+        <li><strong>Leave a class</strong> from the <a href="${pre}#/class">Classes</a> page.</li>
+        <li><strong>Sign out</strong> to clear your progress from a shared device. It stays safe in your account.</li>
+        <li><strong>Clear your browser's site data</strong> to remove progress saved without an account.</li></ul></section>
+      <section><h2>Questions and requests</h2><p>To ask a question, correct something, or ask us to delete information, email ${mail}. We aim to reply within a week. We try to handle personal information in line with the Australian Privacy Principles. If you're not happy with our answer, you can contact the Office of the Australian Information Commissioner (oaic.gov.au).</p></section>
+      <section><h2>Changes</h2><p>If this policy changes, we'll update this page and the date at the top.</p></section>
+    </article>`,
+}));
+
+urls.push(page({
+  path: "terms/",
+  title: "Terms of use",
+  desc: "The simple rules for using AI Skills Lab: free lessons for learning, optional accounts, kind blog posts, and free use of the teacher pack for teaching.",
+  schema: [{ "@type": "WebPage", name: "Terms of use", url: `${BASE}/terms/`, inLanguage: "en-AU", isPartOf: { "@type": "WebSite", name: SITE, url: `${BASE}/` } }],
+  body: (pre) => `
+    ${policyHead("Terms", "Terms of use", "The simple rules for using AI Skills Lab.")}
+    <article class="lesson doc policy">
+      <section><h2>Using AI Skills Lab</h2><ul>
+        <li>The course, games and tools are free, and you can use them without an account.</li>
+        <li>Lessons are general guidance about using AI safely and well, not professional, legal or medical advice. AI tools change quickly, so always check important information.</li></ul></section>
+      <section><h2>Accounts</h2><ul>
+        <li>Accounts are optional. To create one, you need to be 13 or older, or have a parent's or guardian's permission.</li>
+        <li>Use a first name or nickname, keep your password to yourself, and tell us if you think someone else has used your account.</li>
+        <li>You can delete your account at any time from <a href="${pre}#/account">Your account</a>.</li></ul></section>
+      <section><h2>Blog posts</h2><ul>
+        <li>Posts must be your own work, kind, honest and about using AI well. Never include personal details, yours or anyone else's.</li>
+        <li>An admin reviews every post, and can decline or remove posts that don't fit these rules.</li>
+        <li>By posting, you let AI Skills Lab show your post on the site with your name.</li></ul></section>
+      <section><h2>Classes</h2><p>Teachers who use classroom mode are responsible for using it in line with their school's policies, and for sharing class codes only with their students.</p></section>
+      <section><h2>The teacher pack and lessons</h2><p>The lessons, worksheets and slides are © AI Skills Lab. Teachers and parents may print, copy and share them for free, non-commercial teaching. Please don't sell them or present them as your own.</p></section>
+      <section><h2>What we can't promise</h2><p>We work hard to keep the site accurate and running, but we provide it as it is, and can't promise it will always be available or free of mistakes. Nothing in these terms limits rights you have under the Australian Consumer Law.</p></section>
+      <section><h2>Changes and contact</h2><p>We may update these terms, and the date at the top shows when. Questions: ${mail}. See also the <a href="${pre}privacy/">privacy policy</a>.</p></section>
+    </article>`,
+}));
+
+// For schools: the Australian Framework for Generative AI in Schools, the curriculum, classroom mode, privacy
+const FRAMEWORK = [
+  ["Teaching and learning", ["study-with-ai", "writing-with-ai", "iterate"]],
+  ["Human and social wellbeing", ["healthy-habits", "what-to-ask"]],
+  ["Transparency", ["what-is-ai", "images-voice-video"]],
+  ["Fairness", ["ethics"]],
+  ["Accountability", ["fact-check", "evaluate-output"]],
+  ["Privacy, security and safety", ["safe-use", "photos-files-voice", "pro-safety"]],
+];
+const SCHOOL_FAQ = [
+  ["Is it really free?", "Yes. Every lesson, quiz, game, worksheet and slide deck is free, with no ads."],
+  ["Do students need accounts?", "Not for the lessons. Accounts are only needed for classroom mode, and students can sign in with Google or an email address. Under-13s need a parent's or guardian's permission to make one. You can also teach from the front of the room with the slides, with no student accounts at all."],
+  ["What devices does it work on?", "Any modern browser on laptops, Chromebooks, iPads and phones. It can be installed like an app, and works offline once installed."],
+  ["What can teachers see?", "In classroom mode, each student's nickname, how many lessons they've passed, their XP and when they were last active. Nothing else."],
+  ["Where is data stored?", "On Google Firebase, which may store data outside Australia. There are no ads, no tracking cookies, and students and teachers can delete their account and everything in it at any time."],
+  ["Who made it?", `AI Skills Lab was designed and built by ${AUTHOR}. Email ${CONTACT} with any questions.`],
+];
+urls.push(page({
+  path: "schools/",
+  title: "AI Skills Lab for schools: a free AI safety course with classroom mode",
+  desc: "Free AI safety and prompting lessons for Australian classrooms, Years 3 to 12, with classroom mode, worksheets, slides and quizzes. Supports the Australian Framework for Generative AI in Schools.",
+  schema: [
+    { "@type": "FAQPage", name: "AI Skills Lab for schools", url: `${BASE}/schools/`, inLanguage: "en-AU", audience: { "@type": "EducationalAudience", educationalRole: "teacher" }, isPartOf: { "@type": "WebSite", name: SITE, url: `${BASE}/` },
+      mainEntity: SCHOOL_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+    { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: `${BASE}/` }, { "@type": "ListItem", position: 2, name: "For schools", item: `${BASE}/schools/` }] },
+  ],
+  body: (pre) => `
+    <section class="page-head with-art"><div><p class="eyebrow" data-decode>Free · Years 3 to 12 · No ads</p><h1 class="split">AI Skills Lab for schools</h1>
+      <p class="lead">Short, practical lessons that teach students to use AI safely, ask good questions and check what AI tells them. Free for every school, with classroom mode to see how your students are going, and a worksheet and slides for every lesson.</p>
+      <div class="row"><a class="btn primary" href="${pre}#/class">Start a class</a><a class="btn" href="${pre}#/teach">Open the teacher pack</a><a class="btn" href="${pre}schools/ai-skills-lab-flyer.pdf">Download the flyer (PDF)</a></div></div><div class="head-art">${ART.family}</div></section>
+    <article class="lesson doc schools-page">
+      <section><h2>Why teach AI skills now</h2><p>Students already use AI chatbots for homework and for fun, often without knowing what's safe to share or how to check an answer. Since 2024, schools across Australia have been putting the Australian Framework for Generative AI in Schools into practice. AI Skills Lab gives you ready-made lessons to do that in class, in about 5 minutes of reading each, with a quiz to check understanding.</p></section>
+      <section><h2>How it fits the Australian Framework for Generative AI in Schools</h2><p>The framework has six principles. These lessons cover each one:</p>
+        <dl class="framework">${FRAMEWORK.map(([p, ids]) => `<div><dt>${esc(p)}</dt><dd>${ids.map((id) => lessonLink(pre, id)).join(", ")}</dd></div>`).join("")}</dl></section>
+      <section><h2>And the Australian Curriculum</h2><p>The lessons fit well with the Digital Technologies subject in the Technologies learning area, and with three general capabilities: Digital Literacy, Critical and Creative Thinking, and Ethical Understanding.</p></section>
+      <section><h2>Classroom mode in three steps</h2><ol class="steps">
+        <li><strong>Start a class.</strong> Sign in with Google or email, open <a href="${pre}#/class">Classes</a> and give your class a name. You get a 6-letter code.</li>
+        <li><strong>Students join.</strong> They sign in and type the code, or open the link you share.</li>
+        <li><strong>See how they're going.</strong> Each student's lessons passed, XP and when they were last active. Remove a student or delete the class at any time.</li></ol></section>
+      <section><h2>Privacy, in plain words</h2><ul>
+        <li>No ads, no tracking cookies, and nothing is sold.</li>
+        <li>Students don't need an account for the lessons. Accounts for classes use a first name or nickname.</li>
+        <li>Teachers see only nickname, lessons passed, XP and last active.</li>
+        <li>Anyone can delete their account and everything in it at any time.</li>
+        <li>Hosted on Google Firebase. Read the full <a href="${pre}privacy/">privacy policy</a>.</li></ul></section>
+      <section><h2>Ready-made lesson plans</h2><ul>
+        <li><strong>One lesson, great for Safer Internet Day (about 40 minutes):</strong> ${lessonLink(pre, "safe-use")}, then the <a href="${pre}#/game">Safe or Not?</a> game as a class, then a discussion question from the worksheet.</li>
+        <li><strong>A term unit for Years 3 to 6:</strong> the six Beginner lessons, one a week, each with its worksheet. Start with ${lessonLink(pre, "ai-around-you")}.</li>
+        <li><strong>Years 7 to 9:</strong> the Beginner lessons, then Intermediate: ${lessonLink(pre, "craft")}, fact-checking, studying and writing with AI.</li>
+        <li><strong>Years 10 to 12:</strong> Intermediate, Advanced and Pro: research, data, deepfakes, ethics, AI at work and prompt injection.</li></ul>
+        <p>Every lesson has a 3-question quiz, a printable worksheet with an answer key, and slides to present. Younger students can listen to each lesson read aloud.</p></section>
+      <section><h2>Questions schools ask</h2>${SCHOOL_FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a).replace(esc(CONTACT), mail)}</p>`).join("")}</section>
+      <aside class="callout try"><strong>Ready to try it?</strong><p>Start a class in a minute, or look through the teacher pack first.</p><div class="row"><a class="btn primary small" href="${pre}#/class">Start a class</a><a class="btn small" href="${pre}#/teach">Teacher pack</a></div></aside>
     </article>`,
 }));
 
@@ -284,6 +418,7 @@ ${SITE} was designed and built by ${AUTHOR}. Children from about 8 (around Year 
 ${item(SITE, "", "the course, the 5 golden rules of AI safety and the full lesson list")}
 ${item("AI for kids", "ai-for-kids/", "where to start with a child: what AI is in simple words, the golden rules and the Beginner lessons")}
 ${item("AI safety for parents and teachers", "parents/", "family AI rules, conversation starters and classroom activities, plus a free teacher pack")}
+${item("For schools", "schools/", "how the course fits the Australian Framework for Generative AI in Schools and the Australian Curriculum, classroom mode, privacy and lesson plans")}
 
 ${levels.map((v) => `## ${v.name} lessons: ${v.blurb}
 ${lessons.filter((l) => l.level === v.id).map((l) => item(l.title, `lesson/${l.id}/`, `${l.intro} (${l.mins} min)`)).join("\n")}`).join("\n\n")}
@@ -296,6 +431,8 @@ ${item("AI glossary", "glossary/", `${glossary.length} AI words explained simply
 ${posts.map((p) => item(p.title, `blog/${p.slug}/`, firstSentence(p.body))).join("\n")}
 
 ## Optional
+${item("Privacy policy", "privacy/", "what is stored, who can see it, and how to delete it")}
+${item("Terms of use", "terms/", "the rules for using the site and the teacher pack")}
 ${item("Sitemap", "sitemap.xml", "every page on the site")}
 - [Kai on Instagram](${INSTAGRAM}): short tips about using AI safely and writing better prompts
 `);
@@ -358,7 +495,7 @@ writeFileSync(new URL("index.html", DOCS), index);
 // Other pages are saved the first time they're visited. App icons aren't needed offline.
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(new URL(e.name + "/", dir)) : [new URL(e.name, dir).href.slice(DOCS.href.length)]));
 export const SHELL = walk(DOCS)
-  .filter((p) => /\.(js|css|webp|png|webmanifest)$/.test(p) && !/(^|\/)(sw\.js|og-image\.png|icon-[\w-]+\.png|apple-touch-icon\.png)$/.test(p) && !p.startsWith("vendor/firebase/")) // sign-in needs the internet anyway
+  .filter((p) => /\.(js|css|webp|png|webmanifest|woff2)$/.test(p) && !/(^|\/)(sw\.js|og-image\.png|icon-[\w-]+\.png|apple-touch-icon\.png)$/.test(p) && !p.startsWith("vendor/firebase/")) // sign-in needs the internet anyway
   .sort();
 const hash = createHash("sha256");
 for (const p of ["index.html", ...SHELL]) hash.update(p).update(readFileSync(new URL(p, DOCS)));

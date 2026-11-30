@@ -8,6 +8,7 @@ AI Skills Lab was designed and built by Althaf Rismy. Children from about 8 (aro
 - [AI Skills Lab](https://ai-skills-lab.online/): the course, the 5 golden rules of AI safety and the full lesson list
 - [AI for kids](https://ai-skills-lab.online/ai-for-kids/): where to start with a child: what AI is in simple words, the golden rules and the Beginner lessons
 - [AI safety for parents and teachers](https://ai-skills-lab.online/parents/): family AI rules, conversation starters and classroom activities, plus a free teacher pack
+- [For schools](https://ai-skills-lab.online/schools/): how the course fits the Australian Framework for Generative AI in Schools and the Australian Curriculum, classroom mode, privacy and lesson plans
 
 ## Beginner lessons: Meet AI and use it safely
 - [AI is all around you](https://ai-skills-lab.online/lesson/ai-around-you/): You probably used AI today without noticing. Spotting it is the first step to using it wisely. (4 min)
@@ -60,5 +61,7 @@ AI Skills Lab was designed and built by Althaf Rismy. Children from about 8 (aro
 - [Spotting fakes is a skill. Practise it.](https://ai-skills-lab.online/blog/spotting-fakes-is-a-skill/): For a while you could spot a fake photo by its weird hands.
 
 ## Optional
+- [Privacy policy](https://ai-skills-lab.online/privacy/): what is stored, who can see it, and how to delete it
+- [Terms of use](https://ai-skills-lab.online/terms/): the rules for using the site and the teacher pack
 - [Sitemap](https://ai-skills-lab.online/sitemap.xml): every page on the site
 - [Kai on Instagram](https://www.instagram.com/kai_ai_tutor/): short tips about using AI safely and writing better prompts

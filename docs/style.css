@@ -1,4 +1,10 @@
 /* AI Skills Lab: dark neon theme. Motion lives in fx.js (site-wide) and core.js (home 3D core). */
+/* The site's fonts, served from the site itself (no third-party requests). Variable fonts from Fontsource,
+   SIL Open Font License 1.1: see fonts/LICENSE-OFL.txt. Latin characters; anything else falls back to system fonts. */
+@font-face { font-family: "Manrope"; font-style: normal; font-display: swap; font-weight: 200 800; src: url(fonts/manrope.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-display: swap; font-weight: 300 700; src: url(fonts/space-grotesk.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-display: swap; font-weight: 100 800; src: url(fonts/jetbrains-mono.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Orbitron"; font-style: normal; font-display: swap; font-weight: 400 900; src: url(fonts/orbitron.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
 :root {
@@ -1615,4 +1621,23 @@ html:not(.js) .boot { display: none; }
 .dbar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
 .dbar i { display: block; width: 100%; max-width: 34px; min-height: 2px; border-radius: 6px 6px 0 0; background: var(--bar-v2); }
 .dbar span { font: 600 0.7rem var(--f-mono); color: var(--muted); }
+
+/* ---------- Your account ---------- */
+.signin-card > .av { width: 52px; height: 52px; font-size: 1.2rem; }
+.danger-zone { max-width: 680px; margin-top: 18px; border-color: rgba(var(--c-ro), 0.4); }
+.danger-zone h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.danger-zone .input { max-width: 240px; }
+.btn.danger { background: var(--bad-solid); border-color: transparent; color: #ffffff; }
+.btn.danger:hover { color: #ffffff; filter: brightness(1.08); }
+
+/* ---------- Privacy, terms and schools pages ---------- */
+.policy section { margin-bottom: 8px; }
+.framework { display: grid; gap: 10px; margin: 12px 0 0; }
+.framework > div { padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }
+.framework dt { font: 700 1.02rem var(--f-display); color: var(--text); }
+.framework dd { margin: 4px 0 0; color: var(--soft); }
+.steps { padding-left: 1.3em; }
+.steps li { margin: 0.5em 0; color: var(--soft); }
+.teach-promo.tell { margin-top: 18px; }
+.cert-tell { max-width: 840px; margin: 0 auto; }
 
