@@ -200,9 +200,21 @@ assert.ok(llms.startsWith("# AI Skills Lab\n\n> "), "llms.txt needs a title and 
 for (const l of lessons) assert.ok(llms.includes(`/lesson/${l.id}/)`), `llms.txt is missing ${l.id}: run node build.mjs`);
 for (const p of posts) assert.ok(llms.includes(`/blog/${p.slug}/)`), `llms.txt is missing ${p.slug}: run node build.mjs`);
 
-for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js"]) {
+for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js", "theme.js"]) {
   const hit = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8").replace(/©/g, "").match(/\p{Extended_Pictographic}/u);
   assert.ok(!hit, `${f}: contains emoji ${hit}`);
+}
+
+// Light and dark themes: every page picks a theme before it paints and has the switch; every colour
+// token the stylesheet uses is defined for both themes; the logo comes from one place
+const css = readFileSync(new URL("./docs/style.css", import.meta.url), "utf8");
+const block = (sel) => css.slice(css.indexOf(sel), css.indexOf("}", css.indexOf(sel)));
+const light = block(":root {"), dark = block(':root[data-theme="dark"] {');
+for (const t of new Set(css.match(/var\(--c-[a-z0-9]+\)/g).map((v) => v.slice(4, -1))))
+  assert.ok(light.includes(t + ":") && dark.includes(t + ":"), `${t} needs a light and a dark value`);
+for (const f of ["index.html", "ai-for-kids/index.html", `lesson/${lessons[0].id}/index.html`]) {
+  const html = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8");
+  assert.ok(html.includes('localStorage.getItem("asl-theme")') && html.includes("data-theme-toggle") && html.includes('class="logo"'), `${f}: theme script, switch or logo missing: run node build.mjs`);
 }
 
 // Misc

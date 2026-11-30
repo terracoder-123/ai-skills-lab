@@ -15,10 +15,11 @@
   <meta property="og:url" content="https://ai-skills-lab.online/lesson/craft/">
   <meta property="og:image" content="https://ai-skills-lab.online/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#050816">
+  <meta name="theme-color" content="#ffffff">
+  <script>try{var t=localStorage.getItem("asl-theme")}catch(e){}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;t=="dark"&&document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")</script>
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 32 32%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22g%22 x1%3D%220%22 y1%3D%220%22 x2%3D%221%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%232563eb%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%2306b6d4%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath fill%3D%22url(%23g)%22 d%3D%22M9 3h14a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6h-8l-6 5v-5.3A6 6 0 0 1 3 18V9a6 6 0 0 1 6-6z%22%2F%3E%3Cpath fill%3D%22%23fff%22 d%3D%22M16 6.8l1.9 4.8 4.8 1.9-4.8 1.9-1.9 4.8-1.9-4.8-4.8-1.9 4.8-1.9z%22%2F%3E%3Ccircle fill%3D%22%23fff%22 cx%3D%2223.6%22 cy%3D%227.6%22 r%3D%221.5%22%2F%3E%3C%2Fsvg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Manrope:wght@400..800&family=Orbitron:wght@500..900&family=Space+Grotesk:wght@400..700&display=swap">
@@ -32,13 +33,13 @@
   <header class="top">
     <div class="wrap bar">
       <a class="brand" href="../../">
-        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#fff"/></svg>
+        <svg class="logo" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="lg1" stop-color="#2563eb"/><stop offset="1" class="lg2" stop-color="#06b6d4"/></linearGradient></defs><path class="lgb" fill="url(#lgo)" d="M9 3h14a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6h-8l-6 5v-5.3A6 6 0 0 1 3 18V9a6 6 0 0 1 6-6z"/><path class="lgf" fill="#fff" d="M16 6.8l1.9 4.8 4.8 1.9-4.8 1.9-1.9 4.8-1.9-4.8-4.8-1.9 4.8-1.9z"/><circle class="lgf" fill="#fff" cx="23.6" cy="7.6" r="1.5"/></svg>
         <span>AI Skills <span class="grad">Lab</span></span>
       </a>
       <nav class="nav" aria-label="Main">
         <a href="../../">Home</a><a href="../../#/learn">Course</a><a href="../../#/practice">Practice</a><a href="../../#/tutor">Talk to Kai</a><a href="../../#/blog">Blog</a><a href="../../parents/">For Parents</a>
       </nav>
-      <a class="btn primary small cta" href="../../#/learn">Start learning</a>
+      <div class="bar-end"><button class="theme-btn" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode" data-theme-toggle><span class="tb-ic tb-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></span><span class="tb-ic tb-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></span><span class="tb-knob" aria-hidden="true"><span class="tb-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></span><span class="tb-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></span></span></button><a class="btn primary small cta" href="../../#/learn">Start learning</a></div>
     </div>
   </header>
   <main class="wrap">
@@ -50,9 +51,9 @@
           <p class="lead">A good prompt is a good brief. CRAFT is a five-part checklist that turns vague requests into clear ones.</p>
           <a class="btn primary" href="../../#/lesson/craft">Open the interactive lesson and quiz</a>
         </div>
-        <svg class="art" viewBox="0 0 200 140" aria-hidden="true"><defs><linearGradient id="gI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
-    <rect x="38" y="14" width="124" height="112" rx="14" fill="#0b1132" stroke="#3d4290" stroke-width="2"/>
-    <text x="52" y="36" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#a78bfa">PROMPT</text>
+        <svg class="art" viewBox="0 0 200 140" aria-hidden="true"><defs><linearGradient id="gI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+    <rect x="38" y="14" width="124" height="112" rx="14" fill="#0b1132" stroke="#34558f" stroke-width="2"/>
+    <text x="52" y="36" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#60a5fa">PROMPT</text>
     
       <text x="52" y="55" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" fill="#22d3ee">C</text>
       <rect class="grow" style="animation-delay:0s" x="66" y="47" width="80" height="8" rx="4" fill="url(#gI)"/>
@@ -65,7 +66,7 @@
       <text x="52" y="115" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" fill="#22d3ee">T</text>
       <rect class="grow" style="animation-delay:0.72s" x="66" y="107" width="60" height="8" rx="4" fill="url(#gI)"/>
     <g class="float d2"><path class="" d="M172 17l2.6999999999999997 6.3 6.3 2.6999999999999997-6.3 2.6999999999999997-2.6999999999999997 6.3-2.6999999999999997-6.3-6.3-2.6999999999999997 6.3-2.6999999999999997z" fill="#06b6d4"/></g>
-    <g class="float"><path class="" d="M26 104l1.7999999999999998 4.199999999999999 4.199999999999999 1.7999999999999998-4.199999999999999 1.7999999999999998-1.7999999999999998 4.199999999999999-1.7999999999999998-4.199999999999999-4.199999999999999-1.7999999999999998 4.199999999999999-1.7999999999999998z" fill="#a78bfa"/></g></svg>
+    <g class="float"><path class="" d="M26 104l1.7999999999999998 4.199999999999999 4.199999999999999 1.7999999999999998-4.199999999999999 1.7999999999999998-1.7999999999999998 4.199999999999999-1.7999999999999998-4.199999999999999-4.199999999999999-1.7999999999999998 4.199999999999999-1.7999999999999998z" fill="#60a5fa"/></g></svg>
       </div>
       <aside class="kids"><span class="kai-face" aria-hidden="true"></span><div><b>Kai says, in simple words</b><p>A good prompt is like a good recipe. Say who it&#39;s for, what you want and how it should look. &quot;Write a story&quot; is okay. &quot;Write a funny 5-sentence story about a cat astronaut for my 8-year-old brother&quot; is much better!</p></div></aside>
       <section><h2>The five parts</h2><ul><li><strong>C - Context:</strong> the background. Who it&#39;s for, what&#39;s going on, what you&#39;ve tried.</li><li><strong>R - Role:</strong> who the AI should act as, such as &quot;You are a friendly maths tutor.&quot;</li><li><strong>A - Ask:</strong> the exact task. Start with a verb: write, explain, compare, list.</li><li><strong>F - Format:</strong> what the answer should look like. Bullets, a table, 100 words, an email.</li><li><strong>T - Tone and limits:</strong> style and boundaries. Simple words, formal, no jargon, at most 5 points.</li></ul><figure class="fig craftfig"><ol><li style="--d:0s"><span class="cl">C</span><b>Context</b><small>Who it's for, what's going on</small></li><li style="--d:0.1s"><span class="cl">R</span><b>Role</b><small>Who the AI should act as</small></li><li style="--d:0.2s"><span class="cl">A</span><b>Ask</b><small>The task, starting with a verb</small></li><li style="--d:0.30000000000000004s"><span class="cl">F</span><b>Format</b><small>Bullets, table, word count</small></li><li style="--d:0.4s"><span class="cl">T</span><b>Tone & limits</b><small>Style and boundaries</small></li></ol><figcaption>CRAFT: five parts of a clear prompt</figcaption></figure></section><section><h2>You don&#39;t always need all five</h2><p>For a quick question, the Ask alone is fine. Add the other parts when the answer matters or the first reply missed the mark. Context and Format usually make the biggest difference.</p></section><section><h2>A full CRAFT prompt</h2><div class="prompt-box"><pre>I run a small home bakery and want more weekend orders. You are a social media marketer. Write 3 Instagram captions for our new chocolate cake. Each under 40 words with 2 hashtags. Warm and fun, at most one emoji.</pre><button class="copy-btn" type="button">Copy</button></div><p>Context: home bakery, weekend orders. Role: social media marketer. Ask: write 3 captions. Format: under 40 words, 2 hashtags. Tone: warm, fun, one emoji.</p></section>

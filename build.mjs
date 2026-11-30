@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { AUTHOR, AUTHOR_URL, INSTAGRAM, levels, lessons, posts, kids } from "./docs/content.js";
 import { glossary, parents, library, game } from "./docs/extras.js";
 import { esc, md, simBlock, HOME, AUDIENCE, RULES, STORY } from "./docs/app.js";
-import { ART, KAI_FACE, FIGS, cover } from "./docs/visuals.js";
+import { ART, KAI_FACE, FIGS, cover, LOGO, LOGO_FLAT, THEME_BTN } from "./docs/visuals.js";
 
 export const BASE = "https://ai-skills-lab.online"; // canonical host (ai-skills-lab-ar26.web.app and GitHub Pages are mirrors)
 const DOCS = new URL("./docs/", import.meta.url);
@@ -18,7 +18,9 @@ const slug = (s) => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...o }).replace(/</g, "\\u003c")}</script>`;
 
 const INDEX = readFileSync(new URL("index.html", DOCS), "utf8");
-const FAVICON = INDEX.match(/<link rel="icon"[^>]+>/)[0];
+const FAVICON = `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(LOGO_FLAT).replace(/%20/g, " ")}">`;
+// Picks light or dark before the page paints: the visitor's saved choice, else their device setting (theme.js does the rest)
+const THEME_JS = `<script>try{var t=localStorage.getItem("asl-theme")}catch(e){}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;t=="dark"&&document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")</script>`;
 const FONTS = INDEX.match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]+>/)[0]; // same fonts as the app
 
 function footer(pre) {
@@ -64,7 +66,8 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${image}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#050816">
+  <meta name="theme-color" content="#ffffff">
+  ${THEME_JS}
   <link rel="manifest" href="${pre}manifest.webmanifest">
   <link rel="apple-touch-icon" href="${pre}assets/apple-touch-icon.png">
   ${FAVICON}
@@ -80,13 +83,13 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <header class="top">
     <div class="wrap bar">
       <a class="brand" href="${pre}">
-        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#fff"/></svg>
+        ${LOGO}
         <span>AI Skills <span class="grad">Lab</span></span>
       </a>
       <nav class="nav" aria-label="Main">
         <a href="${pre}">Home</a><a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/tutor">Talk to Kai</a><a href="${pre}#/blog">Blog</a><a href="${pre}parents/">For Parents</a>
       </nav>
-      <a class="btn primary small cta" href="${pre}#/learn">Start learning</a>
+      <div class="bar-end">${THEME_BTN}<a class="btn primary small cta" href="${pre}#/learn">Start learning</a></div>
     </div>
   </header>
   <main class="wrap">${body(pre)}</main>
@@ -331,6 +334,10 @@ let index = readFileSync(new URL("index.html", DOCS), "utf8");
 index = swap(index, "seo:jsonld", "\n  " + homeSchema.map(ld).join("\n  ") + "\n  ");
 index = swap(index, "seo:lessons", lessonLinks(""));
 index = swap(index, "seo:home", homeCopy());
+index = swap(index, "theme-js", THEME_JS);
+index = swap(index, "logo", LOGO);
+index = swap(index, "theme-btn", THEME_BTN);
+index = index.replace(/<link rel="icon"[^>]+>/, FAVICON);
 writeFileSync(new URL("index.html", DOCS), index);
 
 // Offline app: the files the service worker saves when it installs (the app shell, its modules, the 3D

@@ -14,6 +14,8 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uMouse;
 uniform float uScroll;
+uniform float uDark;
+uniform vec4 uPortal; // x, y, radius in pixels, strength: a dark round window in the light theme
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -73,11 +75,20 @@ void main() {
   col += cyan * 0.08 * smoothstep(1.0, 0.0, length(p - vec2(0.6 * asp, -0.55)));
 
   // two star layers with scroll parallax
-  col += vec3(0.78, 0.86, 1.0) * stars(p * 70.0 + vec2(0.0, uScroll * 3.0), 0.975, uTime) * 0.9;
-  col += vec3(0.70, 0.80, 1.0) * stars(p * 140.0 + vec2(0.0, uScroll * 1.5), 0.985, uTime * 1.3) * 0.55;
+  vec3 st = vec3(0.78, 0.86, 1.0) * stars(p * 70.0 + vec2(0.0, uScroll * 3.0), 0.975, uTime) * 0.9
+          + vec3(0.70, 0.80, 1.0) * stars(p * 140.0 + vec2(0.0, uScroll * 1.5), 0.985, uTime * 1.3) * 0.55;
 
   // vignette
-  col *= mix(1.0, 0.5, smoothstep(0.35, 1.25, length(p * vec2(0.85, 1.1))));
-  gl_FragColor = vec4(col, 1.0);
+  float vig = mix(1.0, 0.5, smoothstep(0.35, 1.25, length(p * vec2(0.85, 1.1))));
+
+  // The site's two themes get the same moving sky in their own colours.
+  // Dark: black and white only (grey clouds, white stars). Light: white, with the clouds and stars
+  // left as the faintest blue-grey trace.
+  vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+  float cl = dot(col, luma) * vig, sl = dot(st, luma) * vig;
+  vec3 night = vec3(cl * 0.75 + sl);
+  vec3 day = vec3(1.0) - vec3(0.10, 0.075, 0.03) * clamp(cl * 2.2 + sl * 0.6, 0.0, 1.0);
+  float win = uPortal.w * (1.0 - smoothstep(uPortal.z * 0.66, uPortal.z, length(gl_FragCoord.xy - uPortal.xy)));
+  gl_FragColor = vec4(mix(day, night, max(uDark, win)), 1.0);
 }
 `;
