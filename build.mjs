@@ -8,7 +8,7 @@ import { glossary, parents } from "./docs/extras.js";
 import { esc, md, simBlock } from "./docs/app.js";
 import { ART, KAI_FACE, FIGS, cover } from "./docs/visuals.js";
 
-export const BASE = "https://ai-skills-lab-ar26.web.app"; // canonical host (GitHub Pages is a mirror)
+export const BASE = "https://ai-skills-lab.online"; // canonical host (ai-skills-lab-ar26.web.app and GitHub Pages are mirrors)
 const DOCS = new URL("./docs/", import.meta.url);
 const today = new Date().toISOString().slice(0, 10);
 const SITE = "AI Skills Lab";

@@ -4,7 +4,7 @@ A free, friendly course on using AI safely and writing better prompts, from Begi
 
 Developed by **[Althaf Rismy](https://terracoder-123.github.io/)**.
 
-- Live (Firebase Hosting): https://ai-skills-lab-ar26.web.app
+- Live: https://ai-skills-lab.online (Firebase Hosting, also at https://ai-skills-lab-ar26.web.app)
 - Mirror (GitHub Pages): https://terracoder-123.github.io/ai-skills-lab/
 
 ## What's inside

@@ -122,7 +122,7 @@ assert.equal(unpack(pack(pA, "Sam")).name, "Sam");
 const code = await encodeProgress(pA, "");
 assert.ok(code.length < 400, "the link code stays short enough for an easy QR code");
 assert.deepEqual((await decodeProgress(code)).p, pA, "link code round trip");
-assert.equal(codeFrom(`https://ai-skills-lab-ar26.web.app/#/sync/${code}`), code);
+assert.equal(codeFrom(`https://ai-skills-lab.online/#/sync/${code}`), code);
 assert.equal(codeFrom("not a link at all"), "");
 await assert.rejects(decodeProgress("zzzz!!"), "rejects junk");
 const evil = unpack({ v: 1, l: "9x" + "-".repeat(30), g: [1e9, 5], x: [1e12, -4, "a", [20000, 1, 1]], k: ["<img>", 7] }).p;

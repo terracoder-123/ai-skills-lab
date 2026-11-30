@@ -1254,7 +1254,7 @@ function parentsPage() {
 }
 
 // ----- Teacher pack: worksheets and slides -----
-const SITE_HOST = "ai-skills-lab-ar26.web.app";
+const SITE_HOST = "ai-skills-lab.online";
 
 function teachIndex() {
   view(indexHtml(head), "Teacher pack", `Free printable AI safety worksheets and classroom slides for all ${lessons.length} lessons, with answer keys. No sign-up.`);

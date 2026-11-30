@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ai-skills-lab-ar26.web.app/sitemap.xml
+Sitemap: https://ai-skills-lab.online/sitemap.xml
