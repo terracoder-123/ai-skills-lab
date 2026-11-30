@@ -15,6 +15,7 @@ uniform float uTime;
 uniform vec2 uMouse;
 uniform float uScroll;
 uniform float uDark;
+uniform vec3 uNight, uNightCloud; // the dark sky's base colour and cloud colour, from the theme
 uniform vec4 uPortal; // x, y, radius in pixels, strength: a dark round window in the light theme
 
 float hash(vec2 p) {
@@ -86,7 +87,7 @@ void main() {
   // left as the faintest blue-grey trace.
   vec3 luma = vec3(0.2126, 0.7152, 0.0722);
   float cl = dot(col, luma) * vig, sl = dot(st, luma) * vig;
-  vec3 night = vec3(cl * 0.75 + sl);
+  vec3 night = uNight + uNightCloud * cl + vec3(sl);
   vec3 day = vec3(1.0) - vec3(0.10, 0.075, 0.03) * clamp(cl * 2.2 + sl * 0.6, 0.0, 1.0);
   float win = uPortal.w * (1.0 - smoothstep(uPortal.z * 0.66, uPortal.z, length(gl_FragCoord.xy - uPortal.xy)));
   gl_FragColor = vec4(mix(day, night, max(uDark, win)), 1.0);

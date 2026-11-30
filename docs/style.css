@@ -74,6 +74,8 @@
   --logo-2: #06b6d4;
   --logo-fg: #ffffff;
   --tb-track: #eef2f8;
+  --sky-night: 0.024 0.055 0.14;
+  --sky-cloud: 0.3 0.45 0.95;
   --tb-knob: #ffffff;
   --tb-icon: #d97706;
   --cover-bg: #eaf1ff;
@@ -101,23 +103,23 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   color-scheme: light;
 }
-/* Dark theme: black and white only */
+/* Dark theme: dark blue, with red and pink */
 :root[data-theme="dark"] {
-  --bg: #000000;
-  --panel: rgba(12, 12, 12, 0.88);
-  --input: #0a0a0a;
-  --tint: rgba(255, 255, 255, 0.07);
-  --line: rgba(255, 255, 255, 0.13);
-  --line-strong: rgba(255, 255, 255, 0.26);
-  --line-dim: #525252;
+  --bg: #060e24;
+  --panel: rgba(12, 24, 52, 0.86);
+  --input: #0a1730;
+  --tint: rgba(236, 72, 153, 0.12);
+  --line: rgba(148, 170, 230, 0.16);
+  --line-strong: rgba(148, 170, 230, 0.3);
+  --line-dim: #2f416b;
   --text: #ffffff;
-  --soft: #d4d4d4;
-  --muted: #a3a3a3;
+  --soft: #cdd6ea;
+  --muted: #93a1c2;
   --hi: #ffffff;
-  --on-accent: #000000;
-  --a1: #ffffff;
-  --a1-hover: #d4d4d4;
-  --a2: #e5e5e5;
+  --on-accent: #ffffff;
+  --a1: #f472b6;
+  --a1-hover: #f9a8d4;
+  --a2: #fb7185;
   --ok: #ffffff;
   --bad: #a3a3a3;
   --warn: #e5e5e5;
@@ -129,23 +131,23 @@
   --intermediate: #ffffff;
   --advanced: #ffffff;
   --pro: #ffffff;
-  --c-cy: 255, 255, 255;
-  --c-vi: 255, 255, 255;
-  --c-vd: 255, 255, 255;
-  --c-la: 255, 255, 255;
-  --c-pv: 255, 255, 255;
-  --c-pk: 255, 255, 255;
-  --c-ln: 255, 255, 255;
+  --c-cy: 244, 114, 182;
+  --c-vi: 236, 72, 153;
+  --c-vd: 225, 29, 72;
+  --c-la: 251, 113, 133;
+  --c-pv: 249, 168, 212;
+  --c-pk: 244, 114, 182;
+  --c-ln: 148, 170, 230;
   --c-gr: 255, 255, 255;
   --c-ro: 163, 163, 163;
   --c-am: 229, 229, 229;
   --c-or: 212, 212, 212;
-  --c-te: 255, 255, 255;
-  --c-pn: 8, 8, 8;
-  --c-pn2: 24, 24, 24;
+  --c-te: 239, 68, 68;
+  --c-pn: 8, 17, 38;
+  --c-pn2: 17, 32, 66;
   --c-sh: 0, 0, 0;
-  --t-vi: #ffffff;
-  --t-cy: #ffffff;
+  --t-vi: #f9a8d4;
+  --t-cy: #fda4af;
   --t-am: #e5e5e5;
   --t-am-strong: #ffffff;
   --t-am-soft: #e5e5e5;
@@ -153,44 +155,46 @@
   --t-gr-soft: #ffffff;
   --t-ro: #d4d4d4;
   --t-ro-soft: #d4d4d4;
-  --code-bg: #0a0a0a;
+  --code-bg: #071027;
   --code-text: #f5f5f5;
   --placeholder: #737373;
   --ig: #ffffff;
-  --star: #ffffff;
+  --star: #f472b6;
   --flame: linear-gradient(135deg, #a3a3a3, #ffffff);
   --xp-pop: linear-gradient(135deg, #ffffff, #d4d4d4);
   --on-xp: #000000;
-  --face-bg: linear-gradient(135deg, #262626, #0a0a0a);
-  --fab-bg: linear-gradient(135deg, #171717, #000000);
+  --face-bg: linear-gradient(135deg, #1e3a8a, #0c1a3a);
+  --fab-bg: linear-gradient(135deg, #0c1a3a, #060e24);
   --fab-text: #ffffff;
-  --foot-bg: linear-gradient(180deg, rgba(var(--c-sh), 0.55), #050505);
-  --sel-bg: rgba(255, 255, 255, 0.9);
-  --sel-fg: #000000;
-  --scroll-thumb: #525252;
-  --logo-1: #ffffff;
-  --logo-2: #ffffff;
-  --logo-fg: #000000;
-  --tb-track: #161616;
-  --tb-knob: #ffffff;
-  --tb-icon: #000000;
-  --cover-bg: #060a1e;
+  --foot-bg: linear-gradient(180deg, rgba(6, 14, 36, 0.55), #040a1a);
+  --sel-bg: rgba(236, 72, 153, 0.55);
+  --sel-fg: #ffffff;
+  --scroll-thumb: #2a3c66;
+  --logo-1: #ef4444;
+  --logo-2: #ec4899;
+  --logo-fg: #ffffff;
+  --tb-track: #0c1a3a;
+  --sky-night: 0.024 0.055 0.14;
+  --sky-cloud: 0.3 0.45 0.95;
+  --tb-knob: #ec4899;
+  --tb-icon: #ffffff;
+  --cover-bg: #060e24;
   --cover-grid: #ffffff;
   --cover-star: #ffffff;
-  --grad: linear-gradient(135deg, #ffffff, #d4d4d4);
-  --grad-text: linear-gradient(92deg, #ffffff 0%, #bdbdbd 100%);
-  --grad-line: linear-gradient(90deg, transparent, #ffffff 50%, transparent);
-  --shine: linear-gradient(90deg, #ffffff, #8a8a8a, #ffffff, #ffffff);
-  --bar: linear-gradient(90deg, #ffffff, #8a8a8a);
-  --bar-1: linear-gradient(90deg, #737373, #a3a3a3);
-  --bar-2: linear-gradient(90deg, #d4d4d4, #ffffff);
-  --bar-v: linear-gradient(180deg, #ffffff, #8a8a8a);
-  --bar-v2: linear-gradient(180deg, #ffffff, #8a8a8a);
-  --conic: #ffffff, #525252, #ffffff;
-  --conic-cert: #ffffff, #525252, #ffffff, #525252, #ffffff;
-  --card-bg: linear-gradient(180deg, rgba(22, 22, 22, 0.88), rgba(10, 10, 10, 0.92));
+  --grad: linear-gradient(135deg, #ef4444 0%, #f43f5e 50%, #ec4899 100%);
+  --grad-text: linear-gradient(92deg, #fb7185 0%, #f472b6 60%, #f9a8d4 100%);
+  --grad-line: linear-gradient(90deg, transparent, #ef4444 20%, #ec4899 50%, #f9a8d4 80%, transparent);
+  --shine: linear-gradient(90deg, #fb7185, #f472b6, #f9a8d4, #fb7185);
+  --bar: linear-gradient(90deg, #ef4444, #ec4899);
+  --bar-1: linear-gradient(90deg, #be123c, #fb7185);
+  --bar-2: linear-gradient(90deg, #db2777, #f9a8d4);
+  --bar-v: linear-gradient(180deg, #f9a8d4, #e11d48);
+  --bar-v2: linear-gradient(180deg, #fb7185, #ec4899);
+  --conic: #ef4444, #ec4899, #f9a8d4, #ef4444;
+  --conic-cert: #ef4444, #ec4899, #f9a8d4, #ec4899, #ef4444;
+  --card-bg: linear-gradient(180deg, rgba(16, 31, 66, 0.88), rgba(8, 18, 40, 0.92));
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 40px -24px rgba(var(--c-sh), 0.9);
-  --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 30px 60px -28px rgba(255, 255, 255, 0.2);
+  --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 30px 60px -28px rgba(236, 72, 153, 0.4);
   color-scheme: dark;
 }
 
@@ -1532,14 +1536,16 @@ html:not(.js) .boot { display: none; }
 /* light: soft coloured halos behind text read as blur on white */
 :root:not([data-theme="dark"]) :is(.qres.ok, .field b, .hud-label b, .ward-lv b, .daily-xp, .xp-flame.big b, .story-nav span.on, .lu-badge b) { text-shadow: none; }
 
-/* dark is black and white only: pictures go grey (Kai and the animations keep their colours) */
-[data-theme="dark"] :is(.art, .cover, .xp-badge svg, .lu-badge svg, .xp-flame svg, .xp-lv svg, .confetti, .stars svg) { filter: grayscale(1); }
-[data-theme="dark"] :is(.head-art .art, .lesson-head .art, .s-title .s-art) { filter: grayscale(1) drop-shadow(0 0 18px rgba(255, 255, 255, 0.12)); }
+/* dark is dark blue with red and pink: the blue pictures keep their colour, the gold, orange and
+   multicolour ones go grey (Kai and the animations keep their colours) */
+[data-theme="dark"] :is(.cover, .xp-flame svg, .confetti, .stars svg) { filter: grayscale(1); }
+[data-theme="dark"] .art [stroke="#34d399"] { stroke: #60a5fa; }
+[data-theme="dark"] .art [fill="#fde68a"] { fill: #93c5fd; }
 [data-theme="dark"] .bdg svg { filter: grayscale(1) drop-shadow(0 0 10px rgba(255, 255, 255, 0.25)); }
 [data-theme="dark"] .bdg.off svg { filter: grayscale(1); }
 [data-theme="dark"] .scribble::after { filter: grayscale(1) brightness(2.2); }
-[data-theme="dark"] .btn.primary { box-shadow: 0 10px 28px -16px rgba(255, 255, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
-[data-theme="dark"] .btn.primary:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 14px 34px -14px rgba(255, 255, 255, 0.55); }
+[data-theme="dark"] .btn.primary { box-shadow: 0 10px 28px -14px rgba(236, 72, 153, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+[data-theme="dark"] .btn.primary:hover { box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.22), 0 14px 32px -12px rgba(239, 68, 68, 0.6); }
 /* light: buttons with soft shadows instead of neon glows */
 :root:not([data-theme="dark"]) .btn:hover { box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.12), 0 10px 24px -16px rgba(37, 99, 235, 0.55); }
 :root:not([data-theme="dark"]) .btn.primary { box-shadow: 0 8px 20px -12px rgba(29, 78, 216, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
