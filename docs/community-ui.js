@@ -2,6 +2,8 @@
 // as `ui` ({ view, head, md, esc, icon, notify, $, findSensitive, fmtDate, reduced }).
 import * as A from "./account.js";
 import * as C from "./community.js";
+import { readStats, count } from "./stats.js";
+import { lessons } from "./content.js";
 
 const STATUS = { pending: ["Waiting for review", "wait"], published: ["Published", "ok"], rejected: ["Not approved", "no"] };
 const badge = (s) => `<span class="badge st-${(STATUS[s] || STATUS.pending)[1]}">${(STATUS[s] || STATUS.pending)[0]}</span>`;
@@ -98,6 +100,7 @@ async function submitAuth(ui, form) {
     } else if (kind === "signup") {
       await A.signUpWithEmail(name.slice(0, 80), email, password);
       ui.notify("Account created", `Welcome, ${name}! We've emailed you a link to confirm your address.`);
+      count("signup");
     } else {
       await A.resetPassword(email);
       say("If there's an account for that email, a link to choose a new password is on its way. Check your inbox.", false);
@@ -314,7 +317,7 @@ export async function communityPostPage(ui, id) {
 }
 
 // ---------- admin panel ----------
-const TABS = [["review", "Review"], ["posts", "Posts"], ["new", "New post"], ["kai", "Control Kai"], ["users", "Users", true]];
+const TABS = [["review", "Review"], ["posts", "Posts"], ["new", "New post"], ["kai", "Control Kai"], ["stats", "Visitors"], ["users", "Users", true]];
 
 export async function adminPage(ui, tab = "review", arg) {
   const st = gate(ui, "Admin panel", "For admins only.", "Sign in with your admin account to open the admin panel.");
@@ -330,8 +333,38 @@ export async function adminPage(ui, tab = "review", arg) {
   const sup = A.isSuper();
   const nav = `<nav class="subnav admin-tabs" aria-label="Admin">${TABS.filter(([, , s]) => !s || sup).map(([k, t]) => `<a href="#/admin/${k}"${k === tab || (tab === "edit" && k === "posts") ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
   const page = (inner, lead) => ui.view(`${nav}${ui.head("Admin panel", lead, "", sup ? "Super admin" : "Admin")}${inner}`, "Admin panel");
-  const P = { review, posts, new: newPost, edit, kai, users }[tab] || review;
+  const P = { review, posts, new: newPost, edit, kai, users, stats }[tab] || review;
   return P(ui, page, arg);
+}
+
+// ---------- visitors: cookie-free counts (stats.js) ----------
+const PAGE_NAMES = { home: "Home", learn: "Course map", lesson: "Lessons", practice: "Practice", daily: "Daily challenge", game: "Safe or Not?", library: "Prompt Library",
+  builder: "Prompt Builder", final: "Final Challenge", glossary: "Glossary", tutor: "Talk to Kai", blog: "Blog", parents: "Parents and teachers", teach: "Teacher pack",
+  class: "Classes", certificate: "Certificate", verify: "Certificate checks", signin: "Sign in", write: "Write a post", kai: "Kai's wardrobe", sync: "Move progress" };
+const pageName = (k) => k.startsWith("view:") ? PAGE_NAMES[k.slice(5)] || k.slice(5) : `Search page: /${k.slice(5).replace(/-/g, "/")}`;
+async function stats(ui, page) {
+  const lead = "The last 14 days. No cookies or IDs: just how often each page, lesson and quiz pass happened (once per visit).";
+  page(`<p class="muted">Counting...</p>`, lead);
+  let data;
+  try { data = await readStats(A.firebase, 14); } catch (e) { return page(`<p class="muted">${failed(e)}</p>`, lead); }
+  const { days, counts } = data, totals = {};
+  for (const d of days) for (const [k, v] of Object.entries(counts[d])) totals[k] = (totals[k] || 0) + v;
+  const isView = (k) => k.startsWith("view:") || k.startsWith("page:");
+  const perDay = days.map((d) => [d, Object.entries(counts[d]).filter(([k]) => isView(k)).reduce((n, [, v]) => n + v, 0)]);
+  const max = Math.max(1, ...perDay.map(([, n]) => n)), sum = (pre) => Object.entries(totals).filter(([k]) => k.startsWith(pre)).reduce((n, [, v]) => n + v, 0);
+  const top = Object.entries(totals).filter(([k]) => isView(k)).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const rows = lessons.map((l) => [l, totals["open:" + l.id] || 0, totals["pass:" + l.id] || 0]);
+  page(`<div class="stats">
+      <div class="card stat"><b>${sum("view:") + sum("page:")}</b><span>Page visits</span></div>
+      <div class="card stat"><b>${sum("open:")}</b><span>Lessons started</span></div>
+      <div class="card stat"><b>${sum("pass:")}</b><span>Quizzes passed</span></div>
+      <div class="card stat"><b>${(totals.signup || 0) + (totals.certificate || 0)}</b><span>Sign-ups and certificates</span></div>
+    </div>
+    <section class="card"><h2>Visits per day</h2><div class="day-bars">${perDay.map(([d, n]) => `<div class="dbar" title="${d}: ${n}"><i style="height:${Math.round((n / max) * 100)}%"></i><span>${d.slice(8)}</span></div>`).join("")}</div></section>
+    <div class="class-grid">
+      <section class="card"><h2>Most visited</h2>${top.length ? `<table class="sync-table"><tbody>${top.map(([k, v]) => `<tr><th scope="row">${ui.esc(pageName(k))}</th><td>${v}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No visits counted yet.</p>`}</section>
+      <section class="card"><h2>Lessons: started and passed</h2><table class="sync-table"><thead><tr><th>Lesson</th><th>Started</th><th>Passed</th></tr></thead><tbody>${rows.map(([l, o, p]) => `<tr><th scope="row">${ui.esc(l.title)}</th><td>${o}</td><td>${p}</td></tr>`).join("")}</tbody></table></section>
+    </div>`, lead);
 }
 
 const row = (ui, p, actions) => `

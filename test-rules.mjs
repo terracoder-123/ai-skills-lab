@@ -39,10 +39,14 @@ async function write(who, path, data, { update = false, merge = null } = {}) {
 const get = async (who, path) => (await fetch(`${BASE}/${path}`, { headers: auth(who) })).status;
 const del = async (who, path) => (await fetch(`${BASE}/${path}`, { method: "DELETE", headers: auth(who) })).status;
 const list = async (who, collection, filter) => {
-  const q = { from: [{ collectionId: collection }] };
+  // sub-collections are queried from their parent document: classes/ABC234/members
+  const parts = collection.split("/"), id = parts.pop(), parent = parts.length ? "/" + parts.join("/") : "";
+  const q = { from: [{ collectionId: id }] };
   if (filter) q.where = { fieldFilter: { field: { fieldPath: filter[0] }, op: "EQUAL", value: toFs(filter[1]) } };
-  return (await fetch(`${BASE}:runQuery`, { method: "POST", headers: { "Content-Type": "application/json", ...auth(who) }, body: JSON.stringify({ structuredQuery: q }) })).status;
+  return (await fetch(`${BASE}${parent}:runQuery`, { method: "POST", headers: { "Content-Type": "application/json", ...auth(who) }, body: JSON.stringify({ structuredQuery: q }) })).status;
 };
+const bump = async (who, path) => (await fetch(`${BASE}:commit`, { method: "POST", headers: { "Content-Type": "application/json", ...auth(who) },
+  body: JSON.stringify({ writes: [{ transform: { document: `${NAME}/${path}`, fieldTransforms: [{ fieldPath: "n", increment: { integerValue: "1" } }] } }] }) })).status;
 const reset = () => fetch(`http://${HOST}/emulator/v1/projects/${P}/databases/(default)/documents`, { method: "DELETE" });
 
 const ok = (s, what) => assert.equal(s, 200, `${what}: expected allowed, got ${s}`);
@@ -146,6 +150,78 @@ await test("email accounts confirm their address before posting", async () => {
   ok(await write("eve", "users/eve", { name: "Eve", photo: "", role: "user", createdAt: NOW }), "an unconfirmed account still gets a profile");
   no(await write("eve", "posts/e1", post("eve")), "can't post before confirming");
   ok(await write("sam", "posts/s9", post("sam")), "a confirmed account can post");
+});
+
+await test("saved progress belongs to its owner only", async () => {
+  await seed();
+  const mine = { data: JSON.stringify({ "what-is-ai": { best: 3, total: 3 } }), passed: 1, xp: 40, updatedAt: NOW };
+  ok(await write("sam", "progress/sam", mine), "save your own progress");
+  ok(await get("sam", "progress/sam"), "read your own progress");
+  no(await get("ana", "progress/sam"), "someone else can't read it");
+  no(await get("mod", "progress/sam"), "admins can't read it either");
+  no(await write("ana", "progress/sam", mine, { update: true }), "someone else can't change it");
+  no(await write("ana", "progress/ana", { ...mine, secret: "x" }), "only the known fields");
+  no(await write("ana", "progress/ana", { ...mine, passed: "lots" }), "the summary must be numbers");
+  no(await get(null, "progress/sam"), "signed out, no access");
+});
+
+await test("classes: teachers start them, students join, only the teacher sees the roster", async () => {
+  await seed();
+  ok(await write("owner", "users/eve", { name: "Eve", photo: "", role: "user", createdAt: NOW }), "seed eve");
+  const cls = { name: "Year 7 Digital Tech", teacherUid: "sam", teacherName: "Ms Sam", createdAt: NOW };
+  ok(await write("sam", "classes/ABC234", cls), "a confirmed teacher starts a class");
+  no(await write("eve", "classes/XYZ234", { ...cls, teacherUid: "eve" }), "an unconfirmed account can't start one");
+  no(await write("ana", "classes/QWE234", cls), "you can't start a class in someone else's name");
+  no(await write("sam", "classes/abc", { ...cls }), "codes are 6 capital letters and numbers");
+  ok(await get("ana", "classes/ABC234"), "anyone signed in with the code can look it up");
+  no(await get(null, "classes/ABC234"), "but not signed out");
+  ok(await list("sam", "classes", ["teacherUid", "sam"]), "a teacher lists their classes");
+  no(await list("ana", "classes", ["teacherUid", "sam"]), "nobody lists someone else's classes");
+  const me = { name: "Ana", passed: 2, xp: 120, joinedAt: NOW, updatedAt: NOW };
+  ok(await write("ana", "classes/ABC234/members/ana", me), "a student joins");
+  no(await write("ana", "classes/ABC234/members/mod", { ...me, name: "Mod" }), "nobody joins as someone else");
+  no(await write("ana", "classes/NOPE22/members/ana", me), "you can't join a class that doesn't exist");
+  ok(await list("sam", "classes/ABC234/members"), "the teacher sees the roster");
+  no(await list("ana", "classes/ABC234/members"), "students don't see the roster");
+  ok(await get("ana", "classes/ABC234/members/ana"), "a student sees their own entry");
+  no(await get("mod", "classes/ABC234/members/ana"), "other people (even admins) don't");
+  ok(await write("ana", "classes/ABC234/members/ana", { passed: 5, xp: 300, updatedAt: NOW }, { update: true }), "a student's progress updates");
+  no(await write("ana", "classes/ABC234/members/ana", { joinedAt: NOW, updatedAt: NOW }, { update: true }), "but only the summary fields");
+  ok(await write("ana", "users/ana/classes/ABC234", { name: "Year 7 Digital Tech", teacherName: "Ms Sam", joinedAt: NOW }), "students keep their own list of classes");
+  no(await get("sam", "users/ana/classes/ABC234"), "which nobody else reads");
+  ok(await del("sam", "classes/ABC234/members/ana"), "the teacher can remove a student");
+  no(await write("ana", "classes/ABC234/members/ana", { passed: 6, xp: 310, updatedAt: NOW }, { update: true }), "a removed student can't sneak their progress back");
+  no(await del("ana", "classes/ABC234"), "only the teacher deletes the class");
+  ok(await del("sam", "classes/ABC234"), "the teacher deletes the class");
+});
+
+await test("certificates: public to check, only issued after every lesson", async () => {
+  await seed();
+  ok(await write("owner", "users/eve", { name: "Eve", photo: "", role: "user", createdAt: NOW }), "seed eve");
+  const done = { data: "{}", passed: 24, xp: 2000, updatedAt: NOW };
+  ok(await write("sam", "progress/sam", done), "sam passed every lesson");
+  ok(await write("ana", "progress/ana", { ...done, passed: 10 }), "ana passed 10");
+  ok(await write("eve", "progress/eve", done), "eve passed every lesson");
+  const cert = { name: "Sam Lee", passed: 24, issuedAt: NOW };
+  ok(await write("sam", "certificates/sam", cert), "a learner who passed everything gets a certificate");
+  ok(await get(null, "certificates/sam"), "anyone can check it, even signed out");
+  no(await write("ana", "certificates/ana", cert), "not before passing every lesson");
+  no(await write("eve", "certificates/eve", cert), "email accounts confirm their address first");
+  no(await write("ana", "certificates/sam", cert, { update: true }), "nobody issues someone else's");
+  no(await write("sam", "certificates/sam", { ...cert, passed: 99, extra: 1 }, { update: true }), "only the known fields");
+});
+
+await test("visitor counts only go up by one, and only admins read them", async () => {
+  await seed();
+  ok(await bump(null, "stats/2026-11-30/c/view:home"), "a visit is counted without signing in");
+  ok(await bump(null, "stats/2026-11-30/c/view:home"), "and counted again");
+  no(await write(null, "stats/2026-11-30/c/view:home", { n: 50 }, { update: true }), "a count can't jump");
+  no(await write(null, "stats/2026-11-30/c/view:learn", { n: 7 }), "a new count starts at 1");
+  no(await bump(null, "stats/2026-11-30/c/Not A Key!"), "keys are simple names");
+  no(await bump(null, "stats/yesterday/c/view:home"), "days are dates");
+  no(await get(null, "stats/2026-11-30/c/view:home"), "visitors can't read the numbers");
+  no(await get("sam", "stats/2026-11-30/c/view:home"), "nor can users");
+  ok(await get("mod", "stats/2026-11-30/c/view:home"), "admins can");
 });
 
 console.log(`all ${n} rule groups passed`);

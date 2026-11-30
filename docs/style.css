@@ -1573,3 +1573,46 @@ html:not(.js) .boot { display: none; }
 .auth-msg.ok { color: var(--t-gr); background: rgba(var(--c-gr), 0.1); border-color: rgba(var(--c-gr), 0.35); }
 @media (max-width: 560px) { .signin-card > .sync-ic { display: none; } .signin-card { padding: 18px; } }
 
+/* ---------- Classroom mode ---------- */
+.class-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 18px; align-items: start; }
+.class-card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.3rem; }
+.class-card h3 { margin: 20px 0 8px; font-size: 1rem; }
+.class-join .code-in { max-width: 170px; font: 700 1.25rem/1 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; }
+.class-new .input { flex: 1; min-width: 180px; max-width: none; }
+.class-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.class-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+.class-list li span { display: grid; min-width: 0; }
+.class-list small { color: var(--muted); font-size: 0.82rem; }
+.class-share { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px 28px; align-items: center; margin: 14px 0 22px; }
+.class-code { margin: 0; font: 800 clamp(2rem, 6vw, 2.8rem)/1 var(--f-mono); letter-spacing: 0.16em; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.class-how p { margin: 0 0 10px; color: var(--soft); }
+.class-how .input { flex: 1; max-width: none; font-size: 0.9rem; }
+.roster { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.roster th, .roster td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.roster thead th { font: 600 0.7rem var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.roster tbody th { font-weight: 700; color: var(--text); }
+.rbar { display: inline-block; width: 90px; height: 8px; margin-right: 8px; border-radius: 99px; background: rgba(var(--c-ln), 0.12); overflow: hidden; vertical-align: middle; }
+.rbar i { display: block; height: 100%; border-radius: inherit; background: var(--bar); }
+.class-tools { margin: 18px 0 8px; }
+@media (max-width: 640px) { .class-share { grid-template-columns: 1fr; } }
+
+/* ---------- Certificates: share link and checks ---------- */
+.cert-share { margin-top: 14px; display: grid; justify-items: center; gap: 4px; }
+.cert-share .input { max-width: 420px; font-size: 0.9rem; }
+.verify-ok { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; background: var(--ok-solid); color: var(--on-ok); box-shadow: 0 0 0 8px rgba(var(--c-gr), 0.14); }
+
+/* ---------- Daily reminders ---------- */
+.remind { max-width: 760px; margin: 22px auto 0; }
+.verify .eyebrow { display: flex; justify-content: center; }
+.remind h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.25rem; }
+.remind > p { margin: 0 0 14px; color: var(--soft); }
+.remind-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.remind-opt { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }
+.remind-opt .row { gap: 8px; }
+
+/* ---------- Admin: visitors ---------- */
+.day-bars { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding-top: 10px; }
+.dbar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+.dbar i { display: block; width: 100%; max-width: 34px; min-height: 2px; border-radius: 6px 6px 0 0; background: var(--bar-v2); }
+.dbar span { font: 600 0.7rem var(--f-mono); color: var(--muted); }
+

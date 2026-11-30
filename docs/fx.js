@@ -5,6 +5,7 @@
 // touches the DOM until init() runs in a browser.
 import { NEBULA_VERT, NEBULA_FRAG } from "./nebula.js";
 import { initTheme, isDark, skyColours } from "./theme.js";
+import { count as countVisit } from "./stats.js";
 
 const W = typeof window !== "undefined" && typeof document !== "undefined";
 const mq = (q) => W && matchMedia(q).matches;
@@ -482,6 +483,9 @@ function init() {
     onFrame(runEffects);
   }
   // The static SEO pages have no router, so enhance their content here.
-  if (!document.getElementById("app")) enhance(document.querySelector("main"));
+  if (!document.getElementById("app")) {
+    enhance(document.querySelector("main"));
+    countVisit(`page:${location.pathname.replace(/^\/|\/$/g, "") || "home"}`);
+  }
 }
 if (W) init();

@@ -178,8 +178,8 @@ export const ART = {
 
 // The logo: a chat bubble with an AI spark. Its colours come from the theme (--logo-* in style.css);
 // the fill attributes are the fallback where the stylesheet isn't loaded. Also on the printable worksheets.
-const BUBBLE = "M9 3h14a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6h-8l-6 5v-5.3A6 6 0 0 1 3 18V9a6 6 0 0 1 6-6z";
-const SPARK = "M16 6.8l1.9 4.8 4.8 1.9-4.8 1.9-1.9 4.8-1.9-4.8-4.8-1.9 4.8-1.9z";
+export const BUBBLE = "M9 3h14a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6h-8l-6 5v-5.3A6 6 0 0 1 3 18V9a6 6 0 0 1 6-6z";
+export const SPARK = "M16 6.8l1.9 4.8 4.8 1.9-4.8 1.9-1.9 4.8-1.9-4.8-4.8-1.9 4.8-1.9z";
 export const LOGO = `<svg class="logo" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="lg1" stop-color="#2563eb"/><stop offset="1" class="lg2" stop-color="#06b6d4"/></linearGradient></defs><path class="lgb" fill="url(#lgo)" d="${BUBBLE}"/><path class="lgf" fill="#fff" d="${SPARK}"/><circle class="lgf" fill="#fff" cx="23.6" cy="7.6" r="1.5"/></svg>`;
 // The same mark with fixed colours, for the browser tab and the app icons
 export const LOGO_FLAT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><path fill="url(#g)" d="${BUBBLE}"/><path fill="#fff" d="${SPARK}"/><circle fill="#fff" cx="23.6" cy="7.6" r="1.5"/></svg>`;
