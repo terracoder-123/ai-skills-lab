@@ -8,7 +8,11 @@ export const firebaseConfig = {
   appId: "",
 };
 
-export const configured = () => Boolean(firebaseConfig.apiKey && firebaseConfig.appId);
+// Sign-in only runs on the site's own addresses (the ones allowed in Firebase Authentication), so the
+// GitHub Pages mirror simply works without accounts.
+const HOSTS = ["ai-skills-lab.online", "ai-skills-lab-ar26.web.app", "ai-skills-lab-ar26.firebaseapp.com"];
+const onSite = () => { try { return HOSTS.includes(location.hostname); } catch { return false; } };
+export const configured = () => Boolean(firebaseConfig.apiKey && firebaseConfig.appId) && onSite();
 
 // Local testing against the Firebase emulators: on localhost, with localStorage "asl-emulators" set to "1"
 export const emulators = () => {

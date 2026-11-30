@@ -1741,7 +1741,7 @@ export const faq = [
   { q: "certificate badge finish complete completion", a: "Pass every lesson quiz (2 out of 3 or better) and your certificate unlocks on the Certificate page. You also earn badges for each level, the Safe or Not game and the Final Challenge." },
   { q: "kid kids child children young parent parents teacher teachers family school classroom", a: "Every lesson has an \"In simple words\" box from Kai, written for younger learners, and a Listen button that reads the lesson aloud. Parents and teachers can find family rules and classroom activities on the Parents & Teachers page." },
   { q: "game play fun practise practice exercise", a: "Try the Safe or Not game in the Practice area: decide whether everyday AI situations are safe, and see why. There's also a Prompt Library and a Final Challenge." },
-  { q: "free cost price pay account sign signup login register", a: "Everything here is free. There's no account and no sign-up. Your progress is saved in this browser only." },
+  { q: "free cost price pay account sign signup login register", a: "Everything here is free, and you don't need an account: your progress is saved in this browser. Signing in with Google is optional, and only needed if you want to write a blog post." },
   { q: "which best ai tool app chatgpt gemini claude copilot choose", a: "The big assistants (ChatGPT, Gemini, Claude, Copilot) are all good for learning and everyday tasks, and the skills in this course work with any of them. Pick one your school or workplace allows, and check its privacy settings." },
   { q: "safe safely privacy private data share never paste tell ai personal information secure", a: "Treat every chat as if a stranger could read it. Never paste passwords, codes, ID or bank numbers, or other people's private information. Remove personal details and keep the problem.", lesson: "safe-use" },
 ];
@@ -1757,7 +1757,7 @@ I wanted a place where someone could start from zero and end up properly good at
 
 So that's what this site is. Twenty-four short lessons across four levels, from Beginner to Pro. Every lesson ends with a quiz, because reading about prompts and writing them are very different skills. There's a prompt builder you can use with any AI tool, a game for spotting unsafe situations, and a small tutor that answers questions about the course right in your browser.
 
-It's free. There are no accounts, and your progress stays on your own device. I'd rather you spend five minutes learning something than five minutes filling in a sign-up form.
+It's free. You don't need an account, and your progress stays on your own device. I'd rather you spend five minutes learning something than five minutes filling in a sign-up form.
 
 If you finish the Pro level, you'll know more about using AI safely than most people who use it every day. That's a low bar, honestly. But it's a start.`,
   },

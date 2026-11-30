@@ -1501,8 +1501,21 @@ function navIndicator() {
   ind.style.opacity = "1";
 }
 
+// The site moved to ai-skills-lab.online. Visitors on the old address are sent there, and their
+// progress travels inside the link, the same way "Move progress" works, so nothing is lost.
+const OLD_HOST = "ai-skills-lab-ar26.web.app", NEW_HOME = "https://ai-skills-lab.online/";
+const moving = typeof location !== "undefined" && location.hostname === OLD_HOST;
+async function moveHost() {
+  let hash = location.hash;
+  if (!hash.startsWith("#/sync/")) {
+    try { const p = progress.get(); if (Object.keys(p).length) hash = "#/sync/" + (await encodeProgress(p, certName())); } catch {}
+  }
+  location.replace(NEW_HOME + hash);
+}
+
 let firstRoute = true;
 function route() {
+  if (moving) return;
   if (firstRoute || reduced()) {
     firstRoute = false;
     viaTransition = false;
@@ -1514,6 +1527,7 @@ function route() {
 }
 
 if (typeof document !== "undefined") {
+  if (moving) moveHost();
   addEventListener("hashchange", route);
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".copy-btn");

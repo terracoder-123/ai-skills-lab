@@ -4,7 +4,7 @@
 import { writeFileSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { AUTHOR, AUTHOR_URL, levels, lessons, posts, kids } from "./docs/content.js";
-import { glossary, parents } from "./docs/extras.js";
+import { glossary, parents, library } from "./docs/extras.js";
 import { esc, md, simBlock } from "./docs/app.js";
 import { ART, KAI_FACE, FIGS, cover } from "./docs/visuals.js";
 
@@ -27,7 +27,7 @@ function footer(pre) {
     <div class="wrap">
       ${lessonLinks(pre)}
       <nav class="foot-links" aria-label="Footer">
-        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}#/library">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/blog">Blog</a>
+        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}prompts/">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/blog">Blog</a>
       </nav>
       <p class="muted small">Free to use. Lessons are general guidance, not professional advice.</p>
     </div>
@@ -55,6 +55,7 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <meta name="description" content="${esc(desc)}">
   <meta name="author" content="${AUTHOR}">
   <link rel="canonical" href="${url}">
+  <script>if(location.hostname==="ai-skills-lab-ar26.web.app")location.replace("${BASE}"+location.pathname+location.hash)</script>
   <meta property="og:type" content="${type}">
   <meta property="og:site_name" content="${SITE}">
   <meta property="og:title" content="${esc(title)}">
@@ -169,6 +170,20 @@ urls.push(page({
   body: () => `
     <section class="page-head with-art"><div><p class="eyebrow" data-decode>Word bank</p><h1 class="split">AI glossary</h1><p class="lead">${glossary.length} AI words explained in simple language, for every age.</p></div><div class="head-art">${ART.beginner}</div></section>
     <dl class="gloss">${glossary.map(([t, d]) => `<div class="card" id="${slug(t)}"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`,
+}));
+
+// Prompt library: every prompt on one crawlable page
+const promptTotal = library.reduce((n, c) => n + c.items.length, 0);
+urls.push(page({
+  path: "prompts/",
+  title: "Free AI prompt library: copy-ready prompts for study, writing and work",
+  desc: `${promptTotal} free, copy-ready AI prompts for students, parents, teachers and professionals, for study, writing, work, research, creativity and family. Fill in the [BRACKETS] and paste into any AI chatbot.`,
+  schema: [{ "@type": "CollectionPage", name: "AI Skills Lab prompt library", description: `${promptTotal} free, copy-ready AI prompts with [BRACKETS] to fill in.`, url: `${BASE}/prompts/`, inLanguage: "en", isPartOf: { "@type": "WebSite", name: SITE, url: `${BASE}/` }, hasPart: library.flatMap((c) => c.items.map(([t, p]) => ({ "@type": "CreativeWork", name: t, text: p, genre: c.cat }))) }],
+  body: (pre) => `
+    <section class="page-head with-art"><div><p class="eyebrow" data-decode>Copy · Fill · Paste</p><h1 class="split">Prompt Library</h1><p class="lead">${promptTotal} ready-made prompts for study, writing, work, research, creativity and family. Copy one, replace the [BRACKETS] with your own details, and paste it into any AI tool.</p><a class="btn primary" href="${pre}#/library">Open the interactive library</a></div><div class="head-art">${ART.practice}</div></section>
+    <aside class="callout"><strong>Safety reminder</strong><p>Never put passwords, ID numbers or other people's private details into the brackets.</p></aside>
+    ${library.map((c) => `<h2>${esc(c.cat)}</h2><div class="grid3">${c.items.map(([t, p]) => `<div class="card lib-card"><h3>${esc(t)}</h3><div class="prompt-box"><pre>${esc(p)}</pre></div></div>`).join("")}</div>`).join("")}
+    <aside class="callout try"><strong>Want to write your own?</strong><p>The free course teaches the CRAFT formula, so your prompts work first time.</p><a class="btn small" href="${pre}lesson/craft/">Learn the CRAFT formula</a></aside>`,
 }));
 
 // Parents & teachers
