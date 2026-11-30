@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { AUTHOR, AUTHOR_URL, levels, lessons, posts, kids } from "./docs/content.js";
 import { glossary, parents } from "./docs/extras.js";
 import { esc, md, simBlock } from "./docs/app.js";
-import { ART, LOGO, KAI_FACE, FIGS, cover } from "./docs/visuals.js";
+import { ART, KAI_FACE, FIGS, cover } from "./docs/visuals.js";
 
 export const BASE = "https://ai-skills-lab-ar26.web.app"; // canonical host (GitHub Pages is a mirror)
 const DOCS = new URL("./docs/", import.meta.url);
@@ -20,13 +20,11 @@ const ld = (o) => `<script type="application/ld+json">${JSON.stringify({ "@conte
 const INDEX = readFileSync(new URL("index.html", DOCS), "utf8");
 const FAVICON = INDEX.match(/<link rel="icon"[^>]+>/)[0];
 const FONTS = INDEX.match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]+>/)[0]; // same fonts as the app
-const SKETCH = INDEX.match(/<svg width="0" height="0"[\s\S]*?<\/svg>/)[0]; // the hand-drawn wobble for icons and doodles
 
 function footer(pre) {
   return `
   <footer class="foot">
     <div class="wrap">
-      <p class="foot-sign hand">Keep asking good questions! – Althaf</p>
       ${lessonLinks(pre)}
       <nav class="foot-links" aria-label="Footer">
         <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}#/library">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/blog">Blog</a>
@@ -64,7 +62,7 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${image}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#fbf7ef">
+  <meta name="theme-color" content="#050816">
   <link rel="manifest" href="${pre}manifest.webmanifest">
   <link rel="apple-touch-icon" href="${pre}assets/apple-touch-icon.png">
   ${FAVICON}
@@ -72,14 +70,15 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   ${FONTS}
   <link rel="stylesheet" href="${pre}style.css">
+  <script type="module" src="${pre}fx.js"></script>
   ${schema.map(ld).join("\n  ")}
 </head>
 <body>
-  ${SKETCH}
+  <div class="bg" aria-hidden="true"></div>
   <header class="top">
     <div class="wrap bar">
       <a class="brand" href="${pre}">
-        ${LOGO}
+        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#fff"/></svg>
         <span>AI Skills <span class="grad">Lab</span></span>
       </a>
       <nav class="nav" aria-label="Main">
@@ -118,7 +117,7 @@ for (const [i, l] of lessons.entries()) {
       <div class="lesson-head">
         <div>
           <p class="crumb"><a href="${pre}#/learn">Course</a> <span class="tag lvl ${l.level}">${lv.name}</span> Lesson ${i + 1} of ${lessons.length} · ${l.mins} min</p>
-          <h1>${esc(l.title)}</h1>
+          <h1 class="split">${esc(l.title)}</h1>
           <p class="lead">${esc(l.intro)}</p>
           <a class="btn primary" href="${pre}#/lesson/${l.id}">Open the interactive lesson and quiz</a>
         </div>
@@ -152,7 +151,7 @@ for (const p of posts) {
     body: (pre) => `
     <article class="post">
       <p class="crumb"><a href="${pre}#/blog">← All posts</a></p>
-      <h1>${esc(p.title)}</h1>
+      <h1 class="split">${esc(p.title)}</h1>
       <div class="byline"><span class="avatar"><img src="${pre}assets/althaf.webp" alt="" width="40" height="40"></span><span>By <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a> · <time datetime="${p.date}">${new Date(p.date + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></span></div>
       ${cover(p.slug)}
       ${md(p.body)}
@@ -168,7 +167,7 @@ urls.push(page({
   desc: `${glossary.length} AI terms explained in plain English for kids, students and adults: prompt, hallucination, deepfake, prompt injection, multimodal AI and more.`,
   schema: [{ "@type": "DefinedTermSet", name: "AI Skills Lab glossary", hasDefinedTerm: glossary.map(([t, d]) => ({ "@type": "DefinedTerm", name: t, description: d, url: `${BASE}/glossary/#${slug(t)}` })) }],
   body: () => `
-    <section class="page-head with-art"><div><p class="eyebrow">Word bank</p><h1>AI glossary</h1><p class="lead">${glossary.length} AI words explained in simple language, for every age.</p></div><div class="head-art">${ART.beginner}</div></section>
+    <section class="page-head with-art"><div><p class="eyebrow" data-decode>Word bank</p><h1 class="split">AI glossary</h1><p class="lead">${glossary.length} AI words explained in simple language, for every age.</p></div><div class="head-art">${ART.beginner}</div></section>
     <dl class="gloss">${glossary.map(([t, d]) => `<div class="card" id="${slug(t)}"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`,
 }));
 
@@ -179,7 +178,7 @@ urls.push(page({
   desc: parents.lead,
   schema: [{ "@type": "Article", headline: parents.title, description: parents.lead, author, inLanguage: "en" }],
   body: (pre) => `
-    <section class="page-head with-art"><div><p class="eyebrow">Parents and teachers</p><h1>${parents.title}</h1><p class="lead">${parents.lead}</p></div><div class="head-art">${ART.family}</div></section>
+    <section class="page-head with-art"><div><p class="eyebrow" data-decode>Parents and teachers</p><h1 class="split">${parents.title}</h1><p class="lead">${parents.lead}</p></div><div class="head-art">${ART.family}</div></section>
     <a class="card teach-promo" href="${pre}#/teach"><span><b>Teacher pack</b><small>A printable worksheet with an answer key, and slides to present, for every one of the ${lessons.length} lessons. Free.</small></span><span class="arr">→</span></a>
     <article class="lesson doc">${md(parents.body)}</article>`,
 }));

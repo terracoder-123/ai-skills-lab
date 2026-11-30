@@ -14,23 +14,24 @@
   <meta property="og:url" content="https://ai-skills-lab-ar26.web.app/lesson/iterate/">
   <meta property="og:image" content="https://ai-skills-lab-ar26.web.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#fbf7ef">
+  <meta name="theme-color" content="#050816">
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M16.4 2.6c7.4.2 13.2 5.7 13 13.3-.2 7.5-6.1 13.6-13.6 13.5C8.3 29.3 2.4 23.4 2.6 15.8 2.8 8.3 8.9 2.4 16.4 2.6z' fill='%23f6c445'/%3E%3Cpath d='M8.6 10.4c.1-1.5 1.2-2.5 2.7-2.5l9.4.1c1.5 0 2.6 1.2 2.5 2.7l-.1 6.1c0 1.4-1.2 2.5-2.6 2.5h-4.6l-4.2 3.6.1-3.6h-.7c-1.5 0-2.6-1.2-2.6-2.7z' fill='%23fffdf8' stroke='%23221d17' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M12.6 13.7l2.3 2.2 4.3-4.6' fill='none' stroke='%23b4452a' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Caveat:wght@500..700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Manrope:wght@400..800&family=Orbitron:wght@500..900&family=Space+Grotesk:wght@400..700&display=swap">
   <link rel="stylesheet" href="../../style.css">
+  <script type="module" src="../../fx.js"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Talk back: iterate and refine","description":"Treat the first answer as a draft. Most of the skill is in the follow-up.","learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT5M","inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"Althaf Rismy","url":"https://terracoder-123.github.io/"},"teaches":["The first reply is a draft. Keep refining it.","Ask the AI to question you when you're unsure what to include.","If a chat goes off track, start a new one with a clean prompt."],"isPartOf":{"@type":"Course","name":"AI Skills Lab: Beginner to Pro","url":"https://ai-skills-lab-ar26.web.app/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Course","item":"https://ai-skills-lab-ar26.web.app/"},{"@type":"ListItem","position":2,"name":"Talk back: iterate and refine","item":"https://ai-skills-lab-ar26.web.app/lesson/iterate/"}]}</script>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="sketch"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <div class="bg" aria-hidden="true"></div>
   <header class="top">
     <div class="wrap bar">
       <a class="brand" href="../../">
-        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M16.4 2.6c7.4.2 13.2 5.7 13 13.3-.2 7.5-6.1 13.6-13.6 13.5C8.3 29.3 2.4 23.4 2.6 15.8 2.8 8.3 8.9 2.4 16.4 2.6z" fill="#f6c445"/><path d="M8.6 10.4c.1-1.5 1.2-2.5 2.7-2.5l9.4.1c1.5 0 2.6 1.2 2.5 2.7l-.1 6.1c0 1.4-1.2 2.5-2.6 2.5h-4.6l-4.2 3.6.1-3.6h-.7c-1.5 0-2.6-1.2-2.6-2.7z" fill="#fffdf8" stroke="#221d17" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.6 13.7l2.3 2.2 4.3-4.6" fill="none" stroke="#b4452a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 6.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#fff"/></svg>
         <span>AI Skills <span class="grad">Lab</span></span>
       </a>
       <nav class="nav" aria-label="Main">
@@ -44,25 +45,31 @@
       <div class="lesson-head">
         <div>
           <p class="crumb"><a href="../../#/learn">Course</a> <span class="tag lvl intermediate">Intermediate</span> Lesson 8 of 24 · 5 min</p>
-          <h1>Talk back: iterate and refine</h1>
+          <h1 class="split">Talk back: iterate and refine</h1>
           <p class="lead">Treat the first answer as a draft. Most of the skill is in the follow-up.</p>
           <a class="btn primary" href="../../#/lesson/iterate">Open the interactive lesson and quiz</a>
         </div>
-        <svg class="art" viewBox="0 0 200 140" aria-hidden="true"><g filter="url(#sketch)" stroke="#221d17" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-    <g transform="rotate(-4 88 70)">
-      <rect x="28" y="24" width="112" height="94" rx="6" fill="#fffdf8"/>
-      <text x="66" y="46" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#b4452a" stroke="none">my prompt</text>
-      <path d="M42 62h82M42 78h82M42 94h82M42 110h60" stroke="#d2c4ac" stroke-width="2"/>
-      <path d="M42 60h20M68 60h30M42 76h36M84 76h14M42 92h46" stroke-width="2.4"/>
-    </g>
-    <path d="M160 24l16 16-52 52-16-16z" fill="#f6c445"/><path d="M108 76l16 16-22 7z" fill="#fffdf8"/><path d="M103 95l-1 4 4-1" fill="#221d17"/>
-    <path d="M160 24l7-7 16 16-7 7" fill="#ffd3c4"/>
-    <path d="M182 77l2.1 4.8999999999999995 4.8999999999999995 2.1-4.8999999999999995 2.1-2.1 4.8999999999999995-2.1-4.8999999999999995-4.8999999999999995-2.1 4.8999999999999995-2.1z" fill="#ffe58f" stroke-width="2"/></g></svg>
+        <svg class="art" viewBox="0 0 200 140" aria-hidden="true"><defs><linearGradient id="gI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+    <rect x="38" y="14" width="124" height="112" rx="14" fill="#0b1132" stroke="#3d4290" stroke-width="2"/>
+    <text x="52" y="36" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#a78bfa">PROMPT</text>
+    
+      <text x="52" y="55" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" fill="#22d3ee">C</text>
+      <rect class="grow" style="animation-delay:0s" x="66" y="47" width="80" height="8" rx="4" fill="url(#gI)"/>
+      <text x="52" y="70" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" fill="#22d3ee">R</text>
+      <rect class="grow" style="animation-delay:0.18s" x="66" y="62" width="52" height="8" rx="4" fill="url(#gI)"/>
+      <text x="52" y="85" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" fill="#22d3ee">A</text>
+      <rect class="grow" style="animation-delay:0.36s" x="66" y="77" width="70" height="8" rx="4" fill="url(#gI)"/>
+      <text x="52" y="100" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" fill="#22d3ee">F</text>
+      <rect class="grow" style="animation-delay:0.54s" x="66" y="92" width="44" height="8" rx="4" fill="url(#gI)"/>
+      <text x="52" y="115" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" fill="#22d3ee">T</text>
+      <rect class="grow" style="animation-delay:0.72s" x="66" y="107" width="60" height="8" rx="4" fill="url(#gI)"/>
+    <g class="float d2"><path class="" d="M172 17l2.6999999999999997 6.3 6.3 2.6999999999999997-6.3 2.6999999999999997-2.6999999999999997 6.3-2.6999999999999997-6.3-6.3-2.6999999999999997 6.3-2.6999999999999997z" fill="#06b6d4"/></g>
+    <g class="float"><path class="" d="M26 104l1.7999999999999998 4.199999999999999 4.199999999999999 1.7999999999999998-4.199999999999999 1.7999999999999998-1.7999999999999998 4.199999999999999-1.7999999999999998-4.199999999999999-4.199999999999999-1.7999999999999998 4.199999999999999-1.7999999999999998z" fill="#a78bfa"/></g></svg>
       </div>
       <aside class="kids"><span class="kai-face" aria-hidden="true"></span><div><b>Kai says, in simple words</b><p>If the first answer isn&#39;t quite right, just tell the AI what to change, like &quot;make it shorter&quot; or &quot;use easier words&quot;. It&#39;s like asking a friend to have another go.</p></div></aside>
       <section><h2>Follow-ups that work</h2><ul><li>&quot;Make it shorter / simpler / more formal.&quot;</li><li>&quot;Give me 3 different versions.&quot;</li><li>&quot;Keep the second paragraph and rewrite the rest.&quot;</li><li>&quot;What did you assume that I didn&#39;t tell you?&quot;</li><li>&quot;Explain why you chose that.&quot;</li></ul>
   <figure class="fig flow ">
-    <ol><li style="--d:0s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#sketch)"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></g></svg></span><b>Prompt</b><small>Your first request</small></li><li style="--d:0.12s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#sketch)"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></g></svg></span><b>Draft</b><small>The first reply</small></li><li style="--d:0.24s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#sketch)"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M3 21l12-12"/></g></svg></span><b>Refine</b><small>Shorter? Simpler? 3 options?</small></li><li style="--d:0.36s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#sketch)"><path d="M5 12.5l4.5 4.5L19 7.5"/></g></svg></span><b>Done</b><small>The answer you actually need</small></li></ol>
+    <ol><li style="--d:0s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></span><b>Prompt</b><small>Your first request</small></li><li style="--d:0.12s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><b>Draft</b><small>The first reply</small></li><li style="--d:0.24s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M3 21l12-12"/></svg></span><b>Refine</b><small>Shorter? Simpler? 3 options?</small></li><li style="--d:0.36s"><span class="fic"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Done</b><small>The answer you actually need</small></li></ol>
     <figcaption>Treat the first reply as a draft</figcaption>
   </figure></section><section><h2>Let the AI interview you</h2><p>Not sure which details matter? Ask the AI to ask you first:</p><div class="prompt-box"><pre>I want to plan a budget trip to Ella. Before you suggest anything, ask me up to 5 questions about what I need.</pre><button class="copy-btn" type="button">Copy</button></div><p>You get better results, and you learn what information a good prompt needs.</p></section><section><h2>Know when to start fresh</h2><p>Long chats drift. If the AI keeps repeating a mistake or mixing up details, open a new chat and paste one clean, complete prompt with everything you&#39;ve learned. It&#39;s usually faster than arguing.</p></section>
       <section class="sim"><h2>See the difference</h2><p class="muted small">Simulated AI replies, written to show typical behaviour.</p><div class="sim-grid">
@@ -94,7 +101,6 @@
   
   <footer class="foot">
     <div class="wrap">
-      <p class="foot-sign hand">Keep asking good questions! – Althaf</p>
       <div class="foot-lessons">
         <div><b>Beginner</b><a href="../../lesson/ai-around-you/">AI is all around you</a><a href="../../lesson/what-is-ai/">What AI is (and isn&#39;t)</a><a href="../../lesson/first-chat/">Your first conversation with AI</a><a href="../../lesson/safe-use/">Using AI safely: the golden rules</a><a href="../../lesson/what-to-ask/">What to ask AI (and what not to)</a><a href="../../lesson/healthy-habits/">Healthy AI habits</a></div>
         <div><b>Intermediate</b><a href="../../lesson/craft/">The CRAFT formula for prompts</a><a href="../../lesson/iterate/">Talk back: iterate and refine</a><a href="../../lesson/fact-check/">Fact-checking AI answers</a><a href="../../lesson/study-with-ai/">Study smarter with AI</a><a href="../../lesson/photos-files-voice/">Photos, files and voice</a><a href="../../lesson/writing-with-ai/">Writing with AI, in your own voice</a></div>
