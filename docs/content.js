@@ -3,6 +3,7 @@
 
 export const AUTHOR = "Althaf Rismy";
 export const AUTHOR_URL = "https://terracoder-123.github.io/";
+export const INSTAGRAM = "https://www.instagram.com/kai_ai_tutor/"; // Kai's Instagram account (@kai_ai_tutor)
 
 export const levels = [
   { id: "beginner", name: "Beginner", blurb: "Meet AI and use it safely" },

@@ -1,4 +1,4 @@
-import { AUTHOR, AUTHOR_URL, levels, lessons, posts, faq, kids } from "./content.js";
+import { AUTHOR, AUTHOR_URL, INSTAGRAM, levels, lessons, posts, faq, kids } from "./content.js";
 import { glossary, library, game, parents } from "./extras.js";
 import { esc, icon, ART, cover, medal, nextWord, craftScoreHtml, scoreChart, courseChart, roundsChart, FIGS, tooltips, reveal, confetti } from "./visuals.js";
 import { enhance, transition, sweep, reduced } from "./fx.js";
@@ -446,6 +446,7 @@ function home() {
       <p class="lead">Kai explains every lesson in simple words, cheers you on when you pass a quiz, and answers your questions in Talk to Kai. Nothing you type there leaves your browser.</p>
       <div class="card tipcard"><span class="ic">${icon("spark")}</span><div><b>Kai's tip of the day</b><p>${esc(tip)}</p></div></div>
       <a class="btn" href="#/tutor">Talk to Kai <span class="arr">→</span></a>
+      <a class="btn ghost ig-btn" href="${INSTAGRAM}" target="_blank" rel="noopener">${icon("instagram", 18)} Follow Kai on Instagram</a>
     </div>
   </section>
   <section class="sec about" id="about" data-core="sparkle" data-side="left">
