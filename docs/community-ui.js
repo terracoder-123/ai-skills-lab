@@ -13,15 +13,157 @@ export const avatar = (ui, name, photo, cls = "") => photo
 const failed = (e) => (e?.code === "permission-denied" ? "You don't have permission to do that." : e?.code === "unavailable" || !navigator.onLine ? "You seem to be offline. Try again when you're connected." : "Something went wrong. Please try again.");
 const loading = (ui, title) => ui.view(`${ui.head(title, "Loading...", "", "Community")}<p class="muted">One moment...</p>`, title);
 
+// ---------- signing in: Google, or an email address and password ----------
+const GOOGLE_G = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const emailField = () => '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" inputmode="email" maxlength="200" required></label>';
+
 export function signInCard(ui, title, text) {
   return `<section class="card signin-card">
     <span class="sync-ic">${ui.icon("user", 26)}</span>
-    <div>
+    <div class="auth">
       <h2>${title}</h2><p>${text}</p>
-      <button class="btn primary" type="button" data-signin>${ui.icon("user", 16)} Sign in with Google</button>
-      <p class="small muted">Signing in is optional: the course works without it. We keep only your name and profile picture from Google.</p>
+      <button class="btn google" type="button" data-signin>${GOOGLE_G} Continue with Google</button>
+      <p class="auth-or"><span>or use your email</span></p>
+      <div class="auth-tabs" role="tablist" aria-label="Email account">
+        <button type="button" role="tab" aria-selected="true" data-auth-tab="login">Log in</button>
+        <button type="button" role="tab" aria-selected="false" data-auth-tab="signup">Create account</button>
+      </div>
+      <form class="auth-form" data-auth="login" novalidate>
+        ${emailField()}
+        <label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>
+        <p class="auth-msg" role="alert" hidden></p>
+        <div class="row"><button class="btn primary" type="submit">Log in</button><button class="link-btn" type="button" data-auth-tab="reset">Forgot your password?</button></div>
+      </form>
+      <form class="auth-form" data-auth="signup" novalidate hidden>
+        <label class="field"><span>First name or nickname</span><input class="input" name="name" autocomplete="nickname" maxlength="80" required><small>Shown on any blog posts you write. Please don't use your full name.</small></label>
+        ${emailField()}
+        <label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="new-password" minlength="8" required><small>At least 8 characters.</small></label>
+        <label class="check"><input type="checkbox" name="age" required> <span>I'm 13 or older, or a parent or guardian has said I can make an account.</span></label>
+        <p class="auth-msg" role="alert" hidden></p>
+        <button class="btn primary" type="submit">Create account</button>
+      </form>
+      <form class="auth-form" data-auth="reset" novalidate hidden>
+        <p class="small">Enter the email you signed up with, and we'll send you a link to choose a new password.</p>
+        ${emailField()}
+        <p class="auth-msg" role="alert" hidden></p>
+        <div class="row"><button class="btn primary" type="submit">Send reset link</button><button class="link-btn" type="button" data-auth-tab="login">Back to log in</button></div>
+      </form>
+      <p class="small muted">Signing in is optional: the course works without it. With Google we keep your name and profile picture. With email we keep your name, and use your email address only to sign you in and send account emails.</p>
     </div>
   </section>`;
+}
+
+const AUTH_ERRORS = {
+  "auth/email-already-in-use": "There's already an account with this email. Log in instead, or reset your password.",
+  "auth/invalid-email": "That email address doesn't look right.",
+  "auth/weak-password": "Use at least 8 characters for your password.",
+  "auth/invalid-credential": "That email and password don't match. Check them, or reset your password.",
+  "auth/wrong-password": "That email and password don't match. Check them, or reset your password.",
+  "auth/user-not-found": "That email and password don't match. Check them, or reset your password.",
+  "auth/missing-password": "Enter your password.",
+  "auth/too-many-requests": "Too many tries. Wait a few minutes, then try again.",
+  "auth/network-request-failed": "Check your internet connection and try again.",
+  "auth/operation-not-allowed": "Email sign-in isn't switched on yet. Please use Google for now.",
+  "auth/user-disabled": "This account has been switched off.",
+};
+const authError = (e) => AUTH_ERRORS[e?.code] || "Something went wrong. Please try again.";
+
+function showAuth(box, kind) {
+  const from = box.querySelector("form[data-auth]:not([hidden]) input[name=email]")?.value;
+  box.querySelectorAll("form[data-auth]").forEach((f) => (f.hidden = f.dataset.auth !== kind));
+  box.querySelectorAll('[role="tab"][data-auth-tab]').forEach((t) => t.setAttribute("aria-selected", String(t.dataset.authTab === kind)));
+  const form = box.querySelector(`form[data-auth="${kind}"]`), to = form.querySelector("input[name=email]");
+  if (from && to && !to.value) to.value = from;
+  form.querySelector(".auth-msg").hidden = true;
+  ([...form.querySelectorAll("input:not([type=checkbox])")].find((i) => !i.value) || form.querySelector("input"))?.focus();
+}
+
+async function submitAuth(ui, form) {
+  const kind = form.dataset.auth, f = new FormData(form), msg = form.querySelector(".auth-msg"), btn = form.querySelector("[type=submit]");
+  const say = (text, bad = true) => { msg.textContent = text; msg.classList.toggle("ok", !bad); msg.hidden = false; };
+  const email = String(f.get("email") || "").trim(), password = String(f.get("password") || ""), name = String(f.get("name") || "").trim().replace(/\s+/g, " ");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("Enter your email address.");
+  if (kind === "login" && !password) return say("Enter your password.");
+  if (kind === "signup") {
+    if (!name) return say("Enter a first name or nickname.");
+    if (ui.findSensitive(name).length) return say("Please use a first name or nickname, not contact details.");
+    if (password.length < 8) return say("Use at least 8 characters for your password.");
+    if (!f.get("age")) return say("Please tick the box to confirm you're 13 or older, or have a parent's or guardian's permission.");
+  }
+  btn.disabled = true;
+  try {
+    if (kind === "login") {
+      const r = await A.logInWithEmail(email, password);
+      ui.notify("Signed in", `Welcome back, ${r.user.displayName || "friend"}!`);
+    } else if (kind === "signup") {
+      await A.signUpWithEmail(name.slice(0, 80), email, password);
+      ui.notify("Account created", `Welcome, ${name}! We've emailed you a link to confirm your address.`);
+    } else {
+      await A.resetPassword(email);
+      say("If there's an account for that email, a link to choose a new password is on its way. Check your inbox.", false);
+    }
+  } catch (e) {
+    console.warn(e);
+    say(authError(e));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// Tabs and forms work on any page that shows the sign-in card (wired once, for the whole app)
+let wired = false;
+export function initAuthForms(ui) {
+  if (wired) return;
+  wired = true;
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-auth-tab]");
+    if (t) showAuth(t.closest(".auth"), t.dataset.authTab);
+  });
+  document.addEventListener("submit", (e) => {
+    const form = e.target.closest?.("form[data-auth]");
+    if (!form) return;
+    e.preventDefault();
+    submitAuth(ui, form);
+  });
+}
+
+// The sign-in page (from the header). Signed in already: say so and offer the next steps.
+export function signInPage(ui) {
+  const title = "Sign in";
+  if (!A.enabled()) return void ui.view(`${ui.head(title, "Accounts are coming soon. Check back shortly!", "", "Community")}`, title);
+  const st = A.current();
+  if (!st.ready) return void loading(ui, title);
+  if (st.user) return void ui.view(`${ui.head(title, `You're signed in as ${ui.esc(st.profile?.name || st.user.displayName || "Learner")}.`, "", "Community")}<div class="row"><a class="btn primary" href="#/write">Write a post</a><a class="btn" href="#/my-posts">My posts</a></div>`, title);
+  ui.view(`${ui.head(title, "An account is optional. It lets you write for the AI Skills Lab blog.", "", "Community")}${signInCard(ui, "Welcome", "Log in, or create a free account in a minute.")}`, title);
+}
+
+// Email accounts confirm their address before they can post (the database rules check it too)
+function confirmCard(ui, title, st, again) {
+  ui.view(`${ui.head(title, "One more step before you can write.", "", "Community")}
+    <section class="card signin-card">
+      <span class="sync-ic">${ui.icon("mail", 26)}</span>
+      <div class="auth">
+        <h2>Confirm your email</h2>
+        <p>We sent a link to <b>${ui.esc(st.user.email || "your email")}</b>. Open it, then come back here and press the button. If you can't find it, check your spam folder.</p>
+        <div class="row"><button class="btn primary" type="button" data-confirm-check>I've confirmed it</button><button class="btn" type="button" data-confirm-resend>Send the email again</button></div>
+        <p class="auth-msg" role="alert" hidden></p>
+      </div>
+    </section>`, title);
+  const msg = ui.$(".auth-msg");
+  const say = (text, bad = true) => { msg.textContent = text; msg.classList.toggle("ok", !bad); msg.hidden = false; };
+  ui.$("[data-confirm-check]").onclick = async (e) => {
+    e.currentTarget.disabled = true;
+    try {
+      if (await A.checkConfirmed()) { ui.notify("Email confirmed", "Thanks! You can write your post now."); return again(); }
+      say("It isn't confirmed yet. Open the link in the email, then press the button again.");
+    } catch (err) { say(authError(err)); }
+    e.target.disabled = false;
+  };
+  ui.$("[data-confirm-resend]").onclick = async (e) => {
+    e.currentTarget.disabled = true;
+    try { await A.resendConfirm(); say("Sent! Check your inbox.", false); } catch (err) { say(authError(err)); }
+    e.target.disabled = false;
+  };
 }
 
 // Shown until accounts are switched on, and while a returning session is restored
@@ -94,8 +236,9 @@ function bindEditor(ui, onSubmit) {
 // ---------- people's side ----------
 export async function writePage(ui, id) {
   const title = id ? "Edit your post" : "Write a post";
-  const st = gate(ui, title, "Share what you've learned about using AI well. Posts appear on the blog once an admin approves them.", "Sign in with Google to write for the AI Skills Lab blog.");
+  const st = gate(ui, title, "Share what you've learned about using AI well. Posts appear on the blog once an admin approves them.", "Sign in, or create a free account, to write for the AI Skills Lab blog.");
   if (!st) return;
+  if (A.needsConfirm()) return void confirmCard(ui, title, st, () => writePage(ui, id));
   let post = null;
   if (id) {
     post = await C.getPost(id).catch(() => null);
@@ -112,7 +255,7 @@ export async function writePage(ui, id) {
 }
 
 export async function myPostsPage(ui) {
-  const st = gate(ui, "My posts", "Your blog posts and where they're up to.", "Sign in with Google to see the posts you've written.");
+  const st = gate(ui, "My posts", "Your blog posts and where they're up to.", "Sign in to see the posts you've written.");
   if (!st) return;
   loading(ui, "My posts");
   let posts;
@@ -144,7 +287,7 @@ export async function communitySection(ui, el) {
   let posts = [];
   try { posts = await C.publishedPosts(); } catch (e) { console.warn(e); }
   if (!el.isConnected) return;
-  const write = A.enabled() ? `<a class="card post-card c-write" href="#/write"><div class="pc-body"><span class="meta">Community</span><h3>Write for the blog</h3><p>Share what you've learned about using AI safely and well. Sign in with Google, and an admin will review your post.</p><span class="btn small">${ui.icon("pencil", 16)} Write a post</span></div></a>` : "";
+  const write = A.enabled() ? `<a class="card post-card c-write" href="#/write"><div class="pc-body"><span class="meta">Community</span><h3>Write for the blog</h3><p>Share what you've learned about using AI safely and well. Sign in or create a free account, and an admin will review your post.</p><span class="btn small">${ui.icon("pencil", 16)} Write a post</span></div></a>` : "";
   el.innerHTML = `<h2>From the community</h2>
     <div class="grid3">${posts.map((p) => `
       <a class="card post-card c-post" href="#/blog/c/${p.id}"><div class="pc-body">

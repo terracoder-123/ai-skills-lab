@@ -217,6 +217,16 @@ for (const f of ["index.html", "ai-for-kids/index.html", `lesson/${lessons[0].id
   assert.ok(html.includes('localStorage.getItem("asl-theme")') && html.includes("data-theme-toggle") && html.includes('class="logo"'), `${f}: theme script, switch or logo missing: run node build.mjs`);
 }
 
+// Signing in: Google, or email and password (log in, create an account, reset a forgotten password)
+const { signInCard } = await import("./docs/community-ui.js");
+const card = signInCard({ icon: () => "", esc: (s) => s }, "Sign in", "To write a post");
+for (const part of ["data-signin", 'data-auth="login"', 'data-auth="signup"', 'data-auth="reset"', 'name="age"', 'autocomplete="new-password"', 'autocomplete="current-password"'])
+  assert.ok(card.includes(part), `the sign-in card is missing ${part}`);
+assert.ok(readFileSync(new URL("./firestore.rules", import.meta.url), "utf8").includes("signedIn() && confirmed()"), "email accounts must confirm their address before posting");
+const fbBundle = readFileSync(new URL("./docs/vendor/firebase/firebase.js", import.meta.url), "utf8");
+for (const fn of ["createUserWithEmailAndPassword", "signInWithEmailAndPassword", "sendPasswordResetEmail", "sendEmailVerification", "updateProfile", "reload"])
+  assert.ok(new RegExp(`as ${fn}[,}]`).test(fbBundle), `the Firebase bundle needs ${fn}`);
+
 // Misc
 assert.deepEqual([...shuffle([1, 2, 3, 4])].sort(), [1, 2, 3, 4]);
 assert.equal(cover("abc"), cover("abc"), "covers must be stable per post");
