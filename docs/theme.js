@@ -1,4 +1,4 @@
-// Light (white) or dark (black and white) theme. A tiny inline script in each page's <head> picks the
+// Light (white, with blue) or dark (dark blue, with red and pink) theme. A tiny inline script in each page's <head> picks the
 // theme before the page paints: the visitor's own choice if they made one, otherwise their device
 // setting. This module wires up the switch in the top bar and tells the animated sky when it changes.
 const KEY = "asl-theme";
@@ -20,7 +20,7 @@ const saved = () => {
 function apply(theme) {
   const dark = theme === "dark";
   root.dataset.theme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#000000" : "#ffffff");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#060e24" : "#ffffff");
   for (const b of document.querySelectorAll("[data-theme-toggle]")) b.setAttribute("aria-checked", String(dark));
   dispatchEvent(new CustomEvent("asl:theme", { detail: root.dataset.theme }));
 }

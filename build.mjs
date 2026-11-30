@@ -20,7 +20,7 @@ const ld = (o) => `<script type="application/ld+json">${JSON.stringify({ "@conte
 const INDEX = readFileSync(new URL("index.html", DOCS), "utf8");
 const FAVICON = `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(LOGO_FLAT).replace(/%20/g, " ")}">`;
 // Picks light or dark before the page paints: the visitor's saved choice, else their device setting (theme.js does the rest)
-const THEME_JS = `<script>try{var t=localStorage.getItem("asl-theme")}catch(e){}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;t=="dark"&&document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")</script>`;
+const THEME_JS = `<script>try{var t=localStorage.getItem("asl-theme")}catch(e){}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;t=="dark"&&document.querySelector('meta[name="theme-color"]').setAttribute("content","#060e24")</script>`;
 const FONTS = INDEX.match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]+>/)[0]; // same fonts as the app
 
 function footer(pre) {
