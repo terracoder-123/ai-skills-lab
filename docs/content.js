@@ -111,13 +111,13 @@ It isn't searching a database of checked facts, and it doesn't "know" things the
     ],
     sim: {
       bad: {
-        prompt: "What's the weather in Colombo right now?",
-        reply: "It's currently sunny in Colombo with a temperature of 31°C and light winds from the west.",
+        prompt: "What's the weather in Melbourne right now?",
+        reply: "It's currently sunny in Melbourne with a temperature of 24°C and light winds from the south.",
         note: "If this chatbot has no live web access, it cannot know this. It still produced a confident, specific answer.",
       },
       good: {
         prompt: "Can you check live weather? If not, tell me where I can find it.",
-        reply: "I can't see live data in this chat, so I'd only be guessing. For current weather in Colombo, check the Department of Meteorology website or a weather app on your phone.",
+        reply: "I can't see live data in this chat, so I'd only be guessing. For current weather in Melbourne, check the Bureau of Meteorology website or a weather app on your phone.",
         note: "Asking about its limits gets you an honest answer and a real source.",
       },
     },
@@ -231,7 +231,7 @@ Explain how rainbows form in 3 short sentences, for a 12-year-old.
 
 - Passwords, PINs, OTP codes or recovery codes
 - Bank, card or account numbers
-- ID numbers such as your NIC, passport or driving licence
+- ID numbers such as your tax file number (TFN), Medicare number, passport or driver licence
 - Other people's private information or messages
 - Work documents your employer hasn't approved for AI tools`,
       },
@@ -254,8 +254,8 @@ Explain how rainbows form in 3 short sentences, for a 12-year-old.
     ],
     sim: {
       bad: {
-        prompt: "Write a reply to my landlord. I'm Nimal Perera, NIC 199012345678, bank account 0012-3456-789. He says I owe Rs 45,000 but I already paid one month.",
-        reply: "Dear Sir,\nI, Nimal Perera (NIC 199012345678), am writing about the Rs 45,000 you say I owe. I paid one month's rent from account 0012-3456-789...",
+        prompt: "Write a reply to my landlord. I'm Jordan Smith, Medicare number 2123 45670 1, bank account BSB 062-000 12345678. He says I owe $1,450 but I already paid one month.",
+        reply: "Dear Sir,\nI, Jordan Smith (Medicare number 2123 45670 1), am writing about the $1,450 you say I owe. I paid one month's rent from account BSB 062-000 12345678...",
         note: "The AI used everything you gave it, including an ID and account number it never needed.",
       },
       good: {
@@ -274,7 +274,7 @@ Explain how rainbows form in 3 short sentences, for a 12-year-old.
     quiz: [
       {
         q: "Which of these is safe to paste into an AI chatbot?",
-        options: ["Your online banking password", "A photo of your NIC or passport", "A paragraph of your own essay you want feedback on", "A one-time code you just received by SMS"],
+        options: ["Your online banking password", "A photo of your passport or Medicare card", "A paragraph of your own essay you want feedback on", "A one-time code you just received by SMS"],
         answer: 2,
         why: "Your own non-sensitive writing is fine. Passwords, ID documents and OTP codes should never go into a chat.",
       },
@@ -307,7 +307,7 @@ Explain how rainbows form in 3 short sentences, for a 12-year-old.
 - **Draft:** "Draft a polite email asking for a deadline extension."
 - **Feedback:** "What's unclear in this paragraph?"
 - **Practise:** "Quiz me on World War I, one question at a time."
-- **Plan:** "Make a 4-week study plan for my O/L maths exam."`,
+- **Plan:** "Make a 4-week study plan for my Year 10 maths exam."`,
       },
       {
         h: "Keep these for yourself (or a professional)",
@@ -736,7 +736,7 @@ Save this one. It turns any chatbot into a tutor that makes you think.`,
     sim: {
       bad: {
         prompt: "[Uploads a photo of a homework page with a full name, school and class written at the top] Check my answers.",
-        reply: "Sure! Looking at Nimal Perera's Grade 8 homework from...",
+        reply: "Sure! Looking at Jordan Smith's Year 8 homework from...",
         note: "The AI read everything on the page, including your name and school.",
       },
       good: {
@@ -924,7 +924,7 @@ Notes: leather wallet, brown, 6 card slots
       {
         h: "Ask for a plan first",
         body: `~~~
-I need to write a 1,500-word report on plastic pollution in Sri Lanka. Don't write it yet. Give me an outline with 5 sections and what each should cover.
+I need to write a 1,500-word report on plastic pollution in Australia. Don't write it yet. Give me an outline with 5 sections and what each should cover.
 ~~~
 
 Approve or fix the plan, then ask for one section at a time. You stay in control, and each part is easier to check.`,
@@ -952,8 +952,8 @@ Approve or fix the plan, then ask for one section at a time. You stay in control
         note: "Generic advice that fits every business and helps none.",
       },
       good: {
-        prompt: "I want to start a home tutoring business in Galle for O/L students. Step 1 only: list the 5 decisions I need to make first, with one question I should answer for each.",
-        reply: "1. Subjects: Which subjects can you teach confidently, and which are most in demand locally?\n2. Format: One-to-one, small groups, or online?\n3. Pricing: What do other tutors in Galle charge per hour?\n4. Schedule: Which evenings and weekends can you commit to?\n5. Finding students: Schools, parents' groups, or social media?",
+        prompt: "I want to start a home tutoring business in Brisbane for Year 11 and 12 students. Step 1 only: list the 5 decisions I need to make first, with one question I should answer for each.",
+        reply: "1. Subjects: Which subjects can you teach confidently, and which are most in demand locally?\n2. Format: One-to-one, small groups, or online?\n3. Pricing: What do other tutors in Brisbane charge per hour?\n4. Schedule: Which evenings and weekends can you commit to?\n5. Finding students: Schools, parents' groups, or social media?",
         note: "Focused, specific and easy to act on, one step at a time.",
       },
     },
@@ -993,7 +993,7 @@ Approve or fix the plan, then ask for one section at a time. You stay in control
     sections: [
       {
         h: "Use AI as a research assistant",
-        body: `- **Get an overview:** "Give me a beginner's overview of renewable energy in Sri Lanka, with key terms to search."
+        body: `- **Get an overview:** "Give me a beginner's overview of renewable energy in Australia, with key terms to search."
 - **Find angles:** "What questions do experts disagree about on this topic?"
 - **Understand a source:** "Explain this paragraph from a research article in simple words."
 - **Plan:** "Suggest 5 sub-questions for my project on plastic pollution."`,
@@ -1022,8 +1022,8 @@ Then read sources from both sides yourself.`,
         note: "No sources, and you can't tell which facts are current or correct.",
       },
       good: {
-        prompt: "I'm doing a school project on climate change in Sri Lanka. Give me an overview in 5 bullet points, then list the kinds of trusted sources I should check for each point, and some search terms.",
-        reply: "Overview: rising temperatures, changing monsoon patterns, coastal erosion, effects on farming, and adaptation plans.\nSources to check: the Department of Meteorology, government climate reports, university research and reputable news.\nSearch terms: \"Sri Lanka monsoon change\", \"coastal erosion Sri Lanka report\".",
+        prompt: "I'm doing a school project on climate change in Australia. Give me an overview in 5 bullet points, then list the kinds of trusted sources I should check for each point, and some search terms.",
+        reply: "Overview: rising temperatures, longer bushfire seasons, coral bleaching on the reef, effects on farming, and adaptation plans.\nSources to check: the Bureau of Meteorology, CSIRO, government climate reports, university research and reputable news.\nSearch terms: \"State of the Climate report\", \"Great Barrier Reef coral bleaching\".",
         note: "Now you have a plan to find and check real sources.",
       },
     },
@@ -1352,7 +1352,7 @@ Never put passwords or private data in these settings either.`,
       {
         h: "Write strong instructions",
         body: `~~~
-You are a revision coach for Grade 10 science. Ask me one question at a time. Give hints before answers. Use simple English and short paragraphs. If I ask about something other than science, say so politely. Never ask for my personal details.
+You are a revision coach for Year 10 science. Ask me one question at a time. Give hints before answers. Use simple English and short paragraphs. If I ask about something other than science, say so politely. Never ask for my personal details.
 ~~~
 
 Good instructions cover the role, the audience, the steps, the style and what it must not do.`,
@@ -1376,7 +1376,7 @@ Good instructions cover the role, the audience, the steps, the style and what it
         note: "Vague instructions plus private files is a leak waiting to happen.",
       },
       good: {
-        prompt: "You are a homework helper for our Grade 8 class. Explain topics simply and give hints, not answers. Never share personal information. [Files: the class syllabus only]",
+        prompt: "You are a homework helper for our Year 8 class. Explain topics simply and give hints, not answers. Never share personal information. [Files: the class syllabus only]",
         reply: "(Later, a classmate asks for everyone's numbers.)\nAssistant: I can't share personal information, but I'm happy to help with homework. Which topic are you working on?",
         note: "Clear rules and only safe files.",
       },
@@ -1809,6 +1809,10 @@ Age rules are a floor, not a finish line. Good signs that a child is ready for m
 - **8 to 12:** Learn about AI and practise safe habits, still mostly together: short lessons, games about what's safe to share, and supervised use for things like spelling quizzes.
 - **13 to 15:** If the app allows it and you agree, their own use, with clear house rules, privacy settings checked together and regular check-ins.
 - **16 and up:** More independence, with the focus moving to using AI well: checking facts, being honest about AI help, and not letting it do their thinking.
+
+## In Australia
+
+Since 10 December 2025, age-restricted social media platforms have had to take reasonable steps to stop under-16s in Australia from having accounts. Most AI chatbots have their own age rules on top of that, so still check each app's terms. The eSafety Commissioner (esafety.gov.au) has free, practical guides for parents, and it's where you can report serious online abuse.
 
 ## Start learning before starting chatting
 

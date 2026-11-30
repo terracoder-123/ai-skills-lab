@@ -50,7 +50,7 @@ assert.equal(scorePrompt(good).score, 100, good);
 // Private data detector
 assert.deepEqual(findSensitive("help me write an essay about trees"), []);
 assert.deepEqual(findSensitive("Write a 1,500-word report, under 40 words per point"), []);
-for (const s of ["my password is Sunset@2024", "card 4111 1111 1111 1111", "NIC 901234567V", "call me on 077 123 4567", "mail me at a.b@example.com"])
+for (const s of ["my password is Sunset@2024", "card 4111 1111 1111 1111", "my TFN is 123 456 782", "Medicare 2123 45670 1", "passport PA1234567", "call me on 0412 345 678", "ring +61 412 345 678", "home phone (02) 9876 5432", "mail me at a.b@example.com"])
   assert.ok(findSensitive(s).length, s);
 
 // Offline tutor finds the right lesson or glossary word

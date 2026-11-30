@@ -82,7 +82,7 @@ const CRAFT = [["C", "Context", "Who it's for, what's going on"], ["R", "Role", 
 export const FIGS = {
   "ai-around-you|Where you meet AI every day": () => grid([["video", "Video and music apps"], ["map", "Maps and traffic"], ["camera", "Phone cameras"], ["mic", "Voice assistants"], ["mail", "Spam filters"], ["keyboard", "Autocorrect"], ["chat", "Chatbots"]], "Everyday places where AI is working behind the scenes"),
   "what-is-ai|How a chatbot writes": () => flow([["pencil", "Your message", "The prompt you type"], ["robot", "Predict", "The model guesses a likely next word"], ["layers", "Repeat", "Word after word, very fast"], ["chat", "Reply", "Fluent, but not fact-checked"]], "How a chatbot builds its answer"),
-  "safe-use|Rule 1: Treat every chat as if a stranger could read it": () => grid([["lock", "Passwords and codes"], ["card", "Bank and card numbers"], ["id", "NIC, passport, licence"], ["home", "Your home address"], ["chat", "Other people's messages"], ["folder", "Unapproved work files"]], "Never paste these into any AI chat", "no"),
+  "safe-use|Rule 1: Treat every chat as if a stranger could read it": () => grid([["lock", "Passwords and codes"], ["card", "Bank and card numbers"], ["id", "TFN, Medicare, passport"], ["home", "Your home address"], ["chat", "Other people's messages"], ["folder", "Unapproved work files"]], "Never paste these into any AI chat", "no"),
   "what-to-ask|A quick test before you ask": () => flow([["ask", "Would a wrong answer matter?", "If yes, plan to check it"], ["eye", "Would I be fine if this chat were public?", "If no, remove private parts"], ["check", "Ask away", "Then review the reply"]], "The two-question test"),
   "craft|The five parts": () => `<figure class="fig craftfig"><ol>${CRAFT.map(([l, t, s], i) => `<li style="--d:${i * 0.1}s"><span class="cl">${l}</span><b>${t}</b><small>${s}</small></li>`).join("")}</ol><figcaption>CRAFT: five parts of a clear prompt</figcaption></figure>`,
   "iterate|Follow-ups that work": () => flow([["pencil", "Prompt", "Your first request"], ["chat", "Draft", "The first reply"], ["wand", "Refine", "Shorter? Simpler? 3 options?"], ["check", "Done", "The answer you actually need"]], "Treat the first reply as a draft"),
@@ -221,7 +221,7 @@ const hbar = (label, pct, value, tip, cls = "") =>
 // Lesson "What AI is": how a model weighs the next word (illustrative numbers)
 export const NEXT = [
   { text: "The cat sat on the", words: [["mat", 41], ["sofa", 18], ["floor", 14], ["chair", 9], ["roof", 6]] },
-  { text: "Sri Lanka is famous for its", words: [["tea", 46], ["beaches", 21], ["food", 11], ["history", 8], ["elephants", 5]] },
+  { text: "Australia is famous for its", words: [["beaches", 38], ["kangaroos", 24], ["wildlife", 14], ["Outback", 9], ["coffee", 5]] },
   { text: "To stay safe online, never share your", words: [["password", 52], ["personal", 15], ["location", 10], ["bank", 8], ["address", 6]] },
 ];
 

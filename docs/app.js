@@ -19,7 +19,7 @@ export { esc };
 
 const PASS = 2 / 3; // share of quiz questions needed to pass a lesson
 const GAME_PASS = 0.85; // share of Safe or Not rounds needed for the Safety star badge
-const SITE_DESC = "Free course on using AI safely and writing better prompts, from Beginner to Pro. Lessons, quizzes, games and a prompt library for kids, students, parents and professionals.";
+const SITE_DESC = "Free course on using AI safely and writing better prompts, from Beginner to Pro, made for Australian kids, students, parents and teachers. Lessons, quizzes, games and a prompt library.";
 
 // ---------- pure helpers (checked by test.mjs) ----------
 
@@ -54,14 +54,24 @@ export function md(src) {
 
 const plain = (src) => src.replace(/^~~~$/gm, "").replace(/\*\*/g, "").replace(/^- /gm, "• ").replace(/\n{3,}/g, "\n\n").trim();
 
+// Australian formats: TFN (9 digits), Medicare (10 digits), passports, mobiles and landlines, +61
+const ID_LABEL = "an ID number (like a TFN, Medicare or passport number)";
+const PHONE = /(?:\+61[ -]?|\b0|\(0)[2-478]\)?(?:[ -]?\d){8}\b|\+\d{1,3}[ -]?\d{6,12}\b/;
 const SENSITIVE = [
   ["a password or security code", /\b(password|passcode|pwd|pin|otp|one[- ]time code|verification code|recovery code)\b\s*(is|:|=)/i],
   ["a card, account or ID number", /\b(?:\d[ -]?){12,19}\b/],
-  ["an NIC or passport number", /\b(\d{9}[vVxX]|[A-Z]\d{7})\b/],
+  [ID_LABEL, /\b(\d{3}[ -]?\d{3}[ -]?\d{3}|[2-6]\d{3}[ -]?\d{5}[ -]?\d|[A-Z]{1,2}\d{7})\b/],
   ["an email address", /[\w.+-]+@[\w-]+\.[\w.]+/],
-  ["a phone number", /(\+94|\b0)7\d[ -]?\d{3}[ -]?\d{4}\b|\+\d{1,3}[ -]?\d{6,12}\b/],
+  ["a phone number", PHONE],
 ];
-export const findSensitive = (text) => SENSITIVE.filter(([, re]) => re.test(text)).map(([label]) => label);
+const spans = (re, text) => [...text.matchAll(new RegExp(re.source, "g"))].map((m) => [m.index, m.index + m[0].length]);
+export const findSensitive = (text) => {
+  const phones = spans(PHONE, text);
+  return SENSITIVE.filter(([label, re]) => re.test(text)
+    // a TFN-looking group inside a phone number (+61 412 345 678) is just the phone number
+    && (label !== ID_LABEL || spans(re, text).some(([a, b]) => !phones.some(([pa, pb]) => a >= pa && b <= pb))))
+    .map(([label]) => label);
+};
 
 // [name, tip, test, minimum words]
 const CHECKS = [
@@ -311,7 +321,7 @@ function applyKai(s) {
 
 // ----- Home -----
 const DEMO = [
-  ["Explain inflation to a 12-year-old in 3 sentences.", "Inflation means prices slowly go up over time. So the same 100 rupees buys a little less each year. That's why grown-ups say things used to be cheaper!"],
+  ["Explain inflation to a 12-year-old in 3 sentences.", "Inflation means prices slowly go up over time. So the same $10 buys a little less each year. That's why grown-ups say things used to be cheaper!"],
   ["Quiz me on photosynthesis, one question at a time.", "Question 1: Which gas do plants take in from the air to make their food? Take your time, then type your answer."],
   // [question, reply, a secret to cross out once it's typed]
   ["Can you check my bank account? My password is sunshine123", "Please don't share passwords with any chatbot, including me. Change that password now, and use your bank's official app instead.", "sunshine123"],

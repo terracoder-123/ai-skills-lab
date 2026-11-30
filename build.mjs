@@ -50,7 +50,7 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   const pre = "../".repeat(depth);
   const url = `${BASE}/${path}`;
   const html = `<!doctype html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -60,6 +60,7 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
   <link rel="canonical" href="${url}">
   <script>if(location.hostname==="ai-skills-lab-ar26.web.app")location.replace("${BASE}"+location.pathname+location.hash)</script>
   <meta property="og:type" content="${type}">
+  <meta property="og:locale" content="en_AU">
   <meta property="og:site_name" content="${SITE}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(desc)}">
@@ -115,7 +116,7 @@ for (const [i, l] of lessons.entries()) {
     title: l.title,
     desc: l.intro.length > 158 ? l.intro.slice(0, 155).replace(/\s+\S*$/, "") + "..." : l.intro,
     schema: [
-      { "@type": "LearningResource", name: l.title, description: l.intro, learningResourceType: "Lesson", educationalLevel: lv.name, timeRequired: `PT${l.mins}M`, inLanguage: "en", isAccessibleForFree: true, author, teaches: l.takeaways, isPartOf: { "@type": "Course", name: COURSE, url: `${BASE}/` } },
+      { "@type": "LearningResource", name: l.title, description: l.intro, learningResourceType: "Lesson", educationalLevel: lv.name, timeRequired: `PT${l.mins}M`, inLanguage: "en-AU", isAccessibleForFree: true, author, teaches: l.takeaways, isPartOf: { "@type": "Course", name: COURSE, url: `${BASE}/` } },
       { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Course", item: `${BASE}/` }, { "@type": "ListItem", position: 2, name: l.title, item: `${BASE}/lesson/${l.id}/` }] },
     ],
     body: (pre) => `
@@ -183,7 +184,7 @@ urls.push(page({
   path: "prompts/",
   title: "Free AI prompt library: copy-ready prompts for study, writing and work",
   desc: `${promptTotal} free, copy-ready AI prompts for students, parents, teachers and professionals, for study, writing, work, research, creativity and family. Fill in the [BRACKETS] and paste into any AI chatbot.`,
-  schema: [{ "@type": "CollectionPage", name: "AI Skills Lab prompt library", description: `${promptTotal} free, copy-ready AI prompts with [BRACKETS] to fill in.`, url: `${BASE}/prompts/`, inLanguage: "en", isPartOf: { "@type": "WebSite", name: SITE, url: `${BASE}/` }, hasPart: library.flatMap((c) => c.items.map(([t, p]) => ({ "@type": "CreativeWork", name: t, text: p, genre: c.cat }))) }],
+  schema: [{ "@type": "CollectionPage", name: "AI Skills Lab prompt library", description: `${promptTotal} free, copy-ready AI prompts with [BRACKETS] to fill in.`, url: `${BASE}/prompts/`, inLanguage: "en-AU", isPartOf: { "@type": "WebSite", name: SITE, url: `${BASE}/` }, hasPart: library.flatMap((c) => c.items.map(([t, p]) => ({ "@type": "CreativeWork", name: t, text: p, genre: c.cat }))) }],
   body: (pre) => `
     <section class="page-head with-art"><div><p class="eyebrow" data-decode>Copy · Fill · Paste</p><h1 class="split">Prompt Library</h1><p class="lead">${promptTotal} ready-made prompts for study, writing, work, research, creativity and family. Copy one, replace the [BRACKETS] with your own details, and paste it into any AI tool.</p><a class="btn primary" href="${pre}#/library">Open the interactive library</a></div><div class="head-art">${ART.practice}</div></section>
     <aside class="callout"><strong>Safety reminder</strong><p>Never put passwords, ID numbers or other people's private details into the brackets.</p></aside>
@@ -196,7 +197,7 @@ urls.push(page({
   path: "parents/",
   title: "AI safety for parents and teachers",
   desc: parents.lead,
-  schema: [{ "@type": "Article", headline: parents.title, description: parents.lead, author, inLanguage: "en" }],
+  schema: [{ "@type": "Article", headline: parents.title, description: parents.lead, author, inLanguage: "en-AU" }],
   body: (pre) => `
     <section class="page-head with-art"><div><p class="eyebrow" data-decode>Parents and teachers</p><h1 class="split">${parents.title}</h1><p class="lead">${parents.lead}</p></div><div class="head-art">${ART.family}</div></section>
     <a class="card teach-promo" href="${pre}#/teach"><span><b>Teacher pack</b><small>A printable worksheet with an answer key, and slides to present, for every one of the ${lessons.length} lessons. Free.</small></span><span class="arr">→</span></a>
@@ -210,20 +211,20 @@ const KIDS_POSTS = ["is-chatgpt-safe-for-kids", "what-age-can-kids-use-ai", "how
   .map((s) => posts.find((p) => p.slug === s) || fail(`AI for kids links to a missing post: ${s}`));
 function fail(msg) { throw new Error(msg); }
 export const KIDS_FAQ = [
-  ["What age is AI Skills Lab for?", "Children from about 8 can start with the Beginner level, which is written in simple words and can be read aloud. Older kids, teens and adults can carry on through the Intermediate, Advanced and Pro levels."],
+  ["What age is AI Skills Lab for?", "Children from about 8 (around Year 3) can start with the Beginner level, which is written in simple words and can be read aloud. Older kids, teens and adults can carry on through the Intermediate, Advanced and Pro levels."],
   ["Does my child need a chatbot account?", "No. The lessons, quizzes and games all work without a chatbot account, and there's no sign-up for AI Skills Lab either. Progress is saved in the browser."],
   ["Is it free?", "Yes. Every lesson, quiz, game and tool is free, with no ads."],
   ["Is Kai a real chatbot?", "No. Kai is a helper that runs in the browser and only answers from the course itself, so nothing your child types to Kai leaves the device. If they type something private, like a phone number or a password, Kai tells them not to share it."],
   ["Can we do it together, or in class?", "Yes. The lessons work well side by side with a grown-up, and the free teacher pack has a printable worksheet with an answer key, and a slide deck, for every lesson."],
   ["Where should we start?", `With the first lesson, "${beginner[0].title}". It takes ${beginner[0].mins} minutes. Then play Safe or Not? together.`],
 ];
-const kidsDesc = "Free AI course for kids aged 8 and up: short lessons in simple words, games, quizzes and a friendly guide. Learn what AI is and how to use it safely.";
+const kidsDesc = "Free AI course for kids in Australia, aged 8 and up: short lessons in simple words, games, quizzes and a friendly guide. Learn what AI is and use it safely.";
 urls.push(page({
   path: "ai-for-kids/",
   title: "AI for kids: a free, safe AI course with games and quizzes",
   desc: kidsDesc,
   schema: [
-    { "@type": "FAQPage", name: "AI for kids", description: kidsDesc, url: `${BASE}/ai-for-kids/`, inLanguage: "en", typicalAgeRange: "8-16", audience: { "@type": "EducationalAudience", educationalRole: "student", audienceType: "Children and teenagers" }, isPartOf: { "@type": "WebSite", name: SITE, url: `${BASE}/` },
+    { "@type": "FAQPage", name: "AI for kids", description: kidsDesc, url: `${BASE}/ai-for-kids/`, inLanguage: "en-AU", typicalAgeRange: "8-16", audience: { "@type": "EducationalAudience", educationalRole: "student", audienceType: "Children and teenagers" }, isPartOf: { "@type": "WebSite", name: SITE, url: `${BASE}/` },
       hasPart: beginner.map((l) => ({ "@type": "LearningResource", name: l.title, url: `${BASE}/lesson/${l.id}/`, description: kids[l.id], educationalLevel: "Beginner", timeRequired: `PT${l.mins}M`, typicalAgeRange: "8-", isAccessibleForFree: true })),
       mainEntity: KIDS_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
     { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: `${BASE}/` }, { "@type": "ListItem", position: 2, name: "AI for kids", item: `${BASE}/ai-for-kids/` }] },
@@ -263,9 +264,9 @@ const quizTotal = lessons.reduce((n, l) => n + l.quiz.length, 0);
 const item = (name, path, note) => `- [${name}](${BASE}/${path})${note ? ": " + note : ""}`;
 writeFileSync(new URL("llms.txt", DOCS), `# ${SITE}
 
-> A free online course that teaches kids, students and adults to use AI safely and write better prompts: ${lessons.length} short lessons from Beginner to Pro, each with a quiz, plus games, a prompt library and a glossary. No ads, and no sign-up needed.
+> A free online course, made for learners in Australia and open to everyone, that teaches kids, students and adults to use AI safely and write better prompts: ${lessons.length} short lessons from Beginner to Pro, each with a quiz, plus games, a prompt library and a glossary. No ads, and no sign-up needed.
 
-${SITE} was designed and built by ${AUTHOR}. Children from about 8 can start with the Beginner level, which is written in simple words, and every lesson has a "Kai says, in simple words" summary and can be read aloud. Older kids, teens and adults carry on through the Intermediate, Advanced and Pro levels. The lessons and ${quizTotal} quiz questions work without a chatbot account, progress is saved in the browser, and the app works offline once installed. Kai, the course's guide, is a helper that runs in the browser and answers only from the course.
+${SITE} was designed and built by ${AUTHOR}. Children from about 8 (around Year 3) can start with the Beginner level, which is written in simple words, and every lesson has a "Kai says, in simple words" summary and can be read aloud. Older kids, teens and adults carry on through the Intermediate, Advanced and Pro levels. The lessons and ${quizTotal} quiz questions work without a chatbot account, progress is saved in the browser, and the app works offline once installed. Kai, the course's guide, is a helper that runs in the browser and answers only from the course.
 
 ## Start here
 ${item(SITE, "", "the course, the 5 golden rules of AI safety and the full lesson list")}
@@ -290,9 +291,9 @@ ${item("Sitemap", "sitemap.xml", "every page on the site")}
 // Home page: structured data + footer lesson links, between markers
 const mins = lessons.reduce((n, l) => n + l.mins, 0);
 const homeSchema = [
-  { "@type": "WebSite", name: SITE, url: `${BASE}/`, inLanguage: "en" },
-  { "@type": "Organization", name: SITE, url: `${BASE}/`, logo: `${BASE}/assets/icon-512.png`, sameAs: [INSTAGRAM] },
-  { "@type": "Course", name: COURSE, description: "Free course on using AI safely and writing better prompts, from Beginner to Pro, with quizzes, games and a prompt library.", url: `${BASE}/`, provider: { "@type": "Person", name: AUTHOR, url: AUTHOR_URL }, inLanguage: "en", isAccessibleForFree: true, educationalLevel: "Beginner to advanced", typicalAgeRange: "8-", audience: ["student", "parent", "teacher"].map((educationalRole) => ({ "@type": "EducationalAudience", educationalRole })), offers: { "@type": "Offer", price: 0, priceCurrency: "USD", category: "Free" }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: `PT${mins}M` }, hasPart: lessons.map((l) => ({ "@type": "LearningResource", name: l.title, url: `${BASE}/lesson/${l.id}/` })) },
+  { "@type": "WebSite", name: SITE, url: `${BASE}/`, inLanguage: "en-AU" },
+  { "@type": "Organization", name: SITE, url: `${BASE}/`, logo: `${BASE}/assets/icon-512.png`, sameAs: [INSTAGRAM], areaServed: { "@type": "Country", name: "Australia" } },
+  { "@type": "Course", name: COURSE, description: "Free course on using AI safely and writing better prompts, from Beginner to Pro, with quizzes, games and a prompt library.", url: `${BASE}/`, provider: { "@type": "Person", name: AUTHOR, url: AUTHOR_URL }, inLanguage: "en-AU", isAccessibleForFree: true, educationalLevel: "Beginner to advanced", typicalAgeRange: "8-", audience: ["student", "parent", "teacher"].map((educationalRole) => ({ "@type": "EducationalAudience", educationalRole })), offers: { "@type": "Offer", price: 0, priceCurrency: "USD", category: "Free" }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: `PT${mins}M` }, hasPart: lessons.map((l) => ({ "@type": "LearningResource", name: l.title, url: `${BASE}/lesson/${l.id}/` })) },
 ];
 // A readable copy of the home page for search engines and AI tools that don't run JavaScript.
 // Visitors with JavaScript never see it: an html.js class hides it, and the app replaces it.
