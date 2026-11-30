@@ -184,6 +184,11 @@ const manifest = JSON.parse(readFileSync(new URL("./docs/manifest.webmanifest", 
 for (const i of manifest.icons) assert.ok(existsSync(new URL("./docs/" + i.src, import.meta.url)), `manifest icon ${i.src} is missing`);
 assert.ok(manifest.icons.some((i) => i.sizes === "512x512") && manifest.icons.some((i) => i.sizes === "192x192"), "install needs 192px and 512px icons");
 assert.ok(home.includes('rel="manifest"'), "index.html must link the manifest");
+// the home page carries a readable copy for search engines and AI tools without JavaScript
+const pre = (home.match(/<!--seo:home-->([\s\S]*?)<!--\/seo:home-->/) || [])[1] || "";
+assert.ok(pre.includes("<h1>Learn to use AI safely and smartly</h1>"), "index.html needs the readable home copy: run node build.mjs");
+assert.ok(new Set(pre.match(/href="lesson\/[\w-]+\/"/g)).size === lessons.length, "the readable home copy links every lesson");
+assert.ok(/html\.js \.prerender\s*\{\s*display:\s*none/.test(readFileSync(new URL("./docs/style.css", import.meta.url), "utf8")), "visitors with JavaScript must not see the readable copy");
 
 for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js"]) {
   const hit = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8").replace(/©/g, "").match(/\p{Extended_Pictographic}/u);

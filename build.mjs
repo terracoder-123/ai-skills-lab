@@ -4,8 +4,8 @@
 import { writeFileSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { AUTHOR, AUTHOR_URL, INSTAGRAM, levels, lessons, posts, kids } from "./docs/content.js";
-import { glossary, parents, library } from "./docs/extras.js";
-import { esc, md, simBlock } from "./docs/app.js";
+import { glossary, parents, library, game } from "./docs/extras.js";
+import { esc, md, simBlock, HOME, AUDIENCE, RULES, STORY } from "./docs/app.js";
 import { ART, KAI_FACE, FIGS, cover } from "./docs/visuals.js";
 
 export const BASE = "https://ai-skills-lab.online"; // canonical host (ai-skills-lab-ar26.web.app and GitHub Pages are mirrors)
@@ -214,10 +214,47 @@ const homeSchema = [
   { "@type": "Organization", name: SITE, url: `${BASE}/`, logo: `${BASE}/assets/icon-512.png`, sameAs: [INSTAGRAM] },
   { "@type": "Course", name: COURSE, description: "Free course on using AI safely and writing better prompts, from Beginner to Pro, with quizzes, games and a prompt library.", url: `${BASE}/`, provider: { "@type": "Person", name: AUTHOR, url: AUTHOR_URL }, inLanguage: "en", isAccessibleForFree: true, educationalLevel: "Beginner to advanced", offers: { "@type": "Offer", price: 0, priceCurrency: "USD", category: "Free" }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: `PT${mins}M` }, hasPart: lessons.map((l) => ({ "@type": "LearningResource", name: l.title, url: `${BASE}/lesson/${l.id}/` })) },
 ];
+// A readable copy of the home page for search engines and AI tools that don't run JavaScript.
+// Visitors with JavaScript never see it: an html.js class hides it, and the app replaces it.
+const firstSentence = (body) => { const p = body.split("\n")[0]; return (p.match(/^.*?[.!?](?=\s|$)/) || [p])[0]; };
+function homeCopy() {
+  const ms = lessons.map((l) => l.mins), quizTotal = lessons.reduce((n, l) => n + l.quiz.length, 0);
+  const promptTotal = library.reduce((n, c) => n + c.items.length, 0);
+  return `<div class="prerender">
+    <section class="page-head"><p class="eyebrow">${esc(HOME.tag)}</p><h1>Learn to use AI safely and smartly</h1><p class="lead">${esc(HOME.lead)}</p>
+      <div class="row"><a class="btn primary" href="lesson/${lessons[0].id}/">Start the first lesson</a><a class="btn" href="#/learn">See the course</a></div></section>
+    <section><h2>Meet Kai, your friendly AI guide</h2><p>${esc(HOME.kai)}</p></section>
+    <section><h2>Hi, I'm Althaf</h2>${HOME.about.map((t) => `<p>${esc(t)}</p>`).join("")}<p><a href="blog/why-i-built-ai-skills-lab/">Read why I built AI Skills Lab</a></p></section>
+    <section><h2>Who it's for</h2><ul>${AUDIENCE.map(([, h, d]) => `<li><strong>${esc(h)}:</strong> ${esc(d)}</li>`).join("")}</ul></section>
+    <section><h2>The 5 golden rules of AI safety</h2><ol>${RULES.map(([h, d]) => `<li><strong>${esc(h)}.</strong> ${esc(d)}</li>`).join("")}</ol></section>
+    <section><h2>What you'll learn</h2><ul>${STORY.map(([, , , h, d, id]) => `<li><a href="lesson/${id}/"><strong>${esc(h)}</strong></a>: ${esc(d)}</li>`).join("")}</ul></section>
+    <section><h2>The course: ${lessons.length} short lessons from Beginner to Pro</h2>
+      <p>Each lesson takes ${Math.min(...ms)} to ${Math.max(...ms)} minutes and ends with a quiz (${quizTotal} questions in all). Every lesson has a "Kai says, in simple words" summary and can be read aloud.</p>
+      ${levels.map((v, i) => `<h3>Level ${i + 1}: ${esc(v.name)}. ${esc(v.blurb)}</h3><ol>${lessons.filter((l) => l.level === v.id).map((l) => `<li><a href="lesson/${l.id}/">${esc(l.title)}</a> (${l.mins} min)</li>`).join("")}</ol>`).join("\n      ")}</section>
+    <section><h2>Practise what you learn</h2><ul>
+      <li><strong>Daily challenge:</strong> one new question every day, worth bonus XP.</li>
+      <li><strong>Safe or Not?</strong> Decide whether ${game.length} everyday AI situations are safe, and learn why.</li>
+      <li><a href="prompts/"><strong>Prompt Library</strong></a>: ${promptTotal} ready-made prompts for study, writing, work, creativity and family.</li>
+      <li><strong>Prompt Builder:</strong> build a CRAFT prompt step by step and get an instant score.</li>
+      <li><strong>Final Challenge:</strong> 10 random questions from the whole course.</li>
+      <li><a href="glossary/"><strong>AI glossary</strong></a>: ${glossary.length} AI words explained simply.</li>
+      <li><strong>XP, streaks and levels</strong>, and new outfits for Kai as you level up.</li></ul></section>
+    <section><h2>For parents and teachers</h2><p>Family AI rules, conversation starters and classroom activities are in the <a href="parents/">guide for parents and teachers</a>. The free teacher pack has a printable worksheet with an answer key, and a slide deck, for every lesson.</p></section>
+    <section><h2>From the blog</h2><ul>${posts.map((p) => `<li><a href="blog/${p.slug}/">${esc(p.title)}</a>: ${esc(firstSentence(p.body))}</li>`).join("")}</ul></section>
+    <section><h2>Common questions</h2><dl>
+      <dt>Is AI Skills Lab free?</dt><dd>Yes. Every lesson, quiz, game and tool is free, with no ads.</dd>
+      <dt>Do I need an account?</dt><dd>No. Your progress is saved in your browser. Signing in with Google is optional, and only needed to write a blog post.</dd>
+      <dt>Is it suitable for kids?</dt><dd>Yes. The Beginner level is written for younger learners, every lesson has a simple-words summary from Kai and can be read aloud, and community blog posts are reviewed before they appear.</dd>
+      <dt>Does it work offline?</dt><dd>Yes. Install it as an app on a phone, tablet or computer, and the lessons, quizzes and Kai keep working without the internet.</dd>
+      <dt>Who made it?</dt><dd>AI Skills Lab was designed and built by ${esc(AUTHOR)}.</dd>
+    </dl></section>
+  </div>`;
+}
 const swap = (html, name, inner) => html.replace(new RegExp(`(<!--${name}-->)[\\s\\S]*?(<!--/${name}-->)`), `$1${inner}$2`);
 let index = readFileSync(new URL("index.html", DOCS), "utf8");
 index = swap(index, "seo:jsonld", "\n  " + homeSchema.map(ld).join("\n  ") + "\n  ");
 index = swap(index, "seo:lessons", lessonLinks(""));
+index = swap(index, "seo:home", homeCopy());
 writeFileSync(new URL("index.html", DOCS), index);
 
 // Offline app: the files the service worker saves when it installs (the app shell, its modules, the 3D

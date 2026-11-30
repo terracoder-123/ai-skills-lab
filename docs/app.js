@@ -335,12 +335,25 @@ async function runDemo() {
   }
 }
 
-const AUDIENCE = [
+// The home page's words, shared with the readable copy that build.mjs writes into index.html for
+// search engines and AI tools that don't run JavaScript
+export const HOME = {
+  tag: "Free · For kids, students and adults · No sign-up",
+  lead: "I made these short lessons so you can learn what to share with AI, what to ask it, and how to check what it tells you. They're free, there's no sign-up, and Kai will help you along the way.",
+  kai: "Kai explains every lesson in simple words, cheers you on when you pass a quiz, and answers your questions in Talk to Kai. Nothing you type there leaves your browser.",
+  about: [
+    "Most people I know use AI the same way. They type a short question, get a long answer, and then either trust all of it or none of it. Both are mistakes.",
+    "So I built a place where anyone can start from zero and get properly good at this. Not magic prompts that go stale every few months, but the habits underneath: what to share, what to ask, and when to double-check.",
+    "It's free, and your progress stays on your own device. I'd rather you spend five minutes learning something than five minutes filling in a sign-up form.",
+  ],
+};
+
+export const AUDIENCE = [
   ["student", "Kids and students", "Simple words, Kai to guide you through every lesson, read-aloud and fun games."],
   ["users", "Parents and teachers", "Family rules, conversation starters, and a free worksheet and slide deck for every lesson."],
   ["briefcase", "Adults and professionals", "Prompt engineering, templates, workflows and using AI safely at work."],
 ];
-const RULES = [
+export const RULES = [
   ["Keep secrets secret", "Never share passwords, codes, ID or bank numbers."],
   ["Check before you trust", "AI can sound sure and still be wrong."],
   ["Learn, don't copy", "Use AI to help you think, not to think for you."],
@@ -417,9 +430,9 @@ function home() {
   view(`
   <section class="hero" data-core="sphere" data-side="hero">
     <div class="hero-copy">
-      <p class="eyebrow" data-decode><span class="live"></span>Free · For kids, students and adults · No sign-up</p>
+      <p class="eyebrow" data-decode><span class="live"></span>${HOME.tag}</p>
       <h1 class="split">Learn to use AI <span class="grad shine">safely and smartly</span></h1>
-      <p class="lead">I made these short lessons so you can learn what to share with AI, what to ask it, and how to check what it tells you. They're free, there's no sign-up, and Kai will help you along the way.</p>
+      <p class="lead">${HOME.lead}</p>
       <div class="row">
         <a class="btn primary big" href="#/lesson/${next.id}">${done ? "Continue learning" : "Start learning"} <span class="arr">→</span></a>
         <a class="btn ghost big" href="#/learn">See the course</a>
@@ -443,7 +456,7 @@ function home() {
     </div>
     <div class="meet-copy">
       ${secHead(1, "Meet Kai", "Your friendly AI guide")}
-      <p class="lead">Kai explains every lesson in simple words, cheers you on when you pass a quiz, and answers your questions in Talk to Kai. Nothing you type there leaves your browser.</p>
+      <p class="lead">${HOME.kai}</p>
       <div class="card tipcard"><span class="ic">${icon("spark")}</span><div><b>Kai's tip of the day</b><p>${esc(tip)}</p></div></div>
       <a class="btn" href="#/tutor">Talk to Kai <span class="arr">→</span></a>
       <a class="btn ghost ig-btn" href="${INSTAGRAM}" target="_blank" rel="noopener">${icon("instagram", 18)} Follow Kai on Instagram</a>
@@ -453,9 +466,8 @@ function home() {
     <div class="about-mono hud-frame" aria-hidden="true"><span>AR</span></div>
     <div class="about-copy">
       ${secHead(2, "The maker", "Hi, I'm Althaf")}
-      <p class="lead">Most people I know use AI the same way. They type a short question, get a long answer, and then either trust all of it or none of it. Both are mistakes.</p>
-      <p>So I built a place where anyone can start from zero and get properly good at this. Not magic prompts that go stale every few months, but the habits underneath: what to share, what to ask, and when to double-check.</p>
-      <p>It's free, and your progress stays on your own device. I'd rather you spend five minutes learning something than five minutes filling in a sign-up form.</p>
+      <p class="lead">${HOME.about[0]}</p>
+      ${HOME.about.slice(1).map((t) => `<p>${t}</p>`).join("")}
       <div class="about-sig"><b aria-hidden="true">Althaf</b><a href="#/blog/why-i-built-ai-skills-lab">Read why I built it <span class="arr">→</span></a></div>
     </div>
   </section>
@@ -524,7 +536,7 @@ async function startGuide() {
 }
 
 // "What you'll learn" as a pinned scroll story: [3D shape, stage label, icon, title, text, first lesson]
-const STORY = [
+export const STORY = [
   ["shield", "Shield", "shield", "Safe use", "What never to paste into a chat, AI scams and deepfakes to spot, and the settings to check.", "safe-use"],
   ["bubble", "Dialogue", "ask", "What to ask", "The jobs AI does well, the ones to keep for yourself, and how to study with it.", "what-to-ask"],
   ["sparkle", "Spark", "spark", "Prompt engineering", "The CRAFT formula, follow-ups, examples and step-by-step reasoning.", "craft"],
