@@ -1,6 +1,7 @@
 // Signing in is optional: the course works without an account. An account is only needed to write blog
-// posts, and for admins. Sign-in is with Google through Firebase Authentication; each person has a
-// profile in Firestore (users/{uid}) holding their role: "user", "admin" or "super" (super admin).
+// posts, and for admins. Sign-in is with Google, or with an email address and password, through Firebase
+// Authentication; each person has a profile in Firestore (users/{uid}) holding their role: "user",
+// "admin" or "super" (super admin). Email accounts confirm their address before they can post.
 // The Firebase SDK (vendor/firebase) only loads when someone signs in, or returns already signed in.
 import { firebaseConfig, configured, emulators, EMU } from "./firebase-config.js";
 
@@ -22,6 +23,14 @@ export function onAccount(fn) {
   return () => subs.delete(fn);
 }
 const emit = () => subs.forEach((fn) => fn(state));
+// Wait for the account state to reach a condition (e.g. a new account's profile exists)
+function until(ok) {
+  return new Promise((resolve) => {
+    const fn = (st) => { if (ok(st)) { subs.delete(fn); resolve(st); } };
+    subs.add(fn);
+    fn(state);
+  });
+}
 const remember = (on) => { try { on ? localStorage.setItem(FLAG, "1") : localStorage.removeItem(FLAG); } catch {} };
 
 // Firebase, loaded once: { sdk, app, auth, db }
@@ -99,6 +108,47 @@ export async function signIn() {
     if (e?.code === "auth/popup-closed-by-user" || e?.code === "auth/cancelled-popup-request") return null;
     throw e;
   }
+}
+
+// Email and password. A new account gets its name, then a link by email to confirm the address.
+export async function signUpWithEmail(name, email, password) {
+  const { sdk, auth } = await firebase();
+  const cred = await sdk.createUserWithEmailAndPassword(auth, email, password);
+  await until((st) => st.user?.uid === cred.user.uid && st.profile); // the profile is made as the account appears
+  await sdk.updateProfile(cred.user, { displayName: name });
+  await refreshProfile();
+  await sdk.sendEmailVerification(cred.user).catch((e) => console.warn("Confirmation email:", e?.code || e));
+  return cred;
+}
+
+export async function logInWithEmail(email, password) {
+  const { sdk, auth } = await firebase();
+  return sdk.signInWithEmailAndPassword(auth, email, password);
+}
+
+export async function resetPassword(email) {
+  const { sdk, auth } = await firebase();
+  await sdk.sendPasswordResetEmail(auth, email);
+}
+
+// Email accounts that haven't clicked the link in their confirmation email yet
+export const needsConfirm = () => !!state.user && !state.user.emailVerified && state.user.providerData.some((p) => p.providerId === "password");
+
+export async function resendConfirm() {
+  const { sdk, auth } = await firebase();
+  if (auth.currentUser) await sdk.sendEmailVerification(auth.currentUser);
+}
+
+// After the link is clicked: reload the account, and refresh its token so the database rules see it too
+export async function checkConfirmed() {
+  const { sdk, auth } = await firebase();
+  const u = auth.currentUser;
+  if (!u) return false;
+  await sdk.reload(u);
+  if (u.emailVerified) await u.getIdToken(true);
+  state = { ...state, user: u };
+  emit();
+  return u.emailVerified;
 }
 
 export async function signOut() {

@@ -20,7 +20,7 @@ const ld = (o) => `<script type="application/ld+json">${JSON.stringify({ "@conte
 const INDEX = readFileSync(new URL("index.html", DOCS), "utf8");
 const FAVICON = `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(LOGO_FLAT).replace(/%20/g, " ")}">`;
 // Picks light or dark before the page paints: the visitor's saved choice, else their device setting (theme.js does the rest)
-const THEME_JS = `<script>try{var t=localStorage.getItem("asl-theme")}catch(e){}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;t=="dark"&&document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")</script>`;
+const THEME_JS = `<script>try{var t=localStorage.getItem("asl-theme")}catch(e){}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;t=="dark"&&document.querySelector('meta[name="theme-color"]').setAttribute("content","#060e24")</script>`;
 const FONTS = INDEX.match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]+>/)[0]; // same fonts as the app
 
 function footer(pre) {
@@ -322,7 +322,7 @@ function homeCopy() {
     <section><h2>From the blog</h2><ul>${posts.map((p) => `<li><a href="blog/${p.slug}/">${esc(p.title)}</a>: ${esc(firstSentence(p.body))}</li>`).join("")}</ul></section>
     <section><h2>Common questions</h2><dl>
       <dt>Is AI Skills Lab free?</dt><dd>Yes. Every lesson, quiz, game and tool is free, with no ads.</dd>
-      <dt>Do I need an account?</dt><dd>No. Your progress is saved in your browser. Signing in with Google is optional, and only needed to write a blog post.</dd>
+      <dt>Do I need an account?</dt><dd>No. Your progress is saved in your browser. Signing in, with Google or an email address, is optional, and only needed to write a blog post.</dd>
       <dt>Is it suitable for kids?</dt><dd>Yes. The Beginner level is written for younger learners, every lesson has a simple-words summary from Kai and can be read aloud, and community blog posts are reviewed before they appear.</dd>
       <dt>Does it work offline?</dt><dd>Yes. Install it as an app on a phone, tablet or computer, and the lessons, quizzes and Kai keep working without the internet.</dd>
       <dt>Who made it?</dt><dd>AI Skills Lab was designed and built by ${esc(AUTHOR)}.</dd>

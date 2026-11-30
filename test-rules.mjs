@@ -9,9 +9,10 @@ const NAME = `projects/${P}/databases/(default)/documents`;
 
 // An unsigned ID token for a made-up Google account (the emulator doesn't check signatures)
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const UNCONFIRMED = new Set(["eve"]); // email accounts that haven't clicked their confirmation link
 const token = (uid) => {
   const now = Math.floor(Date.now() / 1000);
-  return `${b64({ alg: "none", typ: "JWT" })}.${b64({ iss: `https://securetoken.google.com/${P}`, aud: P, auth_time: now, user_id: uid, sub: uid, iat: now, exp: now + 3600, email: `${uid}@example.com`, email_verified: true, firebase: { identities: {}, sign_in_provider: "google.com" } })}.`;
+  return `${b64({ alg: "none", typ: "JWT" })}.${b64({ iss: `https://securetoken.google.com/${P}`, aud: P, auth_time: now, user_id: uid, sub: uid, iat: now, exp: now + 3600, email: `${uid}@example.com`, email_verified: !UNCONFIRMED.has(uid), firebase: { identities: {}, sign_in_provider: UNCONFIRMED.has(uid) ? "password" : "google.com" } })}.`;
 };
 const auth = (who) => (who === "owner" ? { Authorization: "Bearer owner" } : who ? { Authorization: `Bearer ${token(who)}` } : {});
 
@@ -138,6 +139,13 @@ await test("only admins control Kai; everyone can read his settings", async () =
   no(await write("mod", "settings/kai", { ...kai, tips: Array(13).fill("Too many lines") }, { update: true }), "too many lines");
   no(await write("mod", "settings/kai", { ...kai, buddy: "yes" }, { update: true }), "wrong type");
   no(await write("mod", "settings/other", kai), "a different settings document");
+});
+
+await test("email accounts confirm their address before posting", async () => {
+  await seed();
+  ok(await write("eve", "users/eve", { name: "Eve", photo: "", role: "user", createdAt: NOW }), "an unconfirmed account still gets a profile");
+  no(await write("eve", "posts/e1", post("eve")), "can't post before confirming");
+  ok(await write("sam", "posts/s9", post("sam")), "a confirmed account can post");
 });
 
 console.log(`all ${n} rule groups passed`);

@@ -1428,13 +1428,13 @@ function renderAccount(st) {
   if (!el) return;
   el.hidden = !account.enabled() || !st.ready;
   if (el.hidden) return;
-  if (!st.user) return void (el.innerHTML = `<button class="btn small acct-in" type="button" data-signin>${icon("user", 16)}<span>Sign in</span></button>`);
+  if (!st.user) return void (el.innerHTML = `<a class="btn small acct-in" href="#/signin">${icon("user", 16)}<span>Sign in</span></a>`);
   const name = st.profile?.name || st.user.displayName || "Learner", photo = st.profile?.photo || st.user.photoURL || "";
   const role = account.role();
   el.innerHTML = `
     <button class="acct-me" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your account: ${esc(name)}">${CU.avatar(UI, name, photo)}</button>
     <div class="acct-menu" hidden>
-      <div class="acct-who">${CU.avatar(UI, name, photo)}<div><b>${esc(name)}</b><span>${role === "super" ? "Super admin" : role === "admin" ? "Admin" : "Signed in"}</span></div></div>
+      <div class="acct-who">${CU.avatar(UI, name, photo)}<div><b>${esc(name)}</b><span>${role === "super" ? "Super admin" : role === "admin" ? "Admin" : account.needsConfirm() ? "Email not confirmed" : "Signed in"}</span></div></div>
       <a href="#/write">${icon("pencil", 16)} Write a post</a>
       <a href="#/my-posts">${icon("doc", 16)} My posts</a>
       ${account.isAdmin() ? `<a href="#/admin">${icon("shield", 16)} Admin panel</a>` : ""}
@@ -1476,6 +1476,7 @@ const routes = [
   [/^#\/blog$/, blog, "blog"],
   [/^#\/blog\/([\w-]+)$/, post, "blog"],
   [/^#\/blog\/c\/([\w-]+)$/, (id) => CU.communityPostPage(UI, id), "blog"],
+  [/^#\/signin$/, () => CU.signInPage(UI), "blog"],
   [/^#\/write$/, () => CU.writePage(UI), "blog"],
   [/^#\/write\/([\w-]+)$/, (id) => CU.writePage(UI, id), "blog"],
   [/^#\/my-posts$/, () => CU.myPostsPage(UI), "blog"],
@@ -1548,6 +1549,8 @@ if (typeof document !== "undefined") {
     if (b) copy(b.previousElementSibling.textContent, b);
     const si = e.target.closest("[data-signin]");
     if (si) doSignIn(si);
+    // remember where you were, to come back after signing in
+    if (e.target.closest(".acct-in") && location.hash !== "#/signin") try { sessionStorage.setItem("asl-back", location.hash || "#/"); } catch {}
     if (!e.target.closest("#acct")) closeAccountMenu();
   });
   addEventListener("keydown", (e) => e.key === "Escape" && closeAccountMenu());
@@ -1560,9 +1563,16 @@ if (typeof document !== "undefined") {
   account.onAccount((st) => {
     renderAccount(st);
     const key = st.ready ? `${st.user?.uid || ""}:${account.role() || ""}` : undefined;
-    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin)/.test(location.hash)) render();
+    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin|signin)/.test(location.hash)) render();
     if (key !== undefined) seen = key;
+    // signed in from the sign-in page: back to where you were
+    if (st.ready && st.user && location.hash === "#/signin") {
+      let back = "#/";
+      try { back = sessionStorage.getItem("asl-back") || "#/"; sessionStorage.removeItem("asl-back"); } catch {}
+      location.replace(location.pathname + location.search + (back === "#/signin" ? "#/" : back));
+    }
   });
+  CU.initAuthForms(UI);
   account.initAccount();
   renderChip(progress.get()._xp);
   initPWA({

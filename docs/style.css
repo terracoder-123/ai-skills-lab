@@ -1553,3 +1553,23 @@ html:not(.js) .boot { display: none; }
 :root:not([data-theme="dark"]) .fab { box-shadow: 0 10px 26px -12px rgba(29, 78, 216, 0.55), 0 2px 6px -2px rgba(15, 23, 42, 0.2); }
 :root:not([data-theme="dark"]) .fab:hover { box-shadow: 0 14px 30px -12px rgba(29, 78, 216, 0.65), 0 2px 6px -2px rgba(15, 23, 42, 0.2); }
 
+/* ---------- Signing in: Google, or an email address and password ---------- */
+.auth { flex: 1; min-width: 0; }
+.btn.google { background: #ffffff; color: #1f1f1f; border-color: #dadce0; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+.btn.google:hover { background: #f8f9fa; color: #1f1f1f; border-color: #c4c7cc; }
+.auth-or { display: flex; align-items: center; gap: 12px; margin: 18px 0 12px; color: var(--muted); font-size: 0.86rem; font-weight: 600; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
+.auth-tabs { display: inline-flex; gap: 2px; margin-bottom: 14px; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+.auth-tabs button { padding: 7px 14px; border: 0; border-radius: 9px; background: none; color: var(--soft); font: 700 0.9rem var(--f-body); cursor: pointer; transition: background 0.2s, color 0.2s; }
+.auth-tabs button[aria-selected="true"] { background: var(--grad); color: var(--on-accent); }
+.auth-form { max-width: 440px; }
+.auth-form .field { margin-bottom: 12px; }
+.auth-form .input { width: 100%; max-width: none; }
+.auth-form .field small { margin: 0; font-weight: 500; }
+.auth-form .check { margin: 4px 0 14px; font-size: 0.94rem; }
+.link-btn { padding: 0; border: 0; background: none; color: var(--a1); font: 700 0.92rem var(--f-body); cursor: pointer; }
+.link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.auth-msg { margin: 4px 0 12px; padding: 9px 12px; border-radius: 10px; font-size: 0.93rem; font-weight: 600; color: var(--t-ro); background: rgba(var(--c-ro), 0.1); border: 1px solid rgba(var(--c-ro), 0.35); }
+.auth-msg.ok { color: var(--t-gr); background: rgba(var(--c-gr), 0.1); border-color: rgba(var(--c-gr), 0.35); }
+@media (max-width: 560px) { .signin-card > .sync-ic { display: none; } .signin-card { padding: 18px; } }
+
