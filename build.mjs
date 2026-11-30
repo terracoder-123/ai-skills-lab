@@ -208,7 +208,7 @@ writeFileSync(new URL("index.html", DOCS), index);
 // Other pages are saved the first time they're visited. App icons aren't needed offline.
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(new URL(e.name + "/", dir)) : [new URL(e.name, dir).href.slice(DOCS.href.length)]));
 export const SHELL = walk(DOCS)
-  .filter((p) => /\.(js|css|webp|png|webmanifest)$/.test(p) && !/(^|\/)(sw\.js|og-image\.png|icon-[\w-]+\.png|apple-touch-icon\.png)$/.test(p))
+  .filter((p) => /\.(js|css|webp|png|webmanifest)$/.test(p) && !/(^|\/)(sw\.js|og-image\.png|icon-[\w-]+\.png|apple-touch-icon\.png)$/.test(p) && !p.startsWith("vendor/firebase/")) // sign-in needs the internet anyway
   .sort();
 const hash = createHash("sha256");
 for (const p of ["index.html", ...SHELL]) hash.update(p).update(readFileSync(new URL(p, DOCS)));

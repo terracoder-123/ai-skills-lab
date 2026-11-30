@@ -10,6 +10,10 @@ import { COLORS, ITEMS, ICONS, lookOf, wear, isWorn, unlocksBetween, nextUnlock 
 import { encodeProgress, decodeProgress, merge, codeFrom, qrSvg } from "./sync.js";
 import { initPWA, installState, onInstallChange, install } from "./pwa.js";
 import { indexHtml, worksheetHtml, slidesFor } from "./teach.js";
+import * as account from "./account.js";
+import { cachedKai, fetchKai, online } from "./community.js";
+import * as CU from "./community-ui.js";
+import { TIPS } from "./guide-tips.js";
 
 export { esc };
 
@@ -292,6 +296,19 @@ const pick = (a) => a[(Math.random() * a.length) | 0];
 const PASS_LINES = ["You passed! Brilliant work.", "Lesson passed! You're on fire.", "Nailed it! Ready for the next one?"];
 const TRY_LINES = ["So close! Read the explanations, then try again.", "Good try! Check why, then have another go.", "Mistakes help you learn. Read the tips and retry!"];
 
+// ----- Kai's settings from the admin panel (cached, so they apply at once and offline) -----
+let kai = cachedKai();
+const kaiLines = () => [kai.announcement, ...(kai.tips?.length ? kai.tips : TIPS)].filter(Boolean);
+let heroKai = null; // the home page's Kai, while it's on screen
+function applyKai(s) {
+  const first = kaiLines()[0];
+  kai = { ...kai, ...s };
+  buddy.setEnabled(kai.buddy !== false);
+  // a new opening line (newer than the saved copy): Kai says it straight away on the home page
+  const now = kaiLines()[0], span = typeof document !== "undefined" && document.querySelector(".hero .guide-say span");
+  if (now !== first && span?.isConnected) heroKai ? heroKai.say(now, 7.5) : (span.textContent = now);
+}
+
 // ----- Home -----
 const DEMO = [
   ["Explain inflation to a 12-year-old in 3 sentences.", "Inflation means prices slowly go up over time. So the same 100 rupees buys a little less each year. That's why grown-ups say things used to be cheaper!"],
@@ -372,7 +389,7 @@ function home() {
       <dl class="hero-stats">${stats.map(([t, n]) => `<div><dt>${t}</dt><dd data-count="${n}">${n}</dd></div>`).join("")}</dl>
       ${done ? `<p class="muted small">You've passed ${done} of ${lessons.length} lessons. Keep going!</p>` : ""}
     </div>
-    ${HUD}
+    ${HUD()}
     <div class="hero-floor" aria-hidden="true"></div>
     <button class="scroll-cue" type="button" aria-label="Scroll to the next section"><i></i></button>
   </section>
@@ -449,7 +466,7 @@ async function startGuide() {
   if (!el) return;
   try {
     const { mountGuide } = await import("./guide.js");
-    if (el.isConnected) mountGuide(el, { still: reduced() });
+    if (el.isConnected) heroKai = mountGuide(el, { still: reduced(), tips: kaiLines }); // lines are read live, so admin changes show at once
   } catch (e) {
     console.warn("Animated guide unavailable:", e);
   }
@@ -467,7 +484,7 @@ const STORY = [
 const TOPICS =["Safe AI use", "What to ask", "Prompt engineering", "Fact-checking", "Spotting deepfakes", "The CRAFT formula", "Study smarter", "AI at work", "Prompt injection", "Responsible AI"];
 const ring = (cls, r, dash, extra = "") =>
   `<svg class="ring ${cls}" viewBox="0 0 400 400"><circle cx="200" cy="200" r="${r}" pathLength="360" stroke-dasharray="${dash}"/>${extra}</svg>`;
-const HUD = `
+const HUD = () => `
   <div class="hero-visual" aria-hidden="true">
     <div class="orb"></div>
     <div class="radar"></div>
@@ -481,7 +498,7 @@ const HUD = `
     <div class="orbit" data-orbit>${[["C", "Context"], ["R", "Role"], ["A", "Ask"], ["F", "Format"], ["T", "Tone"]].map(([l, t]) => `<span class="ochip"><b>${l}</b>${t}</span>`).join("")}</div>
     <div class="guide kai" data-cursor="Hi!">
       <div class="kai-stage"><img class="guide-img" src="assets/guide.webp" alt="" width="467" height="1140" decoding="async"></div>
-      <p class="guide-say"><span>Hi, I'm Kai! Ready to learn AI the safe way?</span></p>
+      <p class="guide-say"><span>${esc(kaiLines()[0])}</span></p>
     </div>
     <span class="hud-hint">Tap the core</span>
   </div>`;
@@ -1133,7 +1150,7 @@ function tutor() {
     else kai?.react("wave", "I'll read my answers out loud.", 3);
   };
   const box = $("#msgs");
-  if (!chat.length) chat.push({ who: "ai", text: faq[0].a });
+  if (!chat.length) chat.push({ who: "ai", text: kai.greeting || faq[0].a });
   chat.forEach((m) => addMsg(box, m, false));
   const send = async (q) => {
     if (!(q = q.trim())) return;
@@ -1159,7 +1176,9 @@ function tutor() {
 
 // ----- Blog -----
 function blog() {
-  view(`${head("Blog", `Short, honest notes on using AI well, by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a>.`, "", "Notes and ideas")}<div class="grid3">${posts.map(postCard).join("")}</div>`, "Blog");
+  view(`${head("Blog", `Short, honest notes on using AI well, by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a>${online() ? ", and posts from the community" : ""}.`, "", "Notes and ideas")}<div class="grid3">${posts.map(postCard).join("")}</div>
+    <section class="community" id="community"></section>`, "Blog");
+  CU.communitySection(UI, $("#community"));
 }
 
 function post(slug) {
@@ -1320,6 +1339,59 @@ function notFound() {
   view(`<section class="page-head center"><h1>Page not found</h1><p class="lead">That page doesn't exist.</p><a class="btn primary" href="#/">Go home</a></section>`, "Not found");
 }
 
+// ----- Accounts (optional sign-in) -----
+// Page helpers for the community and admin screens (community-ui.js)
+const UI = { view, head, md, esc, icon, notify, $, findSensitive, fmtDate, reduced, applyKai };
+
+async function doSignIn(btn) {
+  btn.disabled = true;
+  try {
+    const r = await account.signIn();
+    if (r?.user) notify("Signed in", `Welcome, ${r.user.displayName || "friend"}!`);
+  } catch (e) {
+    console.warn(e);
+    const why = e?.code === "auth/unauthorized-domain" ? "Sign-in isn't switched on for this address yet."
+      : e?.code === "auth/network-request-failed" ? "Check your internet connection and try again." : "Please try again.";
+    notify("Couldn't sign in", why, "alert", "info");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// The header: a Sign in button, or your picture with a small menu
+function renderAccount(st) {
+  const el = $("#acct");
+  if (!el) return;
+  el.hidden = !account.enabled() || !st.ready;
+  if (el.hidden) return;
+  if (!st.user) return void (el.innerHTML = `<button class="btn small acct-in" type="button" data-signin>${icon("user", 16)}<span>Sign in</span></button>`);
+  const name = st.profile?.name || st.user.displayName || "Learner", photo = st.profile?.photo || st.user.photoURL || "";
+  const role = account.role();
+  el.innerHTML = `
+    <button class="acct-me" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your account: ${esc(name)}">${CU.avatar(UI, name, photo)}</button>
+    <div class="acct-menu" hidden>
+      <div class="acct-who">${CU.avatar(UI, name, photo)}<div><b>${esc(name)}</b><span>${role === "super" ? "Super admin" : role === "admin" ? "Admin" : "Signed in"}</span></div></div>
+      <a href="#/write">${icon("pencil", 16)} Write a post</a>
+      <a href="#/my-posts">${icon("doc", 16)} My posts</a>
+      ${account.isAdmin() ? `<a href="#/admin">${icon("shield", 16)} Admin panel</a>` : ""}
+      <button type="button" class="acct-out">${icon("logout", 16)} Sign out</button>
+    </div>`;
+  const btn = el.querySelector(".acct-me"), menu = el.querySelector(".acct-menu");
+  const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", on); };
+  btn.onclick = (e) => { e.stopPropagation(); open(menu.hidden); };
+  menu.onclick = (e) => { if (e.target.closest("a")) open(false); };
+  el.querySelector(".acct-out").onclick = async () => {
+    open(false);
+    await account.signOut();
+    notify("Signed out", "See you next time!");
+    if (/^#\/(write|my-posts|admin)/.test(location.hash)) location.hash = "#/";
+  };
+}
+const closeAccountMenu = () => {
+  const m = $("#acct .acct-menu");
+  if (m && !m.hidden) { m.hidden = true; $("#acct .acct-me")?.setAttribute("aria-expanded", "false"); }
+};
+
 // ----- Router -----
 const PRACTICE_TABS = [["#/practice", "Overview"], ["#/daily", "Daily challenge"], ["#/game", "Safe or Not?"], ["#/library", "Prompt Library"], ["#/builder", "Prompt Builder"], ["#/final", "Final Challenge"], ["#/glossary", "Glossary"]];
 const routes = [
@@ -1339,6 +1411,11 @@ const routes = [
   [/^#\/tutor$/, tutor, "tutor"],
   [/^#\/blog$/, blog, "blog"],
   [/^#\/blog\/([\w-]+)$/, post, "blog"],
+  [/^#\/blog\/c\/([\w-]+)$/, (id) => CU.communityPostPage(UI, id), "blog"],
+  [/^#\/write$/, () => CU.writePage(UI), "blog"],
+  [/^#\/write\/([\w-]+)$/, (id) => CU.writePage(UI, id), "blog"],
+  [/^#\/my-posts$/, () => CU.myPostsPage(UI), "blog"],
+  [/^#\/admin(?:\/(review|posts|new|kai|users|edit))?(?:\/([\w-]+))?\/?$/, (tab, id) => CU.adminPage(UI, tab || "review", id), "admin"],
   [/^#\/parents$/, parentsPage, "parents"],
   [/^#\/teach$/, teachIndex, "parents"],
   [/^#\/teach\/([\w-]+)$/, worksheet, "parents"],
@@ -1351,9 +1428,10 @@ function render() {
   buddy.hide();
   document.body.classList.remove("deck-on");
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  closeAccountMenu();
   const h = location.hash;
   const hit = routes.find(([re]) => re.test(h));
-  hit ? hit[1](h.match(hit[0])[1]) : notFound();
+  hit ? hit[1](...h.match(hit[0]).slice(1)) : notFound();
   const sec = hit ? hit[2] : "";
   if (sec === "practice")
     $("#app").insertAdjacentHTML("afterbegin", `<nav class="subnav" aria-label="Practice tools">${PRACTICE_TABS.map(([href, t]) =>
@@ -1390,8 +1468,24 @@ if (typeof document !== "undefined") {
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".copy-btn");
     if (b) copy(b.previousElementSibling.textContent, b);
+    const si = e.target.closest("[data-signin]");
+    if (si) doSignIn(si);
+    if (!e.target.closest("#acct")) closeAccountMenu();
   });
+  addEventListener("keydown", (e) => e.key === "Escape" && closeAccountMenu());
   tooltips();
+  // Kai's admin settings: the cached copy at once, then the latest
+  applyKai(cachedKai());
+  if (online()) fetchKai().then(applyKai).catch(() => {});
+  // Optional accounts: the header button, and account pages redraw when you sign in or out
+  let seen;
+  account.onAccount((st) => {
+    renderAccount(st);
+    const key = st.ready ? `${st.user?.uid || ""}:${account.role() || ""}` : undefined;
+    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin)/.test(location.hash)) render();
+    if (key !== undefined) seen = key;
+  });
+  account.initAccount();
   renderChip(progress.get()._xp);
   initPWA({
     onConnection: (online) => online

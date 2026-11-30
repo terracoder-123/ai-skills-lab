@@ -19,11 +19,13 @@ Developed by **[Althaf Rismy](https://terracoder-123.github.io/)**.
 - Move progress to another device with a QR code or link, with no account: the progress travels inside the link and is merged on the other device
 - Installable as an app (Android, iPhone, desktop) that works offline
 - A teacher pack: a printable worksheet with an answer key, and a slide deck to present, for every lesson
+- Optional accounts (Sign in with Google): signed-in people can write blog posts, which appear once an admin approves them
+- An admin panel: review, approve or send back posts, publish official posts, and control Kai (his lines, greeting, a home-page announcement, and his corner pop-ups). The super admin also makes and removes admins
 - Progress dashboard with badges and charts, plus a printable certificate
 - Blog posts and a Parents & Teachers page
 - SEO: a crawlable page for every lesson, post, the glossary and the Parents page, with canonical URLs, Open Graph tags, schema.org data, `sitemap.xml` and `robots.txt`
 
-No accounts, no tracking, no backend. Progress is saved in the visitor's browser.
+No tracking, and no account needed for the course: progress is saved in the visitor's browser. Signing in is optional and only used to write blog posts and for admins. Posts, profiles (name and picture), roles and Kai's settings are stored in Firebase (Authentication and Firestore), protected by `firestore.rules`.
 
 ## Workflow
 
@@ -37,6 +39,15 @@ git push            # GitHub Pages updates from docs/ on main
 Automatic deploys: `.github/workflows/firebase-deploy.yml` deploys `docs/` to Firebase Hosting on every push to `main`, once the `FIREBASE_SERVICE_ACCOUNT` repository secret is set (Firebase console > Project settings > Service accounts > Generate new private key). Without it the workflow runs the checks and skips the deploy.
 
 Run locally: `python -m http.server 5180 -d docs`, then open http://localhost:5180.
+
+Accounts:
+
+```
+firebase emulators:exec --only firestore --project demo-asl "node test-rules.mjs"   # check firestore.rules (needs Java)
+firebase deploy --only firestore:rules                                                # publish the rules after changing them
+```
+
+To try accounts locally, run `firebase emulators:start --only auth,firestore --project demo-asl`, set `localStorage["asl-emulators"] = "1"` in the browser console on localhost, and reload. Roles live in `users/{uid}.role` (`user`, `admin` or `super`). Only a super admin can change a role (never their own); the first super admin is set by the project owner in the Firebase console (Firestore, `users`, their document, `role: super`).
 
 ## Edit content
 
@@ -61,5 +72,8 @@ A dark neon theme with real-time animation. Everything degrades gracefully: with
 - `docs/sync.js`: moving progress between devices. It packs and compresses progress into the link (after the `#`, so it never reaches a server), and merges it on the other device. The QR code comes from `docs/vendor/uqr/` (uqr 0.1.2, MIT)
 - `docs/pwa.js`, `docs/sw.js`, `docs/manifest.webmanifest`: install as an app and offline use. The service worker fetches fresh files first and falls back to saved copies offline. `build.mjs` writes its file list and version
 - `docs/teach.js`: the teacher pack (worksheets, answer keys, slides and two discussion questions per lesson)
+- `docs/account.js`, `docs/firebase-config.js`: optional Google sign-in and roles. The Firebase SDK is bundled in `docs/vendor/firebase/` (13.3.0, Apache-2.0) and only loads when someone signs in. Until `firebase-config.js` has the web app's `apiKey` and `appId`, accounts stay switched off
+- `docs/community.js`, `docs/community-ui.js`: community blog posts, the review queue, the admin panel and Kai's settings. Public reads use Firestore's REST API, so readers never download the SDK
+- `firestore.rules`, `test-rules.mjs`: who may read and write what, and the emulator tests for it
 - `docs/vendor/three/`: Three.js 0.165.0 (MIT) and the bloom passes, served locally, with no CDN
 - `docs/og-image.png`: the social share image

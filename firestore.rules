@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// AI Skills Lab: who may read and write what.
+// Roles live in users/{uid}.role: "user" (everyone who signs in), "admin" (reviews posts and controls
+// Kai) or "super" (a super admin: also makes and removes admins). Only a super admin can change a role,
+// and never their own, so nobody can promote themselves. The project owner sets the first super admin.
+// Posts from users wait for review ("pending") and only admins can publish them.
+// Limits must match LIMITS in docs/community.js; test-rules.mjs checks these rules on the emulator.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function isAdmin() { return hasProfile() && profile().role in ['admin', 'super']; }
+    function isSuper() { return hasProfile() && profile().role == 'super'; }
+    function text(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'photo', 'role', 'createdAt'])
+        && request.resource.data.role == 'user'
+        && text(request.resource.data.name, 1, 80)
+        && text(request.resource.data.get('photo', ''), 0, 500)
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn() && (
+        // people may update their own name and photo
+        (request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'photo'])
+          && text(request.resource.data.name, 1, 80)
+          && text(request.resource.data.get('photo', ''), 0, 500))
+        // a super admin may make someone an admin or a user again, but not change themselves or another super admin
+        || (isSuper() && request.auth.uid != uid && resource.data.role != 'super'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && request.resource.data.role in ['user', 'admin'])
+      );
+      allow delete: if isSuper() && request.auth.uid != uid && resource.data.role != 'super';
+    }
+
+    function validPost(d) {
+      return d.keys().hasOnly(['title', 'body', 'authorUid', 'authorName', 'authorPhoto', 'status', 'official', 'note', 'createdAt', 'updatedAt', 'publishedAt'])
+        && text(d.title, 4, 120)
+        && text(d.body, 80, 20000)
+        && text(d.authorName, 1, 80)
+        && text(d.get('authorPhoto', ''), 0, 500)
+        && text(d.get('note', ''), 0, 300)
+        && d.status in ['pending', 'published', 'rejected']
+        && d.official is bool;
+    }
+
+    match /posts/{id} {
+      allow read: if resource.data.status == 'published'
+        || (signedIn() && (resource.data.authorUid == request.auth.uid || isAdmin()));
+      allow create: if signedIn()
+        && validPost(request.resource.data)
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && ((request.resource.data.status == 'pending' && request.resource.data.official == false)
+          || (isAdmin() && request.resource.data.status == 'published'));
+      allow update: if signedIn()
+        && validPost(request.resource.data)
+        && request.resource.data.authorUid == resource.data.authorUid
+        && (
+          isAdmin()
+          // authors may edit their own post until it's published; it goes back for review
+          || (resource.data.authorUid == request.auth.uid
+            && resource.data.status != 'published'
+            && request.resource.data.status == 'pending'
+            && request.resource.data.official == false
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'status', 'note', 'updatedAt']))
+        );
+      allow delete: if signedIn() && (isAdmin() || resource.data.authorUid == request.auth.uid);
+    }
+
+    match /settings/{name} {
+      allow get: if true;
+      allow write: if name == 'kai' && isAdmin()
+        && request.resource.data.keys().hasOnly(['tips', 'greeting', 'announcement', 'buddy', 'updatedAt', 'updatedBy'])
+        && request.resource.data.tips is list && request.resource.data.tips.size() <= 12
+        && text(request.resource.data.greeting, 0, 220)
+        && text(request.resource.data.announcement, 0, 180)
+        && request.resource.data.buddy is bool;
+    }
+  }
+}

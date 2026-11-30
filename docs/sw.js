@@ -2,8 +2,8 @@
 // Online, every request goes to the network first, so updates show up straight away, and a copy is kept.
 // Offline (or on a very slow connection) the copies are used. The file list and version below are
 // written by build.mjs, so run it after changing files; the version changes whenever a file does.
-const VERSION = "c357cfc5a0e4"; // build:version
-const PRECACHE = ["./","app.js","assets/guide-hoodie.webp","assets/guide-mouth.webp","assets/guide.webp","buddy.js","content.js","core.js","daily.js","extras.js","fx.js","guide.js","looks.js","manifest.webmanifest","nebula.js","pwa.js","store.js","style.css","sync.js","teach.js","vendor/three/addons/postprocessing/EffectComposer.js","vendor/three/addons/postprocessing/MaskPass.js","vendor/three/addons/postprocessing/Pass.js","vendor/three/addons/postprocessing/RenderPass.js","vendor/three/addons/postprocessing/ShaderPass.js","vendor/three/addons/postprocessing/UnrealBloomPass.js","vendor/three/addons/shaders/CopyShader.js","vendor/three/addons/shaders/LuminosityHighPassShader.js","vendor/three/three.module.min.js","vendor/uqr/qr.js","visuals.js","xp.js"]; // build:precache
+const VERSION = "ce956f6c1b8d"; // build:version
+const PRECACHE = ["./","account.js","app.js","assets/guide-hoodie.webp","assets/guide-mouth.webp","assets/guide.webp","buddy.js","community-ui.js","community.js","content.js","core.js","daily.js","extras.js","firebase-config.js","fx.js","guide-tips.js","guide.js","looks.js","manifest.webmanifest","nebula.js","pwa.js","store.js","style.css","sync.js","teach.js","vendor/three/addons/postprocessing/EffectComposer.js","vendor/three/addons/postprocessing/MaskPass.js","vendor/three/addons/postprocessing/Pass.js","vendor/three/addons/postprocessing/RenderPass.js","vendor/three/addons/postprocessing/ShaderPass.js","vendor/three/addons/postprocessing/UnrealBloomPass.js","vendor/three/addons/shaders/CopyShader.js","vendor/three/addons/shaders/LuminosityHighPassShader.js","vendor/three/three.module.min.js","vendor/uqr/qr.js","visuals.js","xp.js"]; // build:precache
 const CACHE = "asl-" + VERSION;
 const FONTS = "asl-fonts";
 const SLOW_MS = 4000;
@@ -24,7 +24,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin === location.origin) e.respondWith(fresh(req));
+  if (url.origin === location.origin && !url.pathname.startsWith("/__/")) e.respondWith(fresh(req)); // /__/ is Firebase's own sign-in pages
   else if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") e.respondWith(font(req));
 });
 
