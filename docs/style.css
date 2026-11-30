@@ -1301,6 +1301,18 @@ body.deck-on .fab, body.deck-on .buddy, body.deck-on .top, body.deck-on .strip, 
 .ws-brand svg { width: 26px; height: 26px; }
 .s-bit .kai-face { width: 2.6em; height: 2.6em; }
 
+/* ---------- The readable copy of the home page (for search engines and AI tools without JavaScript) ---------- */
+html.js .prerender { display: none; }
+html:not(.js) .boot { display: none; }
+.prerender { padding: 36px 0 20px; }
+.prerender section { margin: 0 0 34px; }
+.prerender h2 { margin: 0 0 12px; }
+.prerender h3 { margin: 18px 0 6px; }
+.prerender p, .prerender li { color: var(--soft); }
+.prerender .row { margin-top: 18px; }
+.prerender dt { margin-top: 14px; font-weight: 800; color: var(--text); }
+.prerender dd { margin: 4px 0 0; color: var(--soft); }
+
 @media print {
   :root { --bg: #fff; --panel: #fff; --card-bg: #fff; --text: #111; --soft: #333; --muted: #555; --line: #ddd; --line-strong: #ccc; --a1: #5b21b6; --a2: #0e7490; color-scheme: light; }
   .strip, .top, .foot, .fab, .bg, .no-print, .readbar, .core-gl, .cursor, .cursor-dot, .scan, .boot, .buddy, .xp-pop, .streak-toast, .levelup { display: none !important; }
