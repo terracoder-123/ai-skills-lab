@@ -1300,6 +1300,8 @@ textarea:focus, .input:focus, .ask input:focus { outline: none; border-color: rg
 .ws-brand .art { width: 26px; }
 .ws-meta { font: 600 0.74rem var(--f-mono); color: #5b5f7a; text-align: right; }
 .ws-intro { margin: 0 0 14px !important; color: #4a4f68 !important; }
+.ws-ac { margin: -6px 0 14px !important; font-size: 0.78rem !important; color: #5b5f7a !important; }
+.ws-ac b { color: #33374d; }
 .ws-name { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; margin: 0 0 18px; }
 .ws-name span { padding-top: 18px; border-bottom: 1.5px solid #9aa0bf; font: 600 0.7rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #5b5f7a; }
 .ws-sec { margin: 0 0 14px; padding: 14px 16px; border: 1.5px solid #e4e4f0; border-radius: 12px; break-inside: avoid; }
@@ -1661,6 +1663,9 @@ html:not(.js) .boot { display: none; }
 .framework > div { padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }
 .framework dt { font: 700 1.02rem var(--f-display); color: var(--text); }
 .framework dd { margin: 4px 0 0; color: var(--soft); }
+.ac-table td:first-child { font: 600 0.82rem var(--f-mono); white-space: nowrap; color: var(--text); }
+.ac-table td { vertical-align: top; }
+.ac-table small { color: var(--muted); }
 .steps { padding-left: 1.3em; }
 .steps li { margin: 0.5em 0; color: var(--soft); }
 .teach-promo.tell { margin-top: 18px; }

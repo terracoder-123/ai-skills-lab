@@ -8,7 +8,7 @@ import { award, levelFor, liveStreak, week, newXP } from "./docs/xp.js";
 import { POOL, challengeFor, record, answered, lastWeek, newDaily, dayNum } from "./docs/daily.js";
 import { COLORS, ITEMS, ICONS, DEFAULT_LOOK, cleanLook, wear, unlocksBetween, lookOf } from "./docs/looks.js";
 import { pack, unpack, encodeProgress, decodeProgress, merge, codeFrom } from "./docs/sync.js";
-import { DISCUSS, worksheetHtml, slidesFor, indexHtml, ACTIVITIES } from "./docs/teach.js";
+import { DISCUSS, worksheetHtml, slidesFor, indexHtml, ACTIVITIES, CURRICULUM, LESSON_CODES } from "./docs/teach.js";
 import { LIMITS, checkPost, checkKai, fromFs } from "./docs/community.js";
 
 // Every lesson diagram still points at a real lesson section
@@ -273,6 +273,24 @@ for (const [f, tab] of [["parents", "Parents"], ["schools", "Teachers"], [`lesso
 }
 assert.ok(!/teacher/i.test(parents.title + parents.lead) && !parents.body.includes("Classroom activities"), "the parents guide is for parents");
 assert.ok(ACTIVITIES.length >= 5 && ACTIVITIES.every(([t]) => indexHtml(String).includes(`<b>${t}</b>`)), "the teacher pack lists the classroom activities");
+
+// Curriculum: real v9.0 Digital Technologies codes, each used by a lesson, printed on worksheets and listed for schools
+const bandOf = { 4: "Years 3 and 4", 6: "Years 5 and 6", 8: "Years 7 and 8", 10: "Years 9 and 10" };
+for (const [code, [band]] of Object.entries(CURRICULUM)) {
+  const m = code.match(/^AC9TDI(4|6|8|10)[PK]\d{2}$/);
+  assert.ok(m && band === bandOf[m[1]], `${code}: not a v9.0 Digital Technologies code, or the wrong year band`);
+  assert.ok(Object.values(LESSON_CODES).some((c) => c.includes(code)), `${code}: no lesson links to it`);
+}
+const schoolsHtml = readFileSync(new URL("./docs/schools/index.html", import.meta.url), "utf8");
+for (const [id, codes] of Object.entries(LESSON_CODES)) {
+  const l = lessons.find((x) => x.id === id);
+  assert.ok(l, `curriculum: unknown lesson ${id}`);
+  for (const c of codes) {
+    assert.ok(CURRICULUM[c], `${id}: unknown code ${c}`);
+    assert.ok(worksheetHtml(l, "example.org").includes(c), `${id}: worksheet is missing ${c}`);
+    assert.ok(schoolsHtml.includes(c), `schools page is missing ${c}`);
+  }
+}
 
 // Misc
 assert.deepEqual([...shuffle([1, 2, 3, 4])].sort(), [1, 2, 3, 4]);

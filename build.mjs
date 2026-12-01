@@ -8,6 +8,7 @@ import { glossary, parents, library, game } from "./docs/extras.js";
 import { esc, md, simBlock, HOME, AUDIENCE, RULES, STORY } from "./docs/app.js";
 import { ART, KAI_FACE, FIGS, cover, LOGO, LOGO_FLAT, THEME_BTN, tellTeacher } from "./docs/visuals.js";
 import { REMINDERS } from "./docs/daily.js";
+import { CURRICULUM, codesFor, AC_URL } from "./docs/teach.js";
 
 export const BASE = "https://ai-skills-lab.online";
 export const CONTACT = "hello@ai-skills-lab.online"; // public contact for privacy questions and schools
@@ -373,7 +374,13 @@ urls.push(page({
       <section><h2>Why teach AI skills now</h2><p>Students already use AI chatbots for homework and for fun, often without knowing what's safe to share or how to check an answer. Since 2024, schools across Australia have been putting the Australian Framework for Generative AI in Schools into practice. AI Skills Lab gives you ready-made lessons to do that in class, in about 5 minutes of reading each, with a quiz to check understanding.</p></section>
       <section><h2>How it fits the Australian Framework for Generative AI in Schools</h2><p>The framework has six principles. These lessons cover each one:</p>
         <dl class="framework">${FRAMEWORK.map(([p, ids]) => `<div><dt>${esc(p)}</dt><dd>${ids.map((id) => lessonLink(pre, id)).join(", ")}</dd></div>`).join("")}</dl></section>
-      <section><h2>And the Australian Curriculum</h2><p>The lessons fit well with the Digital Technologies subject in the Technologies learning area, and with three general capabilities: Digital Literacy, Critical and Creative Thinking, and Ethical Understanding.</p></section>
+      <section><h2>And the Australian Curriculum</h2>
+        <p>The lessons link to these Australian Curriculum v9.0 <a href="${AC_URL}" target="_blank" rel="noopener">Digital Technologies</a> content descriptions. Many of the links are through ACARA's elaborations about AI, which are optional examples of how to teach a content description. Each code is also printed on that lesson's worksheet.</p>
+        <div class="table-wrap"><table class="ac-table"><thead><tr><th scope="col">Code</th><th scope="col">What the lessons connect to</th><th scope="col">Lessons</th></tr></thead><tbody>
+        ${Object.entries(CURRICULUM).map(([code, [band, what, elab]]) => `<tr><td>${code}</td><td>${esc(what)}<br><small>${band}${elab ? " · through an elaboration" : ""}</small></td><td>${lessons.filter((l) => codesFor(l.id).includes(code)).map((l) => lessonLink(pre, l.id)).join(", ")}</td></tr>`).join("")}
+        </tbody></table></div>
+        <p>They also support three general capabilities. In <strong>Digital Literacy</strong>, the Beginner lessons cover practising digital safety and wellbeing (managing online safety, digital privacy and identity, and digital wellbeing), and the research, data and writing lessons cover investigating and respecting intellectual property. The fact-checking and judging lessons build <strong>Critical and Creative Thinking</strong>, and the bias, honesty and deepfake lessons build <strong>Ethical Understanding</strong>.</p>
+        <p>ACARA's <a href="https://www.australiancurriculum.edu.au/curriculum-information/understand-this-curriculum-connection/artificial-intelligence/" target="_blank" rel="noopener">Curriculum connection: Artificial intelligence</a> groups AI learning into understanding how AI works, types of AI, and responsible use. The course covers all three, from "What AI is (and isn't)" to prompt injection.</p></section>
       <section><h2>Classroom mode in three steps</h2><ol class="steps">
         <li><strong>Start a class.</strong> Sign in with Google or email, open <a href="${pre}#/class">Classes</a> and give your class a name. You get a 6-letter code.</li>
         <li><strong>Students join.</strong> They sign in and type the code, or open the link you share.</li>
