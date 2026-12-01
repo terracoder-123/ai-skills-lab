@@ -1264,7 +1264,7 @@ function tutor() {
 function blog() {
   view(`${head("Blog", `Short, honest notes on using AI well, by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a>${online() ? ", and posts from the community" : ""}.`, "", "Notes and ideas")}<div class="grid3">${posts.map(postCard).join("")}</div>
     <section class="community" id="community"></section>`, "Blog");
-  CU.communitySection(UI, $("#community"));
+  CU.communitySection(pageUI, $("#community"));
 }
 
 function post(slug) {
@@ -1461,6 +1461,7 @@ function certificate() {
 
 // #/verify/ID: check a shared certificate is real
 async function verifyPage(id) {
+  const view = pageUI.view; // stops drawing if you move on while it checks
   const title = "Certificate check";
   view(`<section class="page-head center"><h1>${title}</h1><p class="lead">Checking...</p></section>`, title);
   if (!account.enabled()) return view(`<section class="page-head center"><h1>${title}</h1><p class="lead">Certificate checks work on ai-skills-lab.online.</p></section>`, title);
@@ -1485,6 +1486,9 @@ function notFound() {
 // ----- Accounts (optional sign-in) -----
 // Page helpers for the community and admin screens (community-ui.js)
 const UI = { view, head, md, esc, icon, notify, $, findSensitive, fmtDate, reduced, applyKai };
+// Pages that load data draw themselves when it arrives. Each page change hands them a fresh copy of UI
+// whose view() does nothing once you've moved on, so a slow page can't cover the one you're on now.
+let navId = 0, pageUI = UI;
 
 async function doSignIn(btn) {
   btn.disabled = true;
@@ -1567,17 +1571,17 @@ const routes = [
   [/^#\/tutor$/, tutor, "tutor"],
   [/^#\/blog$/, blog, "blog"],
   [/^#\/blog\/([\w-]+)$/, post, "blog"],
-  [/^#\/blog\/c\/([\w-]+)$/, (id) => CU.communityPostPage(UI, id), "blog"],
-  [/^#\/signin$/, () => CU.signInPage(UI), "blog"],
-  [/^#\/account$/, () => CU.accountPage(UI), "blog"],
-  [/^#\/class$/, () => CL.classPage(UI), "teachers"],
-  [/^#\/class\/join\/([A-Za-z0-9]{6})$/, (code) => CL.classPage(UI, code), "teachers"],
-  [/^#\/class\/([A-Za-z0-9]{6})$/, (code) => CL.teacherPage(UI, code), "teachers"],
+  [/^#\/blog\/c\/([\w-]+)$/, (id) => CU.communityPostPage(pageUI, id), "blog"],
+  [/^#\/signin$/, () => CU.signInPage(pageUI), "blog"],
+  [/^#\/account$/, () => CU.accountPage(pageUI), "blog"],
+  [/^#\/class$/, () => CL.classPage(pageUI), "teachers"],
+  [/^#\/class\/join\/([A-Za-z0-9]{6})$/, (code) => CL.classPage(pageUI, code), "teachers"],
+  [/^#\/class\/([A-Za-z0-9]{6})$/, (code) => CL.teacherPage(pageUI, code), "teachers"],
   [/^#\/verify\/([\w-]{6,40})$/, verifyPage, "learn"],
-  [/^#\/write$/, () => CU.writePage(UI), "blog"],
-  [/^#\/write\/([\w-]+)$/, (id) => CU.writePage(UI, id), "blog"],
-  [/^#\/my-posts$/, () => CU.myPostsPage(UI), "blog"],
-  [/^#\/admin(?:\/(review|posts|new|kai|users|stats|edit))?(?:\/([\w-]+))?\/?$/, (tab, id) => CU.adminPage(UI, tab || "review", id), "admin"],
+  [/^#\/write$/, () => CU.writePage(pageUI), "blog"],
+  [/^#\/write\/([\w-]+)$/, (id) => CU.writePage(pageUI, id), "blog"],
+  [/^#\/my-posts$/, () => CU.myPostsPage(pageUI), "blog"],
+  [/^#\/admin(?:\/(review|posts|new|kai|users|stats|edit))?(?:\/([\w-]+))?\/?$/, (tab, id) => CU.adminPage(pageUI, tab || "review", id), "admin"],
   [/^#\/parents$/, parentsPage, "parents"],
   [/^#\/teach$/, teachIndex, "teachers"],
   [/^#\/teach\/([\w-]+)$/, worksheet, "teachers"],
@@ -1593,6 +1597,8 @@ function render() {
   closeAccountMenu();
   const h = location.hash;
   const hit = routes.find(([re]) => re.test(h));
+  const mine = ++navId;
+  pageUI = { ...UI, view: (...a) => { if (mine === navId) view(...a); } };
   hit ? hit[1](...h.match(hit[0]).slice(1)) : notFound();
   const seg = (h.match(/^#\/([a-z-]+)/) || [])[1] || "home";
   count(`view:${hit ? seg : "not-found"}`);

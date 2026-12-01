@@ -171,16 +171,29 @@ export function levelUp(lv, onOpen, extra = "") {
     </div>`;
   document.body.append(o);
   o.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => close()));
+  let open = true;
   const close = () => {
+    if (!open) return;
+    open = false;
     o.classList.remove("on");
     removeEventListener("keydown", onKey);
+    removeEventListener("hashchange", close);
     setTimeout(() => o.remove(), 450);
-    before?.focus?.();
+    if (before?.isConnected) before.focus?.();
   };
-  const onKey = (e) => { if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); if (e.key === "Escape") close(); } };
+  // Escape closes; Tab moves between the dialog's own buttons and links (and never leaves it)
+  const onKey = (e) => {
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "Tab") {
+      const f = [...o.querySelectorAll("a[href], button")], i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus();
+    }
+  };
   o.querySelector("button").onclick = close;
   o.onclick = (e) => { if (e.target === o) close(); };
   addEventListener("keydown", onKey);
+  addEventListener("hashchange", close); // going to another page (or Back) closes it
   requestAnimationFrame(() => { o.classList.add("on"); o.querySelector("button").focus(); });
   onOpen?.();
 }
