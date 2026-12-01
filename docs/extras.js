@@ -1,4 +1,4 @@
-// Practice-area data (glossary, prompt library, Safe or Not game) and the Parents & Teachers page.
+// Practice-area data (glossary, prompt library, Safe or Not game) and the Parents page.
 
 export const glossary = [
   ["Artificial intelligence (AI)", "Computer programs that do things that usually need human thinking, like understanding language, recognising pictures or making decisions."],
@@ -102,8 +102,8 @@ export const game = [
 ];
 
 export const parents = {
-  title: "For parents and teachers",
-  lead: "How to help children use AI safely, with conversation starters, family rules and classroom activities.",
+  title: "For parents",
+  lead: "How to help your children use AI safely, with conversation starters, family rules and signs to watch for.",
   body: `## Start the conversation
 
 Children are meeting AI in apps, games and homework tools, often before adults notice. Talk about it early and often, the same way you'd talk about online safety. Ask questions rather than lecturing:
@@ -129,15 +129,6 @@ Many AI chatbots set a minimum age, often 13, and some need a parent's permissio
 
 - The eSafety Commissioner (esafety.gov.au) has free guides for parents and educators, and it's where you can report serious online abuse.
 - Since 10 December 2025, age-restricted social media platforms have had to take reasonable steps to stop under-16s in Australia from having accounts. AI chatbots have their own age rules, so check each app's terms.
-- For teachers: the lessons fit well with the Australian Curriculum's Digital Technologies subject and its Digital Literacy, Critical and Creative Thinking, and Ethical Understanding general capabilities.
-
-## Classroom activities
-
-- **Fact or fiction:** Ask a chatbot a question with a known answer. Students check it against the textbook and mark what's right and wrong.
-- **Prompt makeover:** Give students a vague prompt. In pairs, they rewrite it using CRAFT and compare the results.
-- **Spot the fake:** Show a mix of real and AI-generated images from a media literacy resource. Students explain their reasoning.
-- **AI policy debate:** Should students be allowed to use AI for homework? Teams argue both sides, then write class rules together.
-- **Safe or not?:** Play the game on this site as a class and discuss each answer.
 
 ## Signs a child may need help
 

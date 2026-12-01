@@ -37,6 +37,15 @@ const lines = (n) => `<div class="ws-lines">${"<i></i>".repeat(n)}</div>`;
 // the weak prompt comes first on even lessons, second on odd ones, so the answer isn't always "B"
 const pair = (l, i) => (i % 2 ? [["A", l.sim.good], ["B", l.sim.bad]] : [["A", l.sim.bad], ["B", l.sim.good]]);
 
+// Quick activities that go with any lesson (shown under the lesson list)
+export const ACTIVITIES = [
+  ["Fact or fiction", "Ask a chatbot a question with a known answer. Students check it against the textbook and mark what's right and wrong."],
+  ["Prompt makeover", "Give students a vague prompt. In pairs, they rewrite it using CRAFT and compare the results."],
+  ["Spot the fake", "Show a mix of real and AI-generated images from a media literacy resource. Students explain their reasoning."],
+  ["AI policy debate", "Should students be allowed to use AI for homework? Teams argue both sides, then write class rules together."],
+  ["Safe or Not?", "Play the game on this site as a class and discuss each answer."],
+];
+
 // ----- the teacher pack index -----
 export function indexHtml(head) {
   return `
@@ -57,7 +66,13 @@ export function indexHtml(head) {
         <a class="btn small primary" href="#/teach/${l.id}/slides">${icon("slides", 16)} Slides</a>
       </div>`).join("")}
     </div>
-  </section>`).join("")}`;
+  </section>`).join("")}
+  <section class="teach-acts">
+    <h2>Classroom activities</h2>
+    <p class="muted">Quick activities that go with any lesson.</p>
+    <ul>${ACTIVITIES.map(([t, d]) => `<li><b>${t}</b>${esc(d)}${t === "Safe or Not?" ? ` <a href="#/game">Open the game</a>` : ""}</li>`).join("")}</ul>
+    <p class="muted small">The lessons fit the Australian Curriculum's Digital Technologies subject and its Digital Literacy, Critical and Creative Thinking, and Ethical Understanding general capabilities. <a href="schools/">See how they map to the Australian Framework for Generative AI in Schools</a>.</p>
+  </section>`;
 }
 
 // ----- printable worksheet -----

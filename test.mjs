@@ -1,14 +1,14 @@
 // Run: node test.mjs
 import assert from "node:assert/strict";
 import { lessons, levels, posts, kids } from "./docs/content.js";
-import { glossary, library, game } from "./docs/extras.js";
+import { glossary, library, game, parents } from "./docs/extras.js";
 import { scorePrompt, findSensitive, tutorAnswer, buildPrompt, md, badges, shuffle, esc } from "./docs/app.js";
 import { cover, NEXT, FIGS } from "./docs/visuals.js";
 import { award, levelFor, liveStreak, week, newXP } from "./docs/xp.js";
 import { POOL, challengeFor, record, answered, lastWeek, newDaily, dayNum } from "./docs/daily.js";
 import { COLORS, ITEMS, ICONS, DEFAULT_LOOK, cleanLook, wear, unlocksBetween, lookOf } from "./docs/looks.js";
 import { pack, unpack, encodeProgress, decodeProgress, merge, codeFrom } from "./docs/sync.js";
-import { DISCUSS, worksheetHtml, slidesFor } from "./docs/teach.js";
+import { DISCUSS, worksheetHtml, slidesFor, indexHtml, ACTIVITIES } from "./docs/teach.js";
 import { LIMITS, checkPost, checkKai, fromFs } from "./docs/community.js";
 
 // Every lesson diagram still points at a real lesson section
@@ -261,6 +261,18 @@ assert.ok(existsSync(new URL("./docs/schools/ai-skills-lab-flyer.pdf", import.me
 for (const f of ["manrope", "space-grotesk", "jetbrains-mono", "orbitron"]) assert.ok(existsSync(new URL(`./docs/fonts/${f}.woff2`, import.meta.url)), `font ${f} is missing`);
 const { teacherMail } = await import("./docs/visuals.js");
 assert.ok(teacherMail().startsWith("mailto:?subject=") && teacherMail().includes("ai-skills-lab.online%2Fschools"), "tell-your-teacher opens the learner's own email app, with no address filled in");
+
+// Tabs: Parents and Teachers are separate. The app and every search-engine page have both tabs, those
+// pages mark the tab they belong to, the parents guide is for parents, and the teacher pack has the classroom activities
+const appHtml = readFileSync(new URL("./docs/index.html", import.meta.url), "utf8");
+assert.ok(appHtml.includes('<a href="#/parents" data-sec="parents">Parents</a>') && appHtml.includes('<a href="#/teach" data-sec="teachers">Teachers</a>') && !appHtml.includes("For Parents"), "index.html: needs the Parents and Teachers tabs");
+for (const [f, tab] of [["parents", "Parents"], ["schools", "Teachers"], [`lesson/${lessons[0].id}`, "Course"], [`blog/${posts[0].slug}`, "Blog"], ["glossary", "Practice"], ["prompts", "Practice"], ["privacy", ""]]) {
+  const nav = (readFileSync(new URL(`./docs/${f}/index.html`, import.meta.url), "utf8").match(/<nav class="nav nav-static"[^]*?<\/nav>/) || [""])[0];
+  assert.ok(nav.includes(">Parents</a>") && nav.includes(">Teachers</a>") && !nav.includes("For Parents"), `${f}: header needs the Parents and Teachers tabs`);
+  assert.equal((nav.match(/class="active">([^<]+)</) || [])[1] || "", tab, `${f}: the wrong tab is marked`);
+}
+assert.ok(!/teacher/i.test(parents.title + parents.lead) && !parents.body.includes("Classroom activities"), "the parents guide is for parents");
+assert.ok(ACTIVITIES.length >= 5 && ACTIVITIES.every(([t]) => indexHtml(String).includes(`<b>${t}</b>`)), "the teacher pack lists the classroom activities");
 
 // Misc
 assert.deepEqual([...shuffle([1, 2, 3, 4])].sort(), [1, 2, 3, 4]);

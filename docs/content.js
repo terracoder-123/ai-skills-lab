@@ -1740,7 +1740,7 @@ export const faq = [
   { q: "where should start begin first beginner new", a: "Start with the Beginner level, lesson 1: What AI is (and isn't). It takes about 5 minutes, and each lesson ends with a short quiz.", lesson: "what-is-ai" },
   { q: "are you real ai chatgpt model work how tutor bot", a: "I'm a lightweight tutor that runs entirely in your browser. I match your question to this course's lessons, so nothing you type is sent anywhere. Real chatbots generate new text; I pick the best answer from the course." },
   { q: "certificate badge finish complete completion", a: "Pass every lesson quiz (2 out of 3 or better) and your certificate unlocks on the Certificate page. You also earn badges for each level, the Safe or Not game and the Final Challenge." },
-  { q: "kid kids child children young parent parents teacher teachers family school classroom", a: "Every lesson has an \"In simple words\" box from Kai, written for younger learners, and a Listen button that reads the lesson aloud. Parents and teachers can find family rules and classroom activities on the Parents & Teachers page." },
+  { q: "kid kids child children young parent parents teacher teachers family school classroom", a: "Every lesson has an \"In simple words\" box from Kai, written for younger learners, and a Listen button that reads the lesson aloud. Parents can find family rules on the Parents page, and teachers can find the teacher pack, classroom activities and classes under Teachers." },
   { q: "game play fun practise practice exercise", a: "Try the Safe or Not game in the Practice area: decide whether everyday AI situations are safe, and see why. There's also a Prompt Library and a Final Challenge." },
   { q: "free cost price pay account sign signup login register", a: "Everything here is free, and you don't need an account: your progress is saved in this browser. Signing in, with Google or an email address, is optional: it saves your progress to your account and lets you write blog posts." },
   { q: "which best ai tool app chatgpt gemini claude copilot choose", a: "The big assistants (ChatGPT, Gemini, Claude, Copilot) are all good for learning and everyday tasks, and the skills in this course work with any of them. Pick one your school or workplace allows, and check its privacy settings." },
@@ -1885,7 +1885,7 @@ Here is my answer: [PASTE ANSWER]. Don't rewrite it. Tell me one thing that's go
 
 ## Put the rules where everyone can see them
 
-Write your house rules on a sheet and stick it by the computer. The AI Skills Lab guide for parents and teachers has a set of family AI rules you can print, and the Prompt Library has more study prompts like the ones above.`,
+Write your house rules on a sheet and stick it by the computer. The AI Skills Lab guide for parents has a set of family AI rules you can print, and the Prompt Library has more study prompts like the ones above.`,
   },
   {
     slug: "fun-ways-kids-learn-with-ai",
@@ -2048,7 +2048,7 @@ Once they're interested, bring in the safety bits. Keep them short:
 
 Three rules is about the limit for a ten-year-old. It's about the limit for most adults too, if we're honest.
 
-There's a printable list of family rules on the Parents & Teachers page if you want something to stick on the fridge.`,
+There's a printable list of family rules on the Parents page if you want something to stick on the fridge.`,
   },
   {
     slug: "spotting-fakes-is-a-skill",

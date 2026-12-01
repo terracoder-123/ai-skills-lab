@@ -7,7 +7,7 @@ AI Skills Lab was designed and built by Althaf Rismy. Children from about 8 (aro
 ## Start here
 - [AI Skills Lab](https://ai-skills-lab.online/): the course, the 5 golden rules of AI safety and the full lesson list
 - [AI for kids](https://ai-skills-lab.online/ai-for-kids/): where to start with a child: what AI is in simple words, the golden rules and the Beginner lessons
-- [AI safety for parents and teachers](https://ai-skills-lab.online/parents/): family AI rules, conversation starters and classroom activities, plus a free teacher pack
+- [AI safety for parents](https://ai-skills-lab.online/parents/): family AI rules, conversation starters, Australian age rules and signs a child may need help
 - [For schools](https://ai-skills-lab.online/schools/): how the course fits the Australian Framework for Generative AI in Schools and the Australian Curriculum, classroom mode, privacy and lesson plans
 
 ## Beginner lessons: Meet AI and use it safely

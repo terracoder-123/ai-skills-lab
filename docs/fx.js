@@ -485,6 +485,9 @@ function init() {
   // The static SEO pages have no router, so enhance their content here.
   if (!document.getElementById("app")) {
     enhance(document.querySelector("main"));
+    // on narrow screens the tabs scroll sideways: show the one this page belongs to
+    const tab = document.querySelector(".nav-static a.active"), nav = tab?.parentElement;
+    if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
     countVisit(`page:${location.pathname.replace(/^\/|\/$/g, "") || "home"}`);
   }
 }
