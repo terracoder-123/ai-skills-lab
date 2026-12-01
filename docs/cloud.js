@@ -12,7 +12,11 @@ import { lessons } from "./content.js";
 
 const OWNER = "asl-progress-owner"; // the account this browser's progress belongs to
 const MAX = 60000; // characters: far more than a whole course of progress needs
-let uid = null, timer = 0, pending = null;
+let uid = null, user = null, timer = 0, pending = null;
+// Nothing is saved until the account's progress has loaded and been merged in: otherwise a save made
+// while it loads (a quiz passed on a slow connection) could replace the account's progress with this
+// device's.
+let ready = false, loading = null;
 const savers = new Set();
 
 const parse = (s) => { try { const p = JSON.parse(s); return p && typeof p === "object" ? p : {}; } catch { return {}; } };
@@ -26,7 +30,7 @@ export const cloudUid = () => uid;
 
 async function save() {
   const id = uid;
-  if (!id) return;
+  if (!id || !ready) return;
   const { sdk, db } = await A.firebase();
   const p = progress.get(), data = JSON.stringify(p);
   if (data.length > MAX) return console.warn("Progress is too large to save");
@@ -35,11 +39,19 @@ async function save() {
   savers.forEach((fn) => fn(s, id));
 }
 function later() {
+  if (!ready) return void (user && !loading && startLoad(user)); // saved once loading finishes
   clearTimeout(timer);
   timer = setTimeout(() => { pending = save().catch((e) => console.warn("Progress not saved:", e?.code || e)); }, 1200);
 }
 // save straight away (certificates check the saved progress)
-export async function saveNow() { clearTimeout(timer); timer = 0; await pending; await save(); }
+export async function saveNow() {
+  clearTimeout(timer); timer = 0;
+  if (!ready && user && !loading) startLoad(user);
+  await loading;
+  await pending;
+  if (!ready) throw new Error("progress not loaded");
+  await save();
+}
 // save now if a save is waiting (before signing out)
 export async function flush() {
   if (timer) { clearTimeout(timer); timer = 0; await save().catch((e) => console.warn("Progress not saved:", e?.code || e)); }
@@ -50,6 +62,7 @@ async function load(u) {
   const { sdk, db } = await A.firebase();
   const snap = await sdk.getDoc(sdk.doc(db, "progress", u.uid));
   if (uid !== u.uid) return; // signed out meanwhile
+  ready = true;
   const remote = snap.exists() ? parse(snap.data().data) : {};
   const mine = !owner() || owner() === u.uid; // this device's progress is yours (or nobody's yet)
   const local = progress.get();
@@ -61,6 +74,11 @@ async function load(u) {
   } else if (!snap.exists() || JSON.stringify(next) !== JSON.stringify(remote)) later();
 }
 
+function startLoad(u) {
+  const run = (loading = load(u).catch((e) => console.warn("Progress not loaded:", e?.code || e))
+    .finally(() => { if (loading === run) loading = null; }));
+}
+
 export function initCloud() {
   A.onAccount((st) => {
     const next = st.ready && st.user ? st.user.uid : null;
@@ -68,7 +86,9 @@ export function initCloud() {
     clearTimeout(timer);
     timer = 0;
     uid = next;
-    if (st.user) load(st.user).catch((e) => console.warn("Progress not loaded:", e?.code || e));
+    user = st.user || null;
+    ready = false;
+    if (user) startLoad(user);
   });
   addEventListener("asl:progress", () => { if (uid) later(); });
 }

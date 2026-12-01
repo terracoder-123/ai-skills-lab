@@ -239,8 +239,9 @@ for (const [hm] of REMINDERS) {
   assert.ok(ics.includes("RRULE:FREQ=DAILY") && ics.includes(`T${hm}00`) && ics.includes("\r\n") && ics.includes("BEGIN:VALARM"), `reminder ${hm} is a daily calendar event with an alert`);
 }
 assert.ok(googleReminder("1600", new Date(2026, 10, 30)).includes("dates=20261201T160000%2F20261201T161000"), "Google Calendar link starts tomorrow");
-const { statKey, count: countVisit } = await import("./docs/stats.js");
+const { statKey, count: countVisit, day: statDay } = await import("./docs/stats.js");
 assert.equal(statKey("page:lesson/craft/"), "page:lesson-craft");
+assert.equal(statDay(new Date("2026-11-30T20:30:00Z")), "2026-12-01", "visitor days follow Sydney time: 7:30 am on 1 December counts on 1 December");
 countVisit("view:home"); // does nothing outside the site (and never throws)
 const { summary } = await import("./docs/cloud.js");
 assert.deepEqual(summary({ [lessons[0].id]: { best: 3, total: 3 }, [lessons[1].id]: { best: 1, total: 3 }, _xp: { total: 99.6 } }), { passed: 1, xp: 100 });

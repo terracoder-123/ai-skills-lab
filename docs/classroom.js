@@ -206,7 +206,7 @@ export async function teacherPage(ui, code) {
     if (!cls || cls.teacherUid !== st.user.uid) return void ui.view(`${ui.head(title, "Only the teacher who started this class can see it.", "", "Classroom")}<a class="btn" href="#/class">Classes</a>`, title);
     people = await roster(code);
   } catch (e) { return void ui.view(`${ui.head(title, fail(e), "", "Classroom")}`, title); }
-  people.sort((a, b) => (b.passed || 0) - (a.passed || 0) || a.name.localeCompare(b.name));
+  people.sort((a, b) => (b.passed || 0) - (a.passed || 0) || String(a.name || "").localeCompare(String(b.name || "")));
   const total = lessons.length, avg = people.length ? Math.round(people.reduce((n, p) => n + (p.passed || 0), 0) / people.length) : 0;
   const link = `${location.origin}${location.pathname}#/class/join/${code}`;
   ui.view(`${ui.head(cls.name, `${people.length} student${people.length === 1 ? "" : "s"}${people.length ? ` · on average ${avg} of ${total} lessons passed` : ""}`, "", "Classroom")}
@@ -216,7 +216,7 @@ export async function teacherPage(ui, code) {
         <div class="row"><input class="input" id="jlink" readonly value="${ui.esc(link)}" aria-label="Join link"><button class="btn small" type="button" id="copy">Copy link</button></div></div>
     </section>
     ${people.length ? `<div class="table-wrap"><table class="roster">
-      <thead><tr><th>Student</th><th>Lessons passed</th><th>XP</th><th>Last active</th><th><span class="sr">Remove</span></th></tr></thead>
+      <thead><tr><th scope="col">Student</th><th scope="col">Lessons passed</th><th scope="col">XP</th><th scope="col">Last active</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
       <tbody>${people.map((p) => `<tr>
         <th scope="row">${ui.esc(p.name)}</th>
         <td><span class="rbar"><i style="width:${Math.round(((p.passed || 0) / total) * 100)}%"></i></span> ${p.passed || 0} / ${total}</td>
