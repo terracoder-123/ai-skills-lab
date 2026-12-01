@@ -47,6 +47,10 @@ AI Skills Lab was designed and built by Althaf Rismy. Children from about 8 (aro
 - [AI glossary](https://ai-skills-lab.online/glossary/): 28 AI words explained simply
 
 ## Blog
+- [A free AI safety lesson for Safer Internet Day 2027](https://ai-skills-lab.online/blog/safer-internet-day-ai-lesson/): Safer Internet Day 2027 is on Tuesday 9 February, in the first weeks of Term 1.
+- [The family code word: a simple defence against AI voice scams](https://ai-skills-lab.online/blog/family-code-word-ai-voice-scams/): You've probably heard of the "Hi Mum" text scam, where someone pretends to be your child on a new phone number and asks for money.
+- [AI chatbots that act like friends: what parents should know](https://ai-skills-lab.online/blog/ai-companions-what-parents-should-know/): Most of the AI your child meets is a helper: something that explains maths, fixes a sentence or answers a question.
+- [Back to school with AI: a Term 1 checklist for families](https://ai-skills-lab.online/blog/back-to-school-ai-checklist/): A new school year is the easiest time to set new habits.
 - [Is ChatGPT safe for kids? What parents should know](https://ai-skills-lab.online/blog/is-chatgpt-safe-for-kids/): Short answer: it can be, with the right age, the right settings and a few good habits.
 - [What age can kids use AI chatbots?](https://ai-skills-lab.online/blog/what-age-can-kids-use-ai/): There isn't one magic number.
 - [How to explain AI to a child](https://ai-skills-lab.online/blog/how-to-explain-ai-to-a-child/): You don't need to understand how AI is built to explain it to a child.

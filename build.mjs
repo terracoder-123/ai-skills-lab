@@ -220,7 +220,7 @@ urls.push(page({
 
 // AI for kids: one page for parents (and kids) searching for a safe way to learn about AI
 const beginner = lessons.filter((l) => l.level === "beginner");
-const KIDS_POSTS = ["is-chatgpt-safe-for-kids", "what-age-can-kids-use-ai", "how-to-explain-ai-to-a-child", "family-rules-for-ai-homework", "fun-ways-kids-learn-with-ai", "talking-to-kids-about-ai"]
+const KIDS_POSTS = ["is-chatgpt-safe-for-kids", "what-age-can-kids-use-ai", "ai-companions-what-parents-should-know", "how-to-explain-ai-to-a-child", "family-rules-for-ai-homework", "back-to-school-ai-checklist", "fun-ways-kids-learn-with-ai", "talking-to-kids-about-ai", "family-code-word-ai-voice-scams"]
   .map((s) => posts.find((p) => p.slug === s) || fail(`AI for kids links to a missing post: ${s}`));
 function fail(msg) { throw new Error(msg); }
 export const KIDS_FAQ = [
