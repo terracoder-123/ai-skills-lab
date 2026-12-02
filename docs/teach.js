@@ -37,6 +37,58 @@ const lines = (n) => `<div class="ws-lines">${"<i></i>".repeat(n)}</div>`;
 // the weak prompt comes first on even lessons, second on odd ones, so the answer isn't always "B"
 const pair = (l, i) => (i % 2 ? [["A", l.sim.good], ["B", l.sim.bad]] : [["A", l.sim.bad], ["B", l.sim.good]]);
 
+// Australian Curriculum v9.0, Digital Technologies: the content descriptions the lessons link to, checked
+// against ACARA's v9.0 curriculum. [year band, what the lessons connect to, true when the link is through one
+// of ACARA's (optional) elaborations rather than the content description itself]
+export const AC_URL = "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/design-and-technologies_digital-technologies/";
+export const CURRICULUM = {
+  AC9TDI4P08: ["Years 3 and 4", "Using a password that's easy to remember but hard for others to guess"],
+  AC9TDI4P09: ["Years 3 and 4", "What personal data is stored and shared online, and the risks"],
+  AC9TDI6P06: ["Years 5 and 6", "Checking AI-generated content against reliable information", true],
+  AC9TDI6P10: ["Years 5 and 6", "Digital footprints, and how personal data can be used to train generative AI"],
+  AC9TDI8P01: ["Years 7 and 8", "Making sure the data an AI is trained on doesn't bias its output", true],
+  AC9TDI8P02: ["Years 7 and 8", "Using AI to help analyse data, and checking its analysis", true],
+  AC9TDI8P08: ["Years 7 and 8", "Comparing several AI outputs to choose the most suitable", true],
+  AC9TDI8P10: ["Years 7 and 8", "The risks of AI-generated content and misinformation", true],
+  AC9TDI8P11: ["Years 7 and 8", "Writing effective prompts, and refining output with follow-up prompts", true],
+  AC9TDI8P12: ["Years 7 and 8", "Using AI to break a big task into steps", true],
+  AC9TDI8P13: ["Years 7 and 8", "Phishing and other cyber security threats"],
+  AC9TDI8P14: ["Years 7 and 8", "Digital footprints, recommendation algorithms, and the deepfake risk of sharing personal data"],
+  AC9TDI10P10: ["Years 9 and 10", "Unintended consequences of AI, such as models trained on narrow data", true],
+  AC9TDI10P11: ["Years 9 and 10", "Finding information with AI search features", true],
+  AC9TDI10P12: ["Years 9 and 10", "Using AI assistants to plan and organise work", true],
+  AC9TDI10P13: ["Years 9 and 10", "Cyber security threats, including prompt injection in generative AI", true],
+};
+// which lessons link to which content descriptions (lessons without a clear link have none)
+export const LESSON_CODES = {
+  "ai-around-you": ["AC9TDI8P14"],
+  "safe-use": ["AC9TDI4P08", "AC9TDI4P09", "AC9TDI6P10", "AC9TDI8P13"],
+  "what-to-ask": ["AC9TDI4P09"],
+  "fact-check": ["AC9TDI6P06"],
+  "photos-files-voice": ["AC9TDI6P10", "AC9TDI8P14"],
+  craft: ["AC9TDI8P11"],
+  iterate: ["AC9TDI8P11"],
+  examples: ["AC9TDI8P11"],
+  "big-tasks": ["AC9TDI8P12"],
+  "research-with-ai": ["AC9TDI10P11"],
+  "data-with-ai": ["AC9TDI8P02"],
+  "images-voice-video": ["AC9TDI8P10", "AC9TDI8P14"],
+  ethics: ["AC9TDI8P01", "AC9TDI10P10"],
+  "evaluate-output": ["AC9TDI8P08"],
+  "ai-at-work": ["AC9TDI10P12"],
+  "pro-safety": ["AC9TDI10P13"],
+};
+export const codesFor = (id) => LESSON_CODES[id] || [];
+
+// Quick activities that go with any lesson (shown under the lesson list)
+export const ACTIVITIES = [
+  ["Fact or fiction", "Ask a chatbot a question with a known answer. Students check it against the textbook and mark what's right and wrong."],
+  ["Prompt makeover", "Give students a vague prompt. In pairs, they rewrite it using CRAFT and compare the results."],
+  ["Spot the fake", "Show a mix of real and AI-generated images from a media literacy resource. Students explain their reasoning."],
+  ["AI policy debate", "Should students be allowed to use AI for homework? Teams argue both sides, then write class rules together."],
+  ["Safe or Not?", "Play the game on this site as a class and discuss each answer."],
+];
+
 // ----- the teacher pack index -----
 export function indexHtml(head) {
   return `
@@ -52,12 +104,18 @@ export function indexHtml(head) {
     <div class="teach-list">${lessons.filter((l) => l.level === v.id).map((l) => `
       <div class="card teach-row lvl ${l.level}">
         <span class="num">${String(lessons.indexOf(l) + 1).padStart(2, "0")}</span>
-        <span class="t"><b>${esc(l.title)}</b><small>${l.mins} min lesson · ${l.quiz.length} quiz questions</small></span>
+        <span class="t"><b>${esc(l.title)}</b><small>${l.mins} min lesson · ${l.quiz.length} quiz questions${codesFor(l.id).length ? ` · ${codesFor(l.id).join(", ")}` : ""}</small></span>
         <a class="btn small" href="#/teach/${l.id}">${icon("doc", 16)} Worksheet</a>
         <a class="btn small primary" href="#/teach/${l.id}/slides">${icon("slides", 16)} Slides</a>
       </div>`).join("")}
     </div>
-  </section>`).join("")}`;
+  </section>`).join("")}
+  <section class="teach-acts">
+    <h2>Classroom activities</h2>
+    <p class="muted">Quick activities that go with any lesson.</p>
+    <ul>${ACTIVITIES.map(([t, d]) => `<li><b>${t}</b>${esc(d)}${t === "Safe or Not?" ? ` <a href="#/game">Open the game</a>` : ""}</li>`).join("")}</ul>
+    <p class="muted small">The codes next to each lesson are Australian Curriculum v9.0 Digital Technologies content descriptions, and they're printed on the worksheets too. The lessons also support the Digital Literacy, Critical and Creative Thinking, and Ethical Understanding general capabilities. <a href="schools/">See the full curriculum and framework links</a>.</p>
+  </section>`;
 }
 
 // ----- printable worksheet -----
@@ -77,6 +135,7 @@ export function worksheetHtml(l, site) {
     </header>
     <h1>${esc(l.title)}</h1>
     <p class="ws-intro">${esc(l.intro)}</p>
+    ${codesFor(l.id).length ? `<p class="ws-ac"><b>Australian Curriculum v9.0:</b> ${codesFor(l.id).map((c) => `${c} (${CURRICULUM[c][1][0].toLowerCase() + CURRICULUM[c][1].slice(1)})`).join("; ")}</p>` : ""}
     <div class="ws-name"><span>Name</span><span>Class</span><span>Date</span></div>
 
     <section class="ws-sec"><h2><b>1</b> In simple words</h2><p class="ws-simple">${esc(kids[l.id] || l.intro)}</p></section>

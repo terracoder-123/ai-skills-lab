@@ -8,6 +8,7 @@ import { glossary, parents, library, game } from "./docs/extras.js";
 import { esc, md, simBlock, HOME, AUDIENCE, RULES, STORY } from "./docs/app.js";
 import { ART, KAI_FACE, FIGS, cover, LOGO, LOGO_FLAT, THEME_BTN, tellTeacher } from "./docs/visuals.js";
 import { REMINDERS } from "./docs/daily.js";
+import { CURRICULUM, codesFor, AC_URL } from "./docs/teach.js";
 
 export const BASE = "https://ai-skills-lab.online";
 export const CONTACT = "hello@ai-skills-lab.online"; // public contact for privacy questions and schools
@@ -33,7 +34,7 @@ function footer(pre) {
     <div class="wrap">
       ${lessonLinks(pre)}
       <nav class="foot-links" aria-label="Footer">
-        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}prompts/">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}ai-for-kids/">AI for kids</a><a href="${pre}schools/">For schools</a><a href="${pre}parents/">Parents &amp; Teachers</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/class">Classes</a><a href="${pre}#/blog">Blog</a>
+        <a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/game">Safe or Not?</a><a href="${pre}prompts/">Prompt Library</a><a href="${pre}glossary/">Glossary</a><a href="${pre}ai-for-kids/">AI for kids</a><a href="${pre}parents/">Parents</a><a href="${pre}#/teach">Teacher pack</a><a href="${pre}#/class">Classes</a><a href="${pre}schools/">For schools</a><a href="${pre}#/blog">Blog</a>
       </nav>
       <a class="social-ig" href="${INSTAGRAM}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg><span>Follow Kai on Instagram <b>@kai_ai_tutor</b></span></a>
       <p class="muted small">Free to use. Lessons are general guidance, not professional advice. <a href="${pre}privacy/">Privacy</a> · <a href="${pre}terms/">Terms</a></p>
@@ -49,7 +50,12 @@ function lessonLinks(pre) {
       </div>`;
 }
 
-function page({ path, title, desc, type = "article", body, schema, image = `${BASE}/og-image.png` }) {
+// The main tabs, as in index.html. `sec` marks the tab a page belongs to (the app slides a pill under
+// its tab; these pages have no script for that, so the CSS gives the marked tab the same pill).
+const TABS = [["", "Home"], ["#/learn", "Course", "learn"], ["#/practice", "Practice", "practice"], ["#/tutor", "Talk to Kai", "tutor"], ["#/blog", "Blog", "blog"], ["parents/", "Parents", "parents"], ["#/teach", "Teachers", "teachers"]];
+const tabs = (pre, sec) => TABS.map(([href, name, s]) => `<a href="${pre}${href}"${sec && s === sec ? ' class="active"' : ""}>${name}</a>`).join("");
+
+function page({ path, title, desc, type = "article", body, schema, image = `${BASE}/og-image.png`, sec = "" }) {
   const depth = path.split("/").filter(Boolean).length;
   const pre = "../".repeat(depth);
   const url = `${BASE}/${path}`;
@@ -89,8 +95,8 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
         ${LOGO}
         <span>AI Skills <span class="grad">Lab</span></span>
       </a>
-      <nav class="nav" aria-label="Main">
-        <a href="${pre}">Home</a><a href="${pre}#/learn">Course</a><a href="${pre}#/practice">Practice</a><a href="${pre}#/tutor">Talk to Kai</a><a href="${pre}#/blog">Blog</a><a href="${pre}parents/">For Parents</a>
+      <nav class="nav nav-static" aria-label="Main">
+        ${tabs(pre, sec)}
       </nav>
       <div class="bar-end">${THEME_BTN}<a class="btn primary small cta" href="${pre}#/learn">Start learning</a></div>
     </div>
@@ -115,6 +121,7 @@ for (const [i, l] of lessons.entries()) {
   const prev = lessons[i - 1], next = lessons[i + 1];
   urls.push(page({
     path: `lesson/${l.id}/`,
+    sec: "learn",
     title: l.title,
     desc: l.intro.length > 158 ? l.intro.slice(0, 155).replace(/\s+\S*$/, "") + "..." : l.intro,
     schema: [
@@ -154,6 +161,7 @@ for (const p of posts) {
   const desc = p.body.split("\n")[0].slice(0, 155).replace(/\s+\S*$/, "") + "...";
   urls.push(page({
     path: `blog/${p.slug}/`,
+    sec: "blog",
     title: p.title,
     desc,
     schema: [{ "@type": "BlogPosting", headline: p.title, description: desc, datePublished: p.date, dateModified: p.date, author, image: `${BASE}/og-image.png`, mainEntityOfPage: `${BASE}/blog/${p.slug}/`, publisher: { "@type": "Organization", name: SITE, url: `${BASE}/` } }],
@@ -172,6 +180,7 @@ for (const p of posts) {
 // Glossary
 urls.push(page({
   path: "glossary/",
+  sec: "practice",
   title: "AI glossary: AI words explained simply",
   desc: `${glossary.length} AI terms explained in plain English for kids, students and adults: prompt, hallucination, deepfake, prompt injection, multimodal AI and more.`,
   schema: [{ "@type": "DefinedTermSet", name: "AI Skills Lab glossary", hasDefinedTerm: glossary.map(([t, d]) => ({ "@type": "DefinedTerm", name: t, description: d, url: `${BASE}/glossary/#${slug(t)}` })) }],
@@ -184,6 +193,7 @@ urls.push(page({
 const promptTotal = library.reduce((n, c) => n + c.items.length, 0);
 urls.push(page({
   path: "prompts/",
+  sec: "practice",
   title: "Free AI prompt library: copy-ready prompts for study, writing and work",
   desc: `${promptTotal} free, copy-ready AI prompts for students, parents, teachers and professionals, for study, writing, work, research, creativity and family. Fill in the [BRACKETS] and paste into any AI chatbot.`,
   schema: [{ "@type": "CollectionPage", name: "AI Skills Lab prompt library", description: `${promptTotal} free, copy-ready AI prompts with [BRACKETS] to fill in.`, url: `${BASE}/prompts/`, inLanguage: "en-AU", isPartOf: { "@type": "WebSite", name: SITE, url: `${BASE}/` }, hasPart: library.flatMap((c) => c.items.map(([t, p]) => ({ "@type": "CreativeWork", name: t, text: p, genre: c.cat }))) }],
@@ -194,17 +204,15 @@ urls.push(page({
     <aside class="callout try"><strong>Want to write your own?</strong><p>The free course teaches the CRAFT formula, so your prompts work first time.</p><a class="btn small" href="${pre}lesson/craft/">Learn the CRAFT formula</a></aside>`,
 }));
 
-// Parents & teachers
+// Parents (teachers have their own tab: the teacher pack, classes and the For schools page)
 urls.push(page({
   path: "parents/",
-  title: "AI safety for parents and teachers",
+  sec: "parents",
+  title: "AI safety for parents",
   desc: parents.lead,
   schema: [{ "@type": "Article", headline: parents.title, description: parents.lead, author, inLanguage: "en-AU" }],
   body: (pre) => `
-    <section class="page-head with-art"><div><p class="eyebrow" data-decode>Parents and teachers</p><h1 class="split">${parents.title}</h1><p class="lead">${parents.lead}</p></div><div class="head-art">${ART.family}</div></section>
-    <a class="card teach-promo" href="${pre}#/teach"><span><b>Teacher pack</b><small>A printable worksheet with an answer key, and slides to present, for every one of the ${lessons.length} lessons. Free.</small></span><span class="arr">→</span></a>
-    <a class="card teach-promo" href="${pre}schools/"><span><b>For schools</b><small>How AI Skills Lab fits the Australian Framework for Generative AI in Schools, privacy in plain words, lesson plans and a flyer.</small></span><span class="arr">→</span></a>
-    <a class="card teach-promo" href="${pre}#/class"><span><b>Classroom mode</b><small>Start a class, share a code, and see each student's lessons passed, XP and last activity. Free.</small></span><span class="arr">→</span></a>
+    <section class="page-head with-art"><div><p class="eyebrow" data-decode>Parents and carers</p><h1 class="split">${parents.title}</h1><p class="lead">${parents.lead}</p></div><div class="head-art">${ART.family}</div></section>
     <a class="card teach-promo" href="${pre}ai-for-kids/"><span><b>AI for kids</b><small>Where to start with a child: what AI is in simple words, the 5 golden rules, the Beginner lessons and a game to play together.</small></span><span class="arr">→</span></a>
     <article class="lesson doc">${md(parents.body)}</article>
     ${tellTeacher()}`,
@@ -212,7 +220,7 @@ urls.push(page({
 
 // AI for kids: one page for parents (and kids) searching for a safe way to learn about AI
 const beginner = lessons.filter((l) => l.level === "beginner");
-const KIDS_POSTS = ["is-chatgpt-safe-for-kids", "what-age-can-kids-use-ai", "how-to-explain-ai-to-a-child", "family-rules-for-ai-homework", "fun-ways-kids-learn-with-ai", "talking-to-kids-about-ai"]
+const KIDS_POSTS = ["is-chatgpt-safe-for-kids", "what-age-can-kids-use-ai", "ai-companions-what-parents-should-know", "how-to-explain-ai-to-a-child", "family-rules-for-ai-homework", "back-to-school-ai-checklist", "fun-ways-kids-learn-with-ai", "talking-to-kids-about-ai", "family-code-word-ai-voice-scams"]
   .map((s) => posts.find((p) => p.slug === s) || fail(`AI for kids links to a missing post: ${s}`));
 function fail(msg) { throw new Error(msg); }
 export const KIDS_FAQ = [
@@ -250,7 +258,7 @@ urls.push(page({
         <li><a href="${pre}glossary/"><strong>AI glossary</strong></a>: ${glossary.length} AI words explained simply.</li></ul></section>
       <section><h2>For parents and teachers</h2><p>It's even better when a grown-up joins in. These guides answer the questions parents ask most:</p>
         <ul>${KIDS_POSTS.map((p) => `<li><a href="${pre}blog/${p.slug}/">${esc(p.title)}</a></li>`).join("")}</ul>
-        <p>The <a href="${pre}parents/">guide for parents and teachers</a> has family AI rules and conversation starters, and the free <a href="${pre}#/teach">teacher pack</a> has a printable worksheet with an answer key, and a slide deck, for every lesson. Schools can read <a href="${pre}schools/">how it fits the Australian framework for AI in schools</a>.</p>
+        <p>The <a href="${pre}parents/">guide for parents</a> has family AI rules and conversation starters, and the free <a href="${pre}#/teach">teacher pack</a> has a printable worksheet with an answer key, and a slide deck, for every lesson. Schools can read <a href="${pre}schools/">how it fits the Australian framework for AI in schools</a>.</p>
         ${tellTeacher()}</section>
       <section><h2>Questions parents ask</h2>${KIDS_FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>
       <aside class="callout try"><strong>Ready to start?</strong><p>The first lesson takes ${beginner[0].mins} minutes, and there's nothing to sign up for.</p><a class="btn primary small" href="${pre}lesson/${beginner[0].id}/">Start the first lesson</a></aside>
@@ -350,6 +358,7 @@ const SCHOOL_FAQ = [
 ];
 urls.push(page({
   path: "schools/",
+  sec: "teachers",
   title: "AI Skills Lab for schools: a free AI safety course with classroom mode",
   desc: "Free AI safety and prompting lessons for Australian classrooms, Years 3 to 12, with classroom mode, worksheets, slides and quizzes. Supports the Australian Framework for Generative AI in Schools.",
   schema: [
@@ -365,7 +374,13 @@ urls.push(page({
       <section><h2>Why teach AI skills now</h2><p>Students already use AI chatbots for homework and for fun, often without knowing what's safe to share or how to check an answer. Since 2024, schools across Australia have been putting the Australian Framework for Generative AI in Schools into practice. AI Skills Lab gives you ready-made lessons to do that in class, in about 5 minutes of reading each, with a quiz to check understanding.</p></section>
       <section><h2>How it fits the Australian Framework for Generative AI in Schools</h2><p>The framework has six principles. These lessons cover each one:</p>
         <dl class="framework">${FRAMEWORK.map(([p, ids]) => `<div><dt>${esc(p)}</dt><dd>${ids.map((id) => lessonLink(pre, id)).join(", ")}</dd></div>`).join("")}</dl></section>
-      <section><h2>And the Australian Curriculum</h2><p>The lessons fit well with the Digital Technologies subject in the Technologies learning area, and with three general capabilities: Digital Literacy, Critical and Creative Thinking, and Ethical Understanding.</p></section>
+      <section><h2>And the Australian Curriculum</h2>
+        <p>The lessons link to these Australian Curriculum v9.0 <a href="${AC_URL}" target="_blank" rel="noopener">Digital Technologies</a> content descriptions. Many of the links are through ACARA's elaborations about AI, which are optional examples of how to teach a content description. Each code is also printed on that lesson's worksheet.</p>
+        <div class="table-wrap"><table class="ac-table"><thead><tr><th scope="col">Code</th><th scope="col">What the lessons connect to</th><th scope="col">Lessons</th></tr></thead><tbody>
+        ${Object.entries(CURRICULUM).map(([code, [band, what, elab]]) => `<tr><td>${code}</td><td>${esc(what)}<br><small>${band}${elab ? " · through an elaboration" : ""}</small></td><td>${lessons.filter((l) => codesFor(l.id).includes(code)).map((l) => lessonLink(pre, l.id)).join(", ")}</td></tr>`).join("")}
+        </tbody></table></div>
+        <p>They also support three general capabilities. In <strong>Digital Literacy</strong>, the Beginner lessons cover practising digital safety and wellbeing (managing online safety, digital privacy and identity, and digital wellbeing), and the research, data and writing lessons cover investigating and respecting intellectual property. The fact-checking and judging lessons build <strong>Critical and Creative Thinking</strong>, and the bias, honesty and deepfake lessons build <strong>Ethical Understanding</strong>.</p>
+        <p>ACARA's <a href="https://www.australiancurriculum.edu.au/curriculum-information/understand-this-curriculum-connection/artificial-intelligence/" target="_blank" rel="noopener">Curriculum connection: Artificial intelligence</a> groups AI learning into understanding how AI works, types of AI, and responsible use. The course covers all three, from "What AI is (and isn't)" to prompt injection.</p></section>
       <section><h2>Classroom mode in three steps</h2><ol class="steps">
         <li><strong>Start a class.</strong> Sign in with Google or email, open <a href="${pre}#/class">Classes</a> and give your class a name. You get a 6-letter code.</li>
         <li><strong>Students join.</strong> They sign in and type the code, or open the link you share.</li>
@@ -417,7 +432,7 @@ ${SITE} was designed and built by ${AUTHOR}. Children from about 8 (around Year 
 ## Start here
 ${item(SITE, "", "the course, the 5 golden rules of AI safety and the full lesson list")}
 ${item("AI for kids", "ai-for-kids/", "where to start with a child: what AI is in simple words, the golden rules and the Beginner lessons")}
-${item("AI safety for parents and teachers", "parents/", "family AI rules, conversation starters and classroom activities, plus a free teacher pack")}
+${item("AI safety for parents", "parents/", "family AI rules, conversation starters, Australian age rules and signs a child may need help")}
 ${item("For schools", "schools/", "how the course fits the Australian Framework for Generative AI in Schools and the Australian Curriculum, classroom mode, privacy and lesson plans")}
 
 ${levels.map((v) => `## ${v.name} lessons: ${v.blurb}
@@ -468,7 +483,7 @@ function homeCopy() {
       <li><strong>Final Challenge:</strong> 10 random questions from the whole course.</li>
       <li><a href="glossary/"><strong>AI glossary</strong></a>: ${glossary.length} AI words explained simply.</li>
       <li><strong>XP, streaks and levels</strong>, and new outfits for Kai as you level up.</li></ul></section>
-    <section><h2>For parents and teachers</h2><p>Family AI rules, conversation starters and classroom activities are in the <a href="parents/">guide for parents and teachers</a>. The free teacher pack has a printable worksheet with an answer key, and a slide deck, for every lesson.</p></section>
+    <section><h2>For parents and teachers</h2><p>Family AI rules and conversation starters are in the <a href="parents/">guide for parents</a>. Teachers get a free <a href="#/teach">teacher pack</a>, with a printable worksheet, an answer key and a slide deck for every lesson, plus classroom activities and <a href="#/class">classroom mode</a>. Schools can read <a href="schools/">how it fits the Australian Framework for Generative AI in Schools</a>.</p></section>
     <section><h2>From the blog</h2><ul>${posts.map((p) => `<li><a href="blog/${p.slug}/">${esc(p.title)}</a>: ${esc(firstSentence(p.body))}</li>`).join("")}</ul></section>
     <section><h2>Common questions</h2><dl>
       <dt>Is AI Skills Lab free?</dt><dd>Yes. Every lesson, quiz, game and tool is free, with no ads.</dd>

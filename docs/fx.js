@@ -430,7 +430,12 @@ export function sweep() {
 
 export function transition(update) {
   if (!W || reduced() || !document.startViewTransition) return void update();
-  try { document.startViewTransition(update); } catch { update(); }
+  try {
+    // a quick second click skips the first animation: the page still changes, so the skip isn't an error
+    const t = document.startViewTransition(update);
+    t.ready.catch(() => {});
+    t.finished.catch(() => {});
+  } catch { update(); }
 }
 
 // ---------- first-visit boot sequence (home page, once per session) ----------
@@ -485,6 +490,9 @@ function init() {
   // The static SEO pages have no router, so enhance their content here.
   if (!document.getElementById("app")) {
     enhance(document.querySelector("main"));
+    // on narrow screens the tabs scroll sideways: show the one this page belongs to
+    const tab = document.querySelector(".nav-static a.active"), nav = tab?.parentElement;
+    if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
     countVisit(`page:${location.pathname.replace(/^\/|\/$/g, "") || "home"}`);
   }
 }

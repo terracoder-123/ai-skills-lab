@@ -22,7 +22,7 @@ Developed by **[Althaf Rismy](https://terracoder-123.github.io/)**.
 - Optional accounts (Google, or an email address and password): signed-in people can write blog posts, which appear once an admin approves them. Email accounts confirm their address first
 - An admin panel: review, approve or send back posts, publish official posts, and control Kai (his lines, greeting, a home-page announcement, and his corner pop-ups). The super admin also makes and removes admins
 - Progress dashboard with badges and charts, plus a printable certificate
-- Blog posts and a Parents & Teachers page
+- Blog posts, a Parents page, and a Teachers area (teacher pack, classes and the For schools page)
 - SEO: a crawlable page for every lesson, post, the glossary and the Parents page, with canonical URLs, Open Graph tags, schema.org data, `sitemap.xml` and `robots.txt`
 
 No tracking, and no account needed for the course: progress is saved in the visitor's browser. Signing in is optional and only used to write blog posts and for admins. Posts, profiles (name and picture), roles and Kai's settings are stored in Firebase (Authentication and Firestore), protected by `firestore.rules`.
@@ -52,7 +52,8 @@ To try accounts locally, run `firebase emulators:start --only auth,firestore --p
 ## Edit content
 
 - Lessons, kid summaries, tutor answers and blog posts: `docs/content.js`
-- Glossary, prompt library, game and the Parents & Teachers page: `docs/extras.js`
+- Glossary, prompt library, game and the Parents page: `docs/extras.js`
+- Teacher pack (worksheets, slides and classroom activities): `docs/teach.js`
 - Diagrams and charts: `docs/visuals.js`
 
 ## Design and motion

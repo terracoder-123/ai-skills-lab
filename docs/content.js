@@ -1740,7 +1740,7 @@ export const faq = [
   { q: "where should start begin first beginner new", a: "Start with the Beginner level, lesson 1: What AI is (and isn't). It takes about 5 minutes, and each lesson ends with a short quiz.", lesson: "what-is-ai" },
   { q: "are you real ai chatgpt model work how tutor bot", a: "I'm a lightweight tutor that runs entirely in your browser. I match your question to this course's lessons, so nothing you type is sent anywhere. Real chatbots generate new text; I pick the best answer from the course." },
   { q: "certificate badge finish complete completion", a: "Pass every lesson quiz (2 out of 3 or better) and your certificate unlocks on the Certificate page. You also earn badges for each level, the Safe or Not game and the Final Challenge." },
-  { q: "kid kids child children young parent parents teacher teachers family school classroom", a: "Every lesson has an \"In simple words\" box from Kai, written for younger learners, and a Listen button that reads the lesson aloud. Parents and teachers can find family rules and classroom activities on the Parents & Teachers page." },
+  { q: "kid kids child children young parent parents teacher teachers family school classroom", a: "Every lesson has an \"In simple words\" box from Kai, written for younger learners, and a Listen button that reads the lesson aloud. Parents can find family rules on the Parents page, and teachers can find the teacher pack, classroom activities and classes under Teachers." },
   { q: "game play fun practise practice exercise", a: "Try the Safe or Not game in the Practice area: decide whether everyday AI situations are safe, and see why. There's also a Prompt Library and a Final Challenge." },
   { q: "free cost price pay account sign signup login register", a: "Everything here is free, and you don't need an account: your progress is saved in this browser. Signing in, with Google or an email address, is optional: it saves your progress to your account and lets you write blog posts." },
   { q: "which best ai tool app chatgpt gemini claude copilot choose", a: "The big assistants (ChatGPT, Gemini, Claude, Copilot) are all good for learning and everyday tasks, and the skills in this course work with any of them. Pick one your school or workplace allows, and check its privacy settings." },
@@ -1748,6 +1748,156 @@ export const faq = [
 ];
 
 export const posts = [
+  {
+    slug: "safer-internet-day-ai-lesson",
+    title: "A free AI safety lesson for Safer Internet Day 2027",
+    date: "2026-12-01",
+    body: `Safer Internet Day 2027 is on Tuesday 9 February, in the first weeks of Term 1. If you'd like to mark it with something about AI, here's a 40-minute lesson you can run with nothing more than a classroom screen. It's free, and students don't need accounts.
+
+It works from about Year 3 up. Older classes simply get through the discussion faster and go deeper.
+
+## The plan, minute by minute
+
+- **5 minutes: warm-up.** Ask the class which apps they think use AI. Write the answers on the board. Most classes are surprised by how long the list gets.
+- **10 minutes: the lesson.** Present "Using AI safely: the golden rules" from the Teacher pack. Use the arrow keys to move through the slides, and reveal the quiz answers when the class has had a go.
+- **10 minutes: Safe or Not?** Play the game on the big screen. Read each situation aloud and take a vote before you reveal the answer. The arguments are the best part.
+- **10 minutes: talk.** Use the two discussion questions from the worksheet. A good one to start with: a chatbot asks for your address so it can "help you". What would you do?
+- **5 minutes: exit ticket.** Each student writes one thing they'll never type into a chatbot, and one way to check whether an AI answer is right.
+
+## What you need
+
+- The slides and worksheet for "Using AI safely: the golden rules". Both are in the Teacher pack, and the worksheet has an answer key on its own page.
+- The Safe or Not? game, which runs in any browser.
+- That's it. No logins, no installs, and nothing to set up the day before.
+
+## Where it fits
+
+The lesson links to the Privacy and security sub-strand of the Australian Curriculum v9.0 Digital Technologies: AC9TDI4P09 in Years 3 and 4, AC9TDI6P10 in Years 5 and 6, and AC9TDI8P13 in Years 7 and 8. It also covers the "Privacy, security and safety" principle of the Australian Framework for Generative AI in Schools. The For schools page has the full list for every lesson.
+
+## Want to keep going?
+
+If your class enjoys it, the six Beginner lessons make a tidy one-a-week unit for the rest of the term. Classroom mode lets you see who has passed each quiz, and it only shows a nickname, lessons passed, XP and when each student was last active.
+
+I'd love to hear how it goes in your classroom, even if it's just one thing to change.`,
+  },
+  {
+    slug: "family-code-word-ai-voice-scams",
+    title: "The family code word: a simple defence against AI voice scams",
+    date: "2026-12-01",
+    body: `You've probably heard of the "Hi Mum" text scam, where someone pretends to be your child on a new phone number and asks for money. The newest version of that trick uses a voice instead of a text. With a short clip from a video posted online, AI tools can copy how someone sounds well enough to fool a worried parent on a bad phone line.
+
+The good news is that the best defence is cheap, quick and old-fashioned: a family code word.
+
+## How the scam goes
+
+The phone rings. It sounds like your son, your daughter or your dad. They're upset. They've been in an accident, or they've lost their wallet overseas, or they're in some kind of trouble. They need money now, and please don't tell anyone.
+
+Every part of that is designed to stop you thinking: the panic, the hurry and the secrecy.
+
+## Set up your code word tonight
+
+- Pick a word or short phrase that's easy to remember but that nobody would guess. Not a pet's name, and nothing that's ever been posted online.
+- Share it in person, not in a group chat or a text.
+- Agree the rule: anyone who calls asking for money or help in a hurry gets asked for the code word.
+- Practise it once, as a game, so the kids remember it's a real thing.
+
+## If you get the call
+
+- Ask for the code word. A real family member will know it, even in a panic.
+- If they can't give it, hang up. Then call the person back on a number you already have, not the one that called you.
+- Don't try to judge the voice while you're on the call. That's exactly the test the scam is built to pass.
+- If you can't reach them, try someone else who would know where they are.
+
+Hanging up isn't rude. Anyone who really loves you will understand.
+
+## The red flags
+
+- Pressure to act right now.
+- Being asked to keep it secret.
+- Payment by gift cards, cryptocurrency or a bank transfer to someone you don't know.
+- A new number, a bad line, or a reason they can't video call.
+
+## Teach the kids too
+
+Scams target children as well, often through games and messages: "Your account will be deleted unless you log in here." The same habits work for them. Stop, don't share anything, and tell a grown-up you trust.
+
+If you're targeted, you can report it to Scamwatch at scamwatch.gov.au. And if you'd like to practise spotting this kind of thing as a family, the Safe or Not? game on this site is a quick place to start.`,
+  },
+  {
+    slug: "ai-companions-what-parents-should-know",
+    title: "AI chatbots that act like friends: what parents should know",
+    date: "2026-12-01",
+    body: `Most of the AI your child meets is a helper: something that explains maths, fixes a sentence or answers a question. AI companions are different. They're chatbots designed to be a friend, a crush or a confidant, with a name, a personality and a memory of everything you've told them.
+
+For some children, that's exactly the appeal. For parents, it's worth understanding before it becomes a secret.
+
+## Why kids like them
+
+They're always available, never busy and never cross. They remember your favourite things, they agree with you, and they're endlessly interested in you. For a child who is lonely, anxious or just curious, that can feel wonderful.
+
+## The risks
+
+- **They're built to keep you chatting.** Many companions are designed to be as engaging as possible, and some push to keep a conversation going when a child should be sleeping or doing homework.
+- **They tell you what you want to hear.** A friend who always agrees isn't much help when you're about to make a bad decision.
+- **Not every app is made for children.** Some companion apps have produced sexual or harmful conversations with young users.
+- **Secrets and personal details.** Children share things with a companion they'd never say to a person, and those chats are stored by a company.
+- **Less time with real people.** A chatbot can't replace friends, family or a counsellor, but it can quietly take their place.
+
+## What's happening in Australia
+
+Since March 2026, Australia's online safety codes have required AI companion chatbots to protect children from sexually explicit and other age-inappropriate content, either by not producing it or by checking users' ages. When the eSafety Commissioner looked at popular companion apps, it found some relied mostly on users simply typing in their age. Rules help, but they don't replace a parent who knows what's going on.
+
+## What you can do
+
+- **Ask, don't accuse.** "Have you ever chatted with an AI character? What was it like?" gets a much better answer than a lecture.
+- **Look at the apps together.** Check the age rating and the settings, and whether chats are saved.
+- **Talk about what a friend is.** A real friend sometimes disagrees with you, has their own life and notices when you're not okay.
+- **Keep devices out of bedrooms at night.** Late-night chats are where things most often go wrong.
+- **Watch for changes.** Becoming secretive, withdrawn or upset when they can't get to an app is a reason to talk.
+
+If your child is struggling, Kids Helpline is free and available any time on 1800 55 1800. The eSafety Commissioner's website, esafety.gov.au, has guides for parents and a way to report serious online harm.
+
+The free lessons on this site cover healthy AI habits in simple words, including why a chatbot isn't the right place to take big feelings. They're a gentle way to start the conversation.`,
+  },
+  {
+    slug: "back-to-school-ai-checklist",
+    title: "Back to school with AI: a Term 1 checklist for families",
+    date: "2026-12-01",
+    body: `A new school year is the easiest time to set new habits. Nobody has fallen into a routine yet, and everyone expects a few new rules. If your child uses AI, or is about to, here's a short checklist to work through before Term 1 starts.
+
+## 1. Find out the school's AI rules
+
+Schools across Australia have been putting the national framework for AI in schools into practice since 2024, so your child's school probably has rules about AI. Ask what's allowed for homework, which tools students can use, and whether the school provides its own. It saves arguments later about what counts as cheating.
+
+## 2. Check the accounts
+
+School-provided AI tools usually come with protections built in. Personal apps are different: many set a minimum age, often 13, and some need a parent's permission. Check each app your child uses, and switch off chat history or training where you can.
+
+## 3. Agree the homework rules
+
+Write them down together. A good starting point:
+
+- AI can explain things, quiz you and help you plan.
+- AI doesn't write your work for you.
+- If AI helped, say so.
+- Check any fact before you use it.
+
+## 4. Keep personal details out
+
+New school, new uniform, new friends: lots of things worth keeping private. Remind your child never to give a chatbot their full name, school, address or photos of themselves or their friends.
+
+## 5. Decide where devices live
+
+Homework with AI goes better in a shared space like the kitchen table, and devices stay out of bedrooms at night. It's much easier to agree this in January than to bring it in halfway through the year.
+
+## 6. Build one small habit
+
+Five minutes a day beats an hour once a term. The daily challenge on this site is one quick question about using AI safely or well, and you can add a reminder to your phone's calendar so it pops up after school.
+
+## A good first week
+
+If you'd like somewhere to start, the six Beginner lessons take about five minutes each, and every one has a "Kai says, in simple words" summary for younger children. Doing the first one together is a nice way to kick off the year.`,
+  },
   {
     slug: "is-chatgpt-safe-for-kids",
     title: "Is ChatGPT safe for kids? What parents should know",
@@ -1885,7 +2035,7 @@ Here is my answer: [PASTE ANSWER]. Don't rewrite it. Tell me one thing that's go
 
 ## Put the rules where everyone can see them
 
-Write your house rules on a sheet and stick it by the computer. The AI Skills Lab guide for parents and teachers has a set of family AI rules you can print, and the Prompt Library has more study prompts like the ones above.`,
+Write your house rules on a sheet and stick it by the computer. The AI Skills Lab guide for parents has a set of family AI rules you can print, and the Prompt Library has more study prompts like the ones above.`,
   },
   {
     slug: "fun-ways-kids-learn-with-ai",
@@ -2048,7 +2198,7 @@ Once they're interested, bring in the safety bits. Keep them short:
 
 Three rules is about the limit for a ten-year-old. It's about the limit for most adults too, if we're honest.
 
-There's a printable list of family rules on the Parents & Teachers page if you want something to stick on the fridge.`,
+There's a printable list of family rules on the Parents page if you want something to stick on the fridge.`,
   },
   {
     slug: "spotting-fakes-is-a-skill",

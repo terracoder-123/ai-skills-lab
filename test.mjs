@@ -1,14 +1,14 @@
 // Run: node test.mjs
 import assert from "node:assert/strict";
 import { lessons, levels, posts, kids } from "./docs/content.js";
-import { glossary, library, game } from "./docs/extras.js";
+import { glossary, library, game, parents } from "./docs/extras.js";
 import { scorePrompt, findSensitive, tutorAnswer, buildPrompt, md, badges, shuffle, esc } from "./docs/app.js";
 import { cover, NEXT, FIGS } from "./docs/visuals.js";
 import { award, levelFor, liveStreak, week, newXP } from "./docs/xp.js";
 import { POOL, challengeFor, record, answered, lastWeek, newDaily, dayNum } from "./docs/daily.js";
 import { COLORS, ITEMS, ICONS, DEFAULT_LOOK, cleanLook, wear, unlocksBetween, lookOf } from "./docs/looks.js";
 import { pack, unpack, encodeProgress, decodeProgress, merge, codeFrom } from "./docs/sync.js";
-import { DISCUSS, worksheetHtml, slidesFor } from "./docs/teach.js";
+import { DISCUSS, worksheetHtml, slidesFor, indexHtml, ACTIVITIES, CURRICULUM, LESSON_CODES } from "./docs/teach.js";
 import { LIMITS, checkPost, checkKai, fromFs } from "./docs/community.js";
 
 // Every lesson diagram still points at a real lesson section
@@ -239,8 +239,9 @@ for (const [hm] of REMINDERS) {
   assert.ok(ics.includes("RRULE:FREQ=DAILY") && ics.includes(`T${hm}00`) && ics.includes("\r\n") && ics.includes("BEGIN:VALARM"), `reminder ${hm} is a daily calendar event with an alert`);
 }
 assert.ok(googleReminder("1600", new Date(2026, 10, 30)).includes("dates=20261201T160000%2F20261201T161000"), "Google Calendar link starts tomorrow");
-const { statKey, count: countVisit } = await import("./docs/stats.js");
+const { statKey, count: countVisit, day: statDay } = await import("./docs/stats.js");
 assert.equal(statKey("page:lesson/craft/"), "page:lesson-craft");
+assert.equal(statDay(new Date("2026-11-30T20:30:00Z")), "2026-12-01", "visitor days follow Sydney time: 7:30 am on 1 December counts on 1 December");
 countVisit("view:home"); // does nothing outside the site (and never throws)
 const { summary } = await import("./docs/cloud.js");
 assert.deepEqual(summary({ [lessons[0].id]: { best: 3, total: 3 }, [lessons[1].id]: { best: 1, total: 3 }, _xp: { total: 99.6 } }), { passed: 1, xp: 100 });
@@ -261,6 +262,36 @@ assert.ok(existsSync(new URL("./docs/schools/ai-skills-lab-flyer.pdf", import.me
 for (const f of ["manrope", "space-grotesk", "jetbrains-mono", "orbitron"]) assert.ok(existsSync(new URL(`./docs/fonts/${f}.woff2`, import.meta.url)), `font ${f} is missing`);
 const { teacherMail } = await import("./docs/visuals.js");
 assert.ok(teacherMail().startsWith("mailto:?subject=") && teacherMail().includes("ai-skills-lab.online%2Fschools"), "tell-your-teacher opens the learner's own email app, with no address filled in");
+
+// Tabs: Parents and Teachers are separate. The app and every search-engine page have both tabs, those
+// pages mark the tab they belong to, the parents guide is for parents, and the teacher pack has the classroom activities
+const appHtml = readFileSync(new URL("./docs/index.html", import.meta.url), "utf8");
+assert.ok(appHtml.includes('<a href="#/parents" data-sec="parents">Parents</a>') && appHtml.includes('<a href="#/teach" data-sec="teachers">Teachers</a>') && !appHtml.includes("For Parents"), "index.html: needs the Parents and Teachers tabs");
+for (const [f, tab] of [["parents", "Parents"], ["schools", "Teachers"], [`lesson/${lessons[0].id}`, "Course"], [`blog/${posts[0].slug}`, "Blog"], ["glossary", "Practice"], ["prompts", "Practice"], ["privacy", ""]]) {
+  const nav = (readFileSync(new URL(`./docs/${f}/index.html`, import.meta.url), "utf8").match(/<nav class="nav nav-static"[^]*?<\/nav>/) || [""])[0];
+  assert.ok(nav.includes(">Parents</a>") && nav.includes(">Teachers</a>") && !nav.includes("For Parents"), `${f}: header needs the Parents and Teachers tabs`);
+  assert.equal((nav.match(/class="active">([^<]+)</) || [])[1] || "", tab, `${f}: the wrong tab is marked`);
+}
+assert.ok(!/teacher/i.test(parents.title + parents.lead) && !parents.body.includes("Classroom activities"), "the parents guide is for parents");
+assert.ok(ACTIVITIES.length >= 5 && ACTIVITIES.every(([t]) => indexHtml(String).includes(`<b>${t}</b>`)), "the teacher pack lists the classroom activities");
+
+// Curriculum: real v9.0 Digital Technologies codes, each used by a lesson, printed on worksheets and listed for schools
+const bandOf = { 4: "Years 3 and 4", 6: "Years 5 and 6", 8: "Years 7 and 8", 10: "Years 9 and 10" };
+for (const [code, [band]] of Object.entries(CURRICULUM)) {
+  const m = code.match(/^AC9TDI(4|6|8|10)[PK]\d{2}$/);
+  assert.ok(m && band === bandOf[m[1]], `${code}: not a v9.0 Digital Technologies code, or the wrong year band`);
+  assert.ok(Object.values(LESSON_CODES).some((c) => c.includes(code)), `${code}: no lesson links to it`);
+}
+const schoolsHtml = readFileSync(new URL("./docs/schools/index.html", import.meta.url), "utf8");
+for (const [id, codes] of Object.entries(LESSON_CODES)) {
+  const l = lessons.find((x) => x.id === id);
+  assert.ok(l, `curriculum: unknown lesson ${id}`);
+  for (const c of codes) {
+    assert.ok(CURRICULUM[c], `${id}: unknown code ${c}`);
+    assert.ok(worksheetHtml(l, "example.org").includes(c), `${id}: worksheet is missing ${c}`);
+    assert.ok(schoolsHtml.includes(c), `schools page is missing ${c}`);
+  }
+}
 
 // Misc
 assert.deepEqual([...shuffle([1, 2, 3, 4])].sort(), [1, 2, 3, 4]);

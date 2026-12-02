@@ -386,7 +386,7 @@ export async function adminPage(ui, tab = "review", arg) {
 
 // ---------- visitors: cookie-free counts (stats.js) ----------
 const PAGE_NAMES = { home: "Home", learn: "Course map", lesson: "Lessons", practice: "Practice", daily: "Daily challenge", game: "Safe or Not?", library: "Prompt Library",
-  builder: "Prompt Builder", final: "Final Challenge", glossary: "Glossary", tutor: "Talk to Kai", blog: "Blog", parents: "Parents and teachers", teach: "Teacher pack",
+  builder: "Prompt Builder", final: "Final Challenge", glossary: "Glossary", tutor: "Talk to Kai", blog: "Blog", parents: "Parents", teach: "Teacher pack",
   class: "Classes", certificate: "Certificate", verify: "Certificate checks", signin: "Sign in", write: "Write a post", kai: "Kai's wardrobe", sync: "Move progress" };
 const pageName = (k) => k.startsWith("view:") ? PAGE_NAMES[k.slice(5)] || k.slice(5) : `Search page: /${k.slice(5).replace(/-/g, "/")}`;
 async function stats(ui, page) {

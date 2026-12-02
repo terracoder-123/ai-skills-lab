@@ -2,7 +2,7 @@
 
 ## Instagram (`instagram/`)
 
-Six ready-made posts, 1080x1350 JPEGs in the site's blue style, with captions in `instagram/captions.txt`.
+Ten ready-made posts, 1080x1350 JPEGs, with captions and a posting order in `instagram/captions.txt`. Posts 1 to 6 use the earlier dark style; posts 7 to 10 use the current white-and-blue look and each matches a blog post.
 Files are named `<post>-<slide>.jpg`. Upload each carousel's slides in number order.
 
 | Post | Slides | Topic |
@@ -13,8 +13,13 @@ Files are named `<post>-<slide>.jpg`. Upload each carousel's slides in number or
 | 4-craft | 7 | The CRAFT prompt formula |
 | 5-never-paste | 1 | Six things never to paste into an AI chat |
 | 6-teachers | 3 | The free teacher pack |
+| 7-safer-internet-day | 5 | A free 40-minute lesson for Safer Internet Day, Tuesday 9 February 2027 |
+| 8-family-code-word | 6 | A family code word against AI voice scams |
+| 9-ai-companions | 6 | AI chatbots that act like friends: what parents should know |
+| 10-back-to-school | 5 | A six-step Term 1 checklist for families |
 
 Posting order: 1 first (pin it), then one every 2 or 3 days: 2, 5, 3, 4, 6.
+Then 8 and 9 in December, 10 in mid January, and 7 in late January (again on Safer Internet Day).
 Put `ai-skills-lab.online` in the Instagram bio, since captions can't have clickable links.
 
 To post them from Claude: connect the Buffer connector at claude.ai, connect the Instagram account

@@ -200,7 +200,7 @@ let viaTransition = false; // true while a View Transition animates the page cha
 function view(html, title, desc) {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   const app = $("#app");
-  app.innerHTML = html;
+  app.innerHTML = subnav(location.hash) + html;
   document.title = (title ? title + " · " : "") + "AI Skills Lab";
   document.querySelector('meta[name="description"]')?.setAttribute("content", desc || SITE_DESC);
   scrollTo({ top: 0, behavior: "instant" });
@@ -1264,7 +1264,7 @@ function tutor() {
 function blog() {
   view(`${head("Blog", `Short, honest notes on using AI well, by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a>${online() ? ", and posts from the community" : ""}.`, "", "Notes and ideas")}<div class="grid3">${posts.map(postCard).join("")}</div>
     <section class="community" id="community"></section>`, "Blog");
-  CU.communitySection(UI, $("#community"));
+  CU.communitySection(pageUI, $("#community"));
 }
 
 function post(slug) {
@@ -1281,11 +1281,12 @@ function post(slug) {
   </article>`, p.title, p.body.split("\n")[0].slice(0, 155));
 }
 
-// ----- Parents & teachers -----
+// ----- Parents (teachers have their own tab: the teacher pack, classes and For schools) -----
 function parentsPage() {
-  view(`${head(parents.title, parents.lead, "family", "Parents and teachers")}
-    <a class="card teach-promo no-print" href="#/teach"><span class="sync-ic">${icon("slides", 26)}</span><span><b>Teacher pack</b><small>A printable worksheet with an answer key, and slides to present, for every one of the ${lessons.length} lessons. Free.</small></span><span class="arr">→</span></a>
-    <article class="lesson doc">${md(parents.body)}<p class="no-print"><button class="btn" id="pp" type="button">Print this page</button></p></article>`, "Parents & teachers", parents.lead);
+  view(`${head(parents.title, parents.lead, "family", "Parents and carers")}
+    <a class="card teach-promo no-print" href="ai-for-kids/"><span class="sync-ic">${icon("star", 26)}</span><span><b>AI for kids</b><small>Where to start with a child: what AI is in simple words, the 5 golden rules, the Beginner lessons and a game to play together.</small></span><span class="arr">→</span></a>
+    <article class="lesson doc">${md(parents.body)}<p class="no-print"><button class="btn" id="pp" type="button">Print this page</button></p></article>
+    <div class="no-print">${tellTeacher()}</div>`, "For parents", parents.lead);
   $("#pp").onclick = () => print();
 }
 
@@ -1460,6 +1461,7 @@ function certificate() {
 
 // #/verify/ID: check a shared certificate is real
 async function verifyPage(id) {
+  const view = pageUI.view; // stops drawing if you move on while it checks
   const title = "Certificate check";
   view(`<section class="page-head center"><h1>${title}</h1><p class="lead">Checking...</p></section>`, title);
   if (!account.enabled()) return view(`<section class="page-head center"><h1>${title}</h1><p class="lead">Certificate checks work on ai-skills-lab.online.</p></section>`, title);
@@ -1484,6 +1486,9 @@ function notFound() {
 // ----- Accounts (optional sign-in) -----
 // Page helpers for the community and admin screens (community-ui.js)
 const UI = { view, head, md, esc, icon, notify, $, findSensitive, fmtDate, reduced, applyKai };
+// Pages that load data draw themselves when it arrives. Each page change hands them a fresh copy of UI
+// whose view() does nothing once you've moved on, so a slow page can't cover the one you're on now.
+let navId = 0, pageUI = UI;
 
 async function doSignIn(btn) {
   btn.disabled = true;
@@ -1538,6 +1543,17 @@ const closeAccountMenu = () => {
 
 // ----- Router -----
 const PRACTICE_TABS = [["#/practice", "Overview"], ["#/daily", "Daily challenge"], ["#/game", "Safe or Not?"], ["#/library", "Prompt Library"], ["#/builder", "Prompt Builder"], ["#/final", "Final Challenge"], ["#/glossary", "Glossary"]];
+const TEACH_TABS = [["#/teach", "Teacher pack"], ["#/class", "Classes"], ["schools/", "For schools"]];
+// The tabs at the top of the Practice and Teachers areas (not on worksheets and slides, which have their own bar)
+function subnav(h) {
+  const [tabs, label] = PRACTICE_TABS.some(([href]) => href === h) ? [PRACTICE_TABS, "Practice tools"]
+    : h === "#/teach" || /^#\/class(\/|$)/.test(h) ? [TEACH_TABS, "For teachers"] : [];
+  if (!tabs) return "";
+  return `<nav class="subnav" aria-label="${label}">${tabs.map(([href, t]) => {
+    const on = href === h || (href === "#/class" && h.startsWith("#/class/"));
+    return `<a href="${href}"${on ? ' class="on" aria-current="page"' : ""}>${t}</a>`;
+  }).join("")}</nav>`;
+}
 const routes = [
   [/^#?\/?$/, home, ""],
   [/^#\/learn$/, learn, "learn"],
@@ -1555,21 +1571,21 @@ const routes = [
   [/^#\/tutor$/, tutor, "tutor"],
   [/^#\/blog$/, blog, "blog"],
   [/^#\/blog\/([\w-]+)$/, post, "blog"],
-  [/^#\/blog\/c\/([\w-]+)$/, (id) => CU.communityPostPage(UI, id), "blog"],
-  [/^#\/signin$/, () => CU.signInPage(UI), "blog"],
-  [/^#\/account$/, () => CU.accountPage(UI), "blog"],
-  [/^#\/class$/, () => CL.classPage(UI), "parents"],
-  [/^#\/class\/join\/([A-Za-z0-9]{6})$/, (code) => CL.classPage(UI, code), "parents"],
-  [/^#\/class\/([A-Za-z0-9]{6})$/, (code) => CL.teacherPage(UI, code), "parents"],
+  [/^#\/blog\/c\/([\w-]+)$/, (id) => CU.communityPostPage(pageUI, id), "blog"],
+  [/^#\/signin$/, () => CU.signInPage(pageUI), "blog"],
+  [/^#\/account$/, () => CU.accountPage(pageUI), "blog"],
+  [/^#\/class$/, () => CL.classPage(pageUI), "teachers"],
+  [/^#\/class\/join\/([A-Za-z0-9]{6})$/, (code) => CL.classPage(pageUI, code), "teachers"],
+  [/^#\/class\/([A-Za-z0-9]{6})$/, (code) => CL.teacherPage(pageUI, code), "teachers"],
   [/^#\/verify\/([\w-]{6,40})$/, verifyPage, "learn"],
-  [/^#\/write$/, () => CU.writePage(UI), "blog"],
-  [/^#\/write\/([\w-]+)$/, (id) => CU.writePage(UI, id), "blog"],
-  [/^#\/my-posts$/, () => CU.myPostsPage(UI), "blog"],
-  [/^#\/admin(?:\/(review|posts|new|kai|users|stats|edit))?(?:\/([\w-]+))?\/?$/, (tab, id) => CU.adminPage(UI, tab || "review", id), "admin"],
+  [/^#\/write$/, () => CU.writePage(pageUI), "blog"],
+  [/^#\/write\/([\w-]+)$/, (id) => CU.writePage(pageUI, id), "blog"],
+  [/^#\/my-posts$/, () => CU.myPostsPage(pageUI), "blog"],
+  [/^#\/admin(?:\/(review|posts|new|kai|users|stats|edit))?(?:\/([\w-]+))?\/?$/, (tab, id) => CU.adminPage(pageUI, tab || "review", id), "admin"],
   [/^#\/parents$/, parentsPage, "parents"],
-  [/^#\/teach$/, teachIndex, "parents"],
-  [/^#\/teach\/([\w-]+)$/, worksheet, "parents"],
-  [/^#\/teach\/([\w-]+)\/slides$/, slidesPage, "parents"],
+  [/^#\/teach$/, teachIndex, "teachers"],
+  [/^#\/teach\/([\w-]+)$/, worksheet, "teachers"],
+  [/^#\/teach\/([\w-]+)\/slides$/, slidesPage, "teachers"],
 ];
 
 function render() {
@@ -1581,14 +1597,13 @@ function render() {
   closeAccountMenu();
   const h = location.hash;
   const hit = routes.find(([re]) => re.test(h));
+  const mine = ++navId;
+  pageUI = { ...UI, view: (...a) => { if (mine === navId) view(...a); } };
   hit ? hit[1](...h.match(hit[0]).slice(1)) : notFound();
   const seg = (h.match(/^#\/([a-z-]+)/) || [])[1] || "home";
   count(`view:${hit ? seg : "not-found"}`);
   if (seg === "lesson" && hit) count(`open:${h.split("/")[2]}`);
   const sec = hit ? hit[2] : "";
-  if (sec === "practice")
-    $("#app").insertAdjacentHTML("afterbegin", `<nav class="subnav" aria-label="Practice tools">${PRACTICE_TABS.map(([href, t]) =>
-      `<a href="${href}"${href === (h || "#/") ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`);
   document.body.dataset.sec = sec;
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.sec === sec));
   navIndicator();
@@ -1602,6 +1617,12 @@ function navIndicator() {
   ind.style.width = a.offsetWidth + "px";
   ind.style.transform = `translateX(${a.offsetLeft}px)`;
   ind.style.opacity = "1";
+  centreTab(a, !reduced());
+}
+// On narrow screens the tabs scroll sideways: keep the current one in view
+function centreTab(a, smooth) {
+  const nav = a.parentElement;
+  if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: smooth ? "smooth" : "auto" });
 }
 
 // The site moved to ai-skills-lab.online. Visitors on the old address are sent there, and their
