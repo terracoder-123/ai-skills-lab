@@ -153,7 +153,7 @@ It isn't searching a database of checked facts, and it doesn't "know" things the
     level: "beginner",
     title: "Your first conversation with AI",
     mins: 5,
-    intro: "Never used a chatbot before? Here's a calm, step-by-step walkthrough of a first conversation, from opening the app to checking the answer.",
+    intro: "Never used a chatbot before? This lesson goes through a first conversation with you, from opening the app to checking the answer.",
     sections: [
       {
         h: "Step 1: Pick a tool and check the age rules",
@@ -643,7 +643,7 @@ You get better results, and you learn what information a good prompt needs.`,
     level: "intermediate",
     title: "Study smarter with AI",
     mins: 6,
-    intro: "Used well, AI is a patient tutor that never gets tired. Used badly, it does your thinking for you. Here's how to get the first and avoid the second.",
+    intro: "AI can be a patient tutor that never gets tired, or a shortcut that does your thinking for you. This lesson shows you how to get the tutor.",
     sections: [
       {
         h: "Five study moves that work",
@@ -710,7 +710,7 @@ Save this one. It turns any chatbot into a tutor that makes you think.`,
     level: "intermediate",
     title: "Photos, files and voice",
     mins: 5,
-    intro: "Many AI tools can now look at pictures, read documents and listen to your voice. That's powerful, and it means you need to think about what you share.",
+    intro: "Many AI tools can now look at pictures, read documents and listen to your voice. That's handy, but it also means thinking about what you share.",
     sections: [
       {
         h: "What multimodal AI can do",
@@ -1129,7 +1129,7 @@ Then read sources from both sides yourself.`,
     level: "advanced",
     title: "AI pictures, voices and videos",
     mins: 6,
-    intro: "AI can now create realistic images, copy voices and make videos of things that never happened. Here's how that works and how to spot fakes.",
+    intro: "AI can now make realistic pictures, copy voices and create videos of things that never happened. This lesson shows how it's done and how to spot a fake.",
     sections: [
       {
         h: "What AI can create",
@@ -1202,7 +1202,7 @@ Fakes keep getting better, so the source checks matter more than looking for mis
     level: "advanced",
     title: "Bias, honesty and responsible use",
     mins: 6,
-    intro: "Using AI well also means using it fairly: to yourself, to other people and to whoever reads what you make.",
+    intro: "Using AI well also means being fair to other people and honest about what you made.",
     sections: [
       {
         h: "AI can be biased",
@@ -1343,7 +1343,7 @@ Never put passwords or private data in these settings either.`,
     level: "pro",
     title: "Build your own AI helper",
     mins: 6,
-    intro: "Many AI tools let you set up a custom assistant with its own instructions and reference files. Done well, it saves time. Done carelessly, it can leak information.",
+    intro: "Many AI tools let you set up your own assistant with instructions and reference files. It can save a lot of time, but set up carelessly it can also leak information.",
     sections: [
       {
         h: "What a custom assistant is",
@@ -1564,7 +1564,7 @@ Then check the claims yourself. The reviewer is still an AI.`,
     level: "pro",
     title: "AI at work and in your future career",
     mins: 6,
-    intro: "AI is changing how almost every job works. People who use it well, safely and honestly have an edge.",
+    intro: "AI is changing how almost every job works, and employers want people who can use it safely and honestly.",
     sections: [
       {
         h: "How professionals use AI",
@@ -1638,7 +1638,7 @@ Here is my rough draft of an email to a client (names removed). Make it clearer 
     level: "pro",
     title: "Pro safety: prompt injection and AI agents",
     mins: 6,
-    intro: "AI tools now read web pages, emails and files, and some take actions for you. That brings new risks, and pros know them.",
+    intro: "AI tools now read web pages, emails and files, and some take actions for you. That brings new risks worth knowing about.",
     sections: [
       {
         h: "What is prompt injection?",
@@ -1786,7 +1786,7 @@ I'd love to hear how it goes in your classroom, even if it's just one thing to c
     date: "2026-12-01",
     body: `You've probably heard of the "Hi Mum" text scam, where someone pretends to be your child on a new phone number and asks for money. The newest version of that trick uses a voice instead of a text. With a short clip from a video posted online, AI tools can copy how someone sounds well enough to fool a worried parent on a bad phone line.
 
-The good news is that the best defence is cheap, quick and old-fashioned: a family code word.
+The best defence costs nothing and is very old-fashioned: a family code word.
 
 ## How the scam goes
 
@@ -1829,7 +1829,7 @@ If you're targeted, you can report it to Scamwatch at scamwatch.gov.au. And if y
     date: "2026-12-01",
     body: `Most of the AI your child meets is a helper: something that explains maths, fixes a sentence or answers a question. AI companions are different. They're chatbots designed to be a friend, a crush or a confidant, with a name, a personality and a memory of everything you've told them.
 
-For some children, that's exactly the appeal. For parents, it's worth understanding before it becomes a secret.
+That's exactly why some children love them, and why parents should understand them before they become a secret.
 
 ## Why kids like them
 

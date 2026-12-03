@@ -182,7 +182,7 @@ export function slidesFor(l, md) {
   S.push({ cls: "s-pair", html: `<h2>Which prompt is better?</h2><div class="s-cols">${ab.map(([k, s]) => `<div class="s-prompt" data-good="${s === l.sim.good}"><b>${k}</b><p>${esc(s.prompt)}</p><p class="s-why">${esc(s.note)}</p></div>`).join("")}</div><p class="s-hint">Ask the class, then press <kbd>R</kbd> or tap <b>Reveal</b>.</p>`, reveal: true });
   l.quiz.forEach((q, n) => S.push({ cls: "s-quiz", html: `<p class="s-kicker">Quiz · Question ${n + 1} of ${l.quiz.length}</p><h2>${esc(q.q)}</h2><ol class="s-opts">${q.options.map((o, k) => `<li data-right="${k === q.answer}"><b>${L[k]}</b>${esc(o)}</li>`).join("")}</ol><p class="s-why">${esc(q.why)}</p>`, reveal: true }));
   S.push({ cls: "s-try", html: `<h2>Try it</h2><p class="s-big">${esc(l.tryIt)}</p>` });
-  S.push({ cls: "s-keys", html: `<h2>Key takeaways</h2><ul class="s-list">${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` });
+  S.push({ cls: "s-keys", html: `<h2>Remember</h2><ul class="s-list">${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` });
   if (DISCUSS[l.id]) S.push({ cls: "s-talk", html: `<h2>Talk about it</h2><ol class="s-list">${DISCUSS[l.id].map((d) => `<li>${esc(d)}</li>`).join("")}</ol>` });
   const next = lessons[i + 1];
   S.push({ cls: "s-end", html: `<h2>Well done!</h2><p class="s-lead">Practise this lesson's quiz, the Safe or Not game and the daily challenge in the free AI Skills Lab course.</p>${next ? `<p class="s-next">Next lesson: <b>${esc(next.title)}</b></p>` : ""}` });

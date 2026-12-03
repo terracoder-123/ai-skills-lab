@@ -142,7 +142,7 @@ for (const [i, l] of lessons.entries()) {
       ${kids[l.id] ? `<aside class="kids">${KAI_FACE}<div><b>Kai says, in simple words</b><p>${esc(kids[l.id])}</p></div></aside>` : ""}
       ${l.sections.map((s) => `<section><h2>${esc(s.h)}</h2>${md(s.body)}${FIGS[l.id + "|" + s.h]?.() || ""}</section>`).join("")}
       ${simBlock(l.sim)}
-      <aside class="callout"><strong>Key takeaways</strong><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></aside>
+      <aside class="callout"><strong>Remember</strong><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></aside>
       <aside class="callout try"><strong>Test yourself</strong>
         <ul>${l.quiz.map((q) => `<li>${esc(q.q)}</li>`).join("")}</ul>
         <p>Answer these in the interactive lesson to get instant feedback and earn progress.</p>
@@ -467,7 +467,7 @@ function homeCopy() {
   const ms = lessons.map((l) => l.mins), quizTotal = lessons.reduce((n, l) => n + l.quiz.length, 0);
   const promptTotal = library.reduce((n, c) => n + c.items.length, 0);
   return `<div class="prerender">
-    <section class="page-head"><p class="eyebrow">${esc(HOME.tag)}</p><h1>Learn to use AI safely and smartly</h1><p class="lead">${esc(HOME.lead)}</p>
+    <section class="page-head"><p class="eyebrow">${esc(HOME.tag)}</p><h1>Learn to use AI safely and well</h1><p class="lead">${esc(HOME.lead)}</p>
       <div class="row"><a class="btn primary" href="lesson/${lessons[0].id}/">Start the first lesson</a><a class="btn" href="#/learn">See the course</a></div></section>
     <section><h2>Meet Kai, your friendly AI guide</h2><p>${esc(HOME.kai)}</p></section>
     <section><h2>Hi, I'm Althaf</h2>${HOME.about.map((t) => `<p>${esc(t)}</p>`).join("")}<p><a href="blog/why-i-built-ai-skills-lab/">Read why I built AI Skills Lab</a></p></section>

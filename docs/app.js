@@ -357,7 +357,7 @@ export const HOME = {
   kai: "Kai explains every lesson in simple words, cheers you on when you pass a quiz, and answers your questions in Talk to Kai. Nothing you type there leaves your browser.",
   about: [
     "Most people I know use AI the same way. They type a short question, get a long answer, and then either trust all of it or none of it. Both are mistakes.",
-    "So I built a place where anyone can start from zero and get properly good at this. Not magic prompts that go stale every few months, but the habits underneath: what to share, what to ask, and when to double-check.",
+    "So I built a place where anyone can start from zero and get properly good at this. I don't mean magic prompts that go stale every few months. I mean the habits underneath: what to share, what to ask, and when to double-check.",
     "It's free, and your progress stays on your own device unless you choose to sign in. I'd rather you spend five minutes learning something than five minutes filling in a sign-up form.",
   ],
 };
@@ -445,7 +445,7 @@ function home() {
   <section class="hero" data-core="sphere" data-side="hero">
     <div class="hero-copy">
       <p class="eyebrow" data-decode><span class="live"></span>${HOME.tag}</p>
-      <h1 class="split">Learn to use AI <span class="grad shine">safely and smartly</span></h1>
+      <h1 class="split">Learn to use AI <span class="grad shine">safely and well</span></h1>
       <p class="lead">${HOME.lead}</p>
       <div class="row">
         <a class="btn primary big" href="#/lesson/${next.id}">${done ? "Continue learning" : "Start learning"} <span class="arr">→</span></a>
@@ -902,7 +902,7 @@ function lesson(id) {
     ${W ? W.html(l) : ""}
     ${simBlock(l.sim)}
     <aside class="callout try"><strong>Try it</strong><p>${esc(l.tryIt)}</p><a class="btn small" href="#/builder">Open Prompt Builder</a></aside>
-    <aside class="callout"><strong>Key takeaways</strong><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></aside>
+    <aside class="callout"><strong>Remember</strong><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></aside>
     <section class="quiz"><h2>Quiz</h2>${quizHtml(l.quiz)}</section>
     <nav class="pager">
       ${prev ? `<a class="btn" href="#/lesson/${prev.id}">← ${esc(prev.title)}</a>` : "<span></span>"}
@@ -915,7 +915,7 @@ function lesson(id) {
   if (canSpeak) $("#listen").onclick = (e) => {
     const b = e.currentTarget;
     if (speechSynthesis.speaking) return speechSynthesis.cancel();
-    const text = [l.title, kids[l.id] && "In simple words. " + kids[l.id], l.intro, ...l.sections.map((s) => s.h + ". " + plain(s.body)), "Key takeaways. " + l.takeaways.join(" ")]
+    const text = [l.title, kids[l.id] && "In simple words. " + kids[l.id], l.intro, ...l.sections.map((s) => s.h + ". " + plain(s.body)), "Remember. " + l.takeaways.join(" ")]
       .filter(Boolean).join("\n\n").replace(/[•~]/g, "");
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 0.95;
@@ -951,7 +951,7 @@ function lesson(id) {
 
 // ----- Practice area -----
 function practice() {
-  view(`${head("Practice", "Games, tools and challenges that turn what you've learned into real skills.", "practice", "Train your skills")}<div class="grid3">${practiceCards(progress.get()).join("")}</div>`, "Practice");
+  view(`${head("Practice", "Games, tools and challenges that turn what you've learned into real skills.", "practice", "Games and tools")}<div class="grid3">${practiceCards(progress.get()).join("")}</div>`, "Practice");
 }
 
 // ----- Daily challenge -----
@@ -1083,7 +1083,7 @@ function playGame() {
 
 function finalChallenge() {
   const qs = shuffle(lessons.flatMap((l) => l.quiz.map((q) => ({ ...q, from: l.title })))).slice(0, 10);
-  view(`${head("Final Challenge", "10 random questions from across the whole course. Score 8 or more to earn the Challenge champion badge.", "advanced", "Boss level")}
+  view(`${head("Final Challenge", "10 random questions from across the whole course. Score 8 or more to earn the Challenge champion badge.", "advanced", "The whole course")}
     <div class="lesson quiz">${quizHtml(qs)}<p class="center"><button class="btn" id="fresh" type="button">Try 10 new questions</button></p></div>`, "Final Challenge");
   $("#fresh").onclick = finalChallenge;
   onQuiz(qs, (score) => {
@@ -1149,7 +1149,7 @@ function checkHtml(r) {
 
 function builder() {
   view(`
-  ${head("Prompt Builder", "Fill in the CRAFT parts and your prompt builds itself. Copy it into any AI tool. The checker scores your prompt and warns you about private data.", "intermediate", "CRAFT studio")}
+  ${head("Prompt Builder", "Fill in the CRAFT parts and your prompt builds itself. Copy it into any AI tool. The checker scores your prompt and warns you about private data.", "intermediate", "Build a prompt")}
   <div class="builder">
     <form class="card" id="bform">
       ${FIELDS.map(([k, label, hint]) => `<label class="field"><span><b>${label[0]}</b>${label.slice(1)} <small>${hint}</small></span><textarea name="${k}" rows="2"></textarea></label>`).join("")}
