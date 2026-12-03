@@ -5,19 +5,17 @@ import * as C from "./community.js";
 import { readStats, count } from "./stats.js";
 import { deleteEverything } from "./cloud.js";
 import { lessons } from "./content.js";
-import { avatarPicker, usernameField, checkUsername, passwordProblem, safeBack, photoFromFile, isPhoto } from "./profile.js";
+import { avatarPicker, avatarArt, avatarId, wirePictures, DEFAULT_PICTURE, usernameField, checkUsername, passwordProblem, safeBack, photoFromFile, isPhoto } from "./profile.js";
 
 const STATUS = { pending: ["Waiting for review", "wait"], published: ["Published", "ok"], rejected: ["Not approved", "no"] };
 const badge = (s) => `<span class="badge st-${(STATUS[s] || STATUS.pending)[1]}">${(STATUS[s] || STATUS.pending)[0]}</span>`;
 const when = (ui, t) => (t ? ui.fmtDate(new Date(t)) : "just now");
 const excerpt = (body) => body.replace(/^## /gm, "").replace(/\*\*/g, "").replace(/^- /gm, "").replace(/\s+/g, " ").trim().slice(0, 140);
-// A person's picture: a verified teacher's own photo, else the emoji they chose, else the first letter of
-// their name (nobody's Google photo is ever shown)
+// A person's picture: a verified teacher's own photo, else the picture they chose (an older emoji choice
+// shows its matching drawing), else their initial on grey. Nobody's Google photo is ever shown.
 export const avatar = (ui, name, emoji, cls = "", photo = "") => isPhoto(photo)
   ? `<img class="av ${cls}" src="${photo}" alt="" width="36" height="36">`
-  : emoji
-    ? `<span class="av emo ${cls}" aria-hidden="true">${ui.esc(emoji)}</span>`
-    : `<span class="av ${cls}" aria-hidden="true">${ui.esc(((name || "?").trim()[0] || "?").toUpperCase())}</span>`;
+  : avatarArt(avatarId(emoji) || DEFAULT_PICTURE, `av ${cls}`.trim(), name);
 const failed = (e) => (e?.code === "permission-denied" ? "You don't have permission to do that." : e?.code === "unavailable" || !navigator.onLine ? "You seem to be offline. Try again when you're connected." : "Something went wrong. Please try again.");
 const loading = (ui, title) => ui.view(`${ui.head(title, "Loading...", "", "Community")}<p class="muted">One moment...</p>`, title);
 
@@ -58,7 +56,7 @@ export function signInCard(ui, title, text) {
         <p class="auth-msg" role="alert" hidden></p>
         <div class="row"><button class="btn primary" type="submit">Send reset link</button><button class="link-btn" type="button" data-auth-tab="login">Back to log in</button></div>
       </form>
-      <p class="small muted">Signing in is optional: the course works without it. You choose a username and an emoji picture, and we never keep your real name or photo. Your email address is used only to sign you in and send account emails.</p>
+      <p class="small muted">Signing in is optional: the course works without it. You choose a username and a picture, and we never keep your real name or photo. Your email address is used only to sign you in and send account emails.</p>
     </div>
   </section>`;
 }
@@ -128,6 +126,7 @@ let wired = false;
 export function initAuthForms(ui) {
   if (wired) return;
   wired = true;
+  wirePictures();
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-auth-tab]");
     if (t) showAuth(t.closest(".auth"), t.dataset.authTab);
@@ -150,11 +149,11 @@ export function signInPage(ui) {
   ui.view(`${ui.head(title, "An account is optional. It saves your progress, lets you join a class and write for the blog.", "", "Community")}${signInCard(ui, "Welcome", "Log in, or create a free account in a minute.")}`, title);
 }
 
-// The username and emoji form, used on #/welcome and on Your account
+// The username and picture form, used on #/welcome and on Your account
 function profileForm(ui, st, button) {
   return `<form class="auth-form profile-form" id="profile-form" novalidate>
     ${usernameField(ui.esc, st.profile?.username ? st.profile.name : "")}
-    ${avatarPicker(ui.esc, st.profile?.emoji)}
+    ${avatarPicker(ui.esc, st.profile?.emoji, st.profile?.username ? st.profile.name : "")}
     <p class="auth-msg" role="alert" hidden></p>
     <button class="btn primary" type="submit">${button}</button>
   </form>`;
@@ -177,7 +176,7 @@ export function welcomePage(ui) {
   const title = "Choose your username";
   const st = gate(ui, title, "Sign in to set up your profile.", "Sign in to set up your profile.");
   if (!st) return;
-  ui.view(`${ui.head(title, "Pick a username and a picture. They're shown on your posts and to your teacher, instead of your real name and photo.", "", "Your profile")}
+  ui.view(`${ui.head(title, "Pick a username, and a picture if you like. They're shown on your posts and to your teacher, instead of your real name and photo.", "", "Your profile")}
     <section class="card signin-card"><span class="sync-ic">${ui.icon("user", 26)}</span><div class="auth">${profileForm(ui, st, "Save and continue")}</div></section>`, title);
   wireProfileForm(ui, (username) => {
     ui.notify("All set", `Welcome, ${username}!`);
@@ -244,7 +243,7 @@ function teacherSection(ui, st) {
   const school = st.profile?.school || "";
   if (A.isTeacher()) return `<section class="card teacher-card" id="teacher">
       <h2>${A.role() === "teacher" ? "You're a verified teacher" : "Your photo"}</h2>
-      <p>Add a photo of yourself to use instead of an emoji. Your students see it in Classes, next to your name. Students use emoji pictures only.</p>
+      <p>Add a photo of yourself to use instead of your initial or a drawing. Your students see it in Classes, next to your name. Students can't add photos.</p>
       <div class="row photo-row">${avatar(ui, st.profile?.name, st.profile?.emoji, "big", st.profile?.photo)}
         <label class="btn small"><input type="file" id="photo-in" accept="image/jpeg,image/png,image/webp" hidden> Choose a photo</label>
         ${isPhoto(st.profile?.photo) ? `<button class="btn small ghost" type="button" id="photo-del">Remove photo</button>` : ""}</div>

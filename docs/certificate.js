@@ -5,7 +5,7 @@ import * as A from "./account.js";
 import { saveNow } from "./cloud.js";
 import { progress, passedCount } from "./store.js";
 import { lessons } from "./content.js";
-import { BUBBLE, SPARK } from "./visuals.js";
+import { MARK } from "./visuals.js";
 
 export async function issueCertificate(name) {
   const { sdk, db } = await A.firebase(), uid = A.current().user.uid;
@@ -36,10 +36,9 @@ export async function certificatePng({ name, date, author, link }) {
   glow.addColorStop(0, "rgba(37, 99, 235, 0.10)"); glow.addColorStop(1, "rgba(37, 99, 235, 0)");
   g.fillStyle = glow; g.fillRect(48, 48, W - 96, H - 96);
   // the logo
-  g.save(); g.translate(W / 2 - 48, 96); g.scale(3, 3);
-  const lg = g.createLinearGradient(0, 0, 32, 32); lg.addColorStop(0, "#2563eb"); lg.addColorStop(1, "#06b6d4");
-  g.fillStyle = lg; g.fill(new Path2D(BUBBLE)); g.fillStyle = "#ffffff"; g.fill(new Path2D(SPARK));
-  g.beginPath(); g.arc(23.6, 7.6, 1.5, 0, Math.PI * 2); g.fill(); g.restore();
+  g.save(); g.translate(W / 2 - 48, 96); g.scale(3, 3); g.fillStyle = "#1d1d1f";
+  g.fill(new Path2D(MARK.bowl), "evenodd"); g.fill(new Path2D(MARK.stem));
+  g.beginPath(); g.arc(MARK.dot[0], MARK.dot[1], MARK.dot[2], 0, Math.PI * 2); g.fill(); g.restore();
   // the words
   g.textAlign = "center"; g.fillStyle = "#0e7490";
   g.font = "700 22px Manrope"; g.letterSpacing = "6px";

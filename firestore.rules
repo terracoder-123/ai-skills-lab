@@ -20,7 +20,8 @@ service cloud.firestore {
     // Verified teachers (and admins) get a few extra classroom tools and may use a photo as their picture
     function isTeacher() { return hasProfile() && profile().role in ['teacher', 'admin', 'super']; }
     function me() { return getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
-    // A profile picture is an emoji (field "emoji"); verified teachers may also add a small JPEG photo
+    // A profile picture is the id of an initial colour or one of the site's drawings (field "emoji", named from
+    // when it held an emoji); verified teachers may also add a small JPEG photo
     function photoOk(d, role) {
       return d.get('photo', '') == ''
         || (role in ['teacher', 'admin', 'super'] && d.photo is string && d.photo.size() <= 60000
