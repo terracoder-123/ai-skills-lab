@@ -45,8 +45,8 @@ export function signInCard(ui, title, text) {
         ${avatarPicker(ui.esc)}
         ${emailField()}
         <label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="new-password" minlength="8" required><small>At least 8 characters.</small></label>
-        <label class="field age-field"><span>Age</span><input class="input" name="age" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" required><small>We don't save it.</small></label>
-        <label class="check parent-ok" hidden><input type="checkbox" name="parentok"> <span>A parent or guardian has said I can make an account.</span></label>
+        <label class="field age-field"><span>Age</span><input class="input" name="age" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" required><small>Used only to confirm you can create an account. It isn't stored.</small></label>
+        <label class="check parent-ok" hidden><input type="checkbox" name="parentok"> <span>I have permission from my parent or guardian to create this account.</span></label>
         <p class="auth-msg" role="alert" hidden></p>
         <p class="small muted">By creating an account you agree to the <a href="terms/">terms</a> and <a href="privacy/">privacy policy</a>.</p>
         <button class="btn primary" type="submit">Create account</button>
@@ -104,8 +104,8 @@ async function submitAuth(ui, form) {
     const weak = passwordProblem(password, { email, username });
     if (weak) return say(weak);
     const age = ageOf(f.get("age"));
-    if (!age) return say("Enter your age.");
-    if (age < 13 && !f.get("parentok")) return say("If you're under 13, ask a parent or guardian first, then tick the box to say they've said yes.");
+    if (!age) return say("Please enter your age.");
+    if (age < 13 && !f.get("parentok")) return say("If you're under 13, please confirm you have permission from a parent or guardian.");
   }
   btn.disabled = true;
   try {
@@ -134,7 +134,7 @@ export function initAuthForms(ui) {
   if (wired) return;
   wired = true;
   wirePictures();
-  // under 13: also ask whether a parent or guardian has said yes
+  // under 13: also ask to confirm a parent's or guardian's permission
   document.addEventListener("input", (e) => {
     if (e.target.name !== "age" || !e.target.form?.matches('[data-auth="signup"]')) return;
     const n = ageOf(e.target.value);
