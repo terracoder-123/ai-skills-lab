@@ -19,6 +19,8 @@ export const current = () => state;
 export const role = () => state.profile?.role || (state.user ? "user" : null);
 export const isAdmin = () => role() === "admin" || role() === "super";
 export const isSuper = () => role() === "super";
+// Verified teachers (approved by an admin) get extra classroom tools and may use a photo; admins too
+export const isTeacher = () => ["teacher", "admin", "super"].includes(role());
 export function onAccount(fn) {
   subs.add(fn);
   fn(state);
@@ -56,6 +58,7 @@ export function firebase() {
       remember(!!user);
       state = { user, profile: user ? await profileFor(user) : null, ready: true };
       emit();
+      if (isTeacher() && state.profile?.username) syncTeacherCard().catch(() => {});
     });
     return fb;
   })());
@@ -95,17 +98,50 @@ export async function saveProfile(username, emoji) {
   const u = auth.currentUser;
   if (!u) throw new Error("Please sign in first.");
   if (!isAvatar(emoji)) throw new Error("Choose a picture.");
-  const key = usernameKey(username), old = state.profile?.username;
+  const key = usernameKey(username), old = state.profile?.username, photo = keptPhoto();
   await sdk.runTransaction(db, async (t) => {
     const ref = sdk.doc(db, "usernames", key), snap = await t.get(ref);
     if (snap.exists() && snap.data().uid !== u.uid) throw Object.assign(new Error("That username is taken."), { code: "username-taken" });
     if (!snap.exists()) t.set(ref, { uid: u.uid });
     if (old && old !== key) t.delete(sdk.doc(db, "usernames", old));
-    t.update(sdk.doc(db, "users", u.uid), { name: username, username: key, emoji, photo: "" });
+    t.update(sdk.doc(db, "users", u.uid), { name: username, username: key, emoji, photo });
   });
   await sdk.updateProfile(u, { displayName: username, photoURL: null }).catch(() => {});
-  state = { ...state, profile: { ...state.profile, name: username, username: key, emoji, photo: "" } };
+  state = { ...state, profile: { ...state.profile, name: username, username: key, emoji, photo } };
   emit();
+  if (isTeacher()) await syncTeacherCard().catch((e) => console.warn("Teacher card:", e?.code || e));
+}
+
+// Only a teacher's own uploaded photo is kept (an old Google picture link is dropped)
+const keptPhoto = () => (/^data:image\/jpeg;base64,/.test(state.profile?.photo || "") ? state.profile.photo : "");
+
+// Ask to be a verified teacher: an admin checks the school and approves it ("" withdraws the request)
+export async function requestTeacher(school) {
+  const { sdk, db, auth } = await firebase();
+  const u = auth.currentUser;
+  if (!u) throw new Error("Please sign in first.");
+  await sdk.updateDoc(sdk.doc(db, "users", u.uid), { school });
+  state = { ...state, profile: { ...state.profile, school } };
+  emit();
+}
+
+// A verified teacher's photo: a small JPEG made in the browser (profile.js); "" removes it
+export async function savePhoto(photo) {
+  const { sdk, db, auth } = await firebase();
+  const u = auth.currentUser;
+  if (!u || !isTeacher()) throw new Error("Only verified teachers can add a photo.");
+  await sdk.updateDoc(sdk.doc(db, "users", u.uid), { photo });
+  state = { ...state, profile: { ...state.profile, photo } };
+  emit();
+  await syncTeacherCard();
+}
+
+// The public card students see for their teacher (teachers/{uid}): name, picture and school
+async function syncTeacherCard() {
+  const { sdk, db, auth } = await firebase();
+  const p = state.profile || {};
+  if (!auth.currentUser || !p.username) return;
+  await sdk.setDoc(sdk.doc(db, "teachers", auth.currentUser.uid), { name: p.name, emoji: p.emoji || "", photo: keptPhoto(), school: p.school || "" });
 }
 
 // Read the profile again (a super admin may have just changed this person's role)
@@ -208,6 +244,7 @@ export async function deleteAccount() {
   await del("certificates", uid);
   await del("progress", uid);
   if (state.profile?.username) await del("usernames", state.profile.username).catch(() => {});
+  await del("teachers", uid).catch(() => {});
   await del("users", uid);
   await sdk.deleteUser(u);
 }

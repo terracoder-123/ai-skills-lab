@@ -1403,6 +1403,20 @@ body.deck-on .fab, body.deck-on .buddy, body.deck-on .top, body.deck-on .strip, 
 .emoji-grid label:has(input:checked) { border: 2px solid rgb(var(--c-cy)); box-shadow: 0 0 0 3px rgba(var(--c-cy), 0.18); background: rgba(var(--c-cy), 0.1); }
 .emoji-grid label:has(input:focus-visible) { outline: 2px solid rgb(var(--c-cy)); outline-offset: 2px; }
 .r-emo { font-family: system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+img.av { object-fit: cover; background: var(--panel); border: 1px solid var(--line-strong); }
+/* verified teachers: photo, class announcements, lesson-by-lesson progress */
+.teacher-card .photo-row { align-items: center; gap: 12px; margin: 6px 0 4px; }
+.teacher-card .photo-row label { cursor: pointer; }
+.teacher-card form.row .input { flex: 1 1 220px; }
+.class-list .cl-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.class-list li.has-note { flex-wrap: wrap; }
+.class-list li span.badge { display: inline-block; padding: 1px 8px; font-size: 0.7rem; vertical-align: 1px; }
+.cl-note { flex-basis: 100%; margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(var(--c-cy), 0.08); border: 1px solid var(--line); color: var(--text); font-size: 0.92rem; }
+.class-note textarea { width: 100%; resize: vertical; margin: 4px 0 10px; }
+.lgrid { display: inline-grid; grid-template-columns: repeat(12, 9px); gap: 3px; vertical-align: middle; }
+.lgrid i { width: 9px; height: 9px; border-radius: 2px; background: rgba(var(--c-ln), 0.14); }
+.lgrid i.on { background: var(--ok); }
+.teach-asks { margin-bottom: 18px; }
 .acct-menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; width: 240px; padding: 8px; border-radius: 16px; border: 1px solid var(--line-strong); background: rgba(var(--c-pn), 0.97); box-shadow: 0 24px 50px -16px rgba(var(--c-sh), 0.9), 0 0 0 1px rgba(var(--c-vi), 0.2); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .acct-menu a, .acct-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--soft); font: 600 0.92rem var(--f-body); text-align: left; cursor: pointer; }
 .acct-menu a:hover, .acct-menu button:hover { background: rgba(var(--c-vi), 0.14); color: var(--hi); text-decoration: none; }

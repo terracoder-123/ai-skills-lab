@@ -5,9 +5,10 @@
 import * as A from "./account.js";
 import { signInCard } from "./community-ui.js";
 import { onCloudSave, summary } from "./cloud.js";
-import { progress } from "./store.js";
+import { progress, passed } from "./store.js";
 import { lessons } from "./content.js";
 import { teacherMail } from "./visuals.js";
+import { avatar } from "./community-ui.js";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I to mix up
 export const CODE = /^[A-HJ-NP-Z2-9]{6}$/;
@@ -45,6 +46,22 @@ export async function myTeaching() {
   return (await sdk.getDocs(q)).docs.map((d) => ({ code: d.id, ...d.data() }));
 }
 
+// Lesson by lesson, as 0s and 1s in course order (what verified teachers see)
+export const doneOf = (p) => lessons.map((l) => (passed(p, l.id) ? "1" : "0")).join("");
+
+// A verified teacher's public card, or null
+export async function getTeacher(uid) {
+  const { sdk, db } = await fs();
+  const snap = await sdk.getDoc(sdk.doc(db, "teachers", uid));
+  return snap.exists() ? snap.data() : null;
+}
+
+// A verified teacher's announcement for a class (empty to remove it)
+export async function setNote(code, note) {
+  const { sdk, db } = await fs();
+  await sdk.updateDoc(sdk.doc(db, "classes", code), { note, teacherName: nameOf(A.current()) });
+}
+
 export async function myClasses() {
   const { sdk, db } = await fs();
   return (await sdk.getDocs(sdk.collection(db, "users", A.current().user.uid, "classes"))).docs.map((d) => ({ code: d.id, ...d.data() }));
@@ -57,7 +74,7 @@ export async function joinClass(code) {
   const s = summary(progress.get());
   const ref = sdk.doc(db, "classes", code, "members", uid);
   const there = await sdk.getDoc(ref).then((x) => x.exists()).catch(() => false);
-  if (!there) await sdk.setDoc(ref, { name: nameOf(st), emoji: st.profile?.emoji || "", ...s, joinedAt: sdk.serverTimestamp(), updatedAt: sdk.serverTimestamp() });
+  if (!there) await sdk.setDoc(ref, { name: nameOf(st), emoji: st.profile?.emoji || "", ...s, done: doneOf(progress.get()), joinedAt: sdk.serverTimestamp(), updatedAt: sdk.serverTimestamp() });
   await sdk.setDoc(sdk.doc(db, "users", uid, "classes", code), { name: c.name, teacherName: c.teacherName, joinedAt: sdk.serverTimestamp() });
   return c;
 }
@@ -95,7 +112,7 @@ onCloudSave(async (s, uid) => {
     const name = nameOf(A.current()), emoji = A.current().profile?.emoji || "";
     for (const code of joined) {
       try {
-        await sdk.updateDoc(sdk.doc(db, "classes", code, "members", uid), { name, emoji, ...s, updatedAt: sdk.serverTimestamp() });
+        await sdk.updateDoc(sdk.doc(db, "classes", code, "members", uid), { name, emoji, ...s, done: doneOf(progress.get()), updatedAt: sdk.serverTimestamp() });
       } catch (e) {
         if (e?.code === "not-found" || e?.code === "permission-denied") {
           await sdk.deleteDoc(sdk.doc(db, "users", uid, "classes", code)).catch(() => {});
@@ -106,6 +123,20 @@ onCloudSave(async (s, uid) => {
   } catch (e) { console.warn("Class update skipped:", e?.code || e); }
 });
 const forget = () => { joined = null; };
+
+// A spreadsheet of the class: one row per student, one column per lesson. Cells that could be read as a
+// formula by a spreadsheet program are made plain text.
+const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function downloadCsv(name, people) {
+  const head = ["Student", "Lessons passed", "XP", "Last active", ...lessons.map((l, i) => `${i + 1}. ${l.title}`)];
+  const rows = people.map((p) => [p.name, p.passed || 0, p.xp || 0, p.updatedAt ? new Date(ms(p.updatedAt)).toISOString().slice(0, 10) : "", ...lessons.map((l, i) => ((p.done || "")[i] === "1" ? "Passed" : ""))]);
+  const csv = "\ufeff" + [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `${name.replace(/[^\w -]+/g, "").trim() || "class"} progress.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 
 // ---------- screens ----------
 const ago = (ui, t) => {
@@ -134,6 +165,11 @@ export async function classPage(ui, preset = "") {
   try { [mine, teaching] = await Promise.all([myClasses(), myTeaching()]); } catch (e) {
     return void ui.view(`${ui.head(title, fail(e), "", "Classroom")}`, title);
   }
+  // each class's teacher card and announcement (a verified teacher shows their photo and a badge)
+  const extra = await Promise.all(mine.map(async (c) => {
+    const cls = await getClass(c.code).catch(() => null);
+    return { cls, t: cls ? await getTeacher(cls.teacherUid).catch(() => null) : null };
+  }));
   const code = cleanCode(preset);
   ui.view(`${ui.head(title, "Join your teacher's class, or start one for your students.", "", "Classroom")}
     <div class="class-grid">
@@ -147,7 +183,10 @@ export async function classPage(ui, preset = "") {
         </form>
         <p class="auth-msg" id="join-msg" role="alert" hidden></p>
         <p class="small muted">${PRIVACY} No code yet? <a href="${teacherMail()}">Tell your teacher about AI Skills Lab</a>.</p>
-        ${mine.length ? `<h3>Your classes</h3><ul class="class-list">${mine.map((c) => `<li><span><b>${ui.esc(c.name)}</b><small>${ui.esc(c.teacherName || "Teacher")} · ${ui.esc(c.code)}</small></span><button class="btn small" type="button" data-leave="${ui.esc(c.code)}">Leave</button></li>`).join("")}</ul>` : ""}
+        ${mine.length ? `<h3>Your classes</h3><ul class="class-list">${mine.map((c, i) => {
+          const { cls, t } = extra[i], teacher = cls?.teacherName || c.teacherName || "Teacher";
+          return `<li class="${cls?.note ? "has-note" : ""}"><span class="cl-who">${avatar(ui, teacher, t?.emoji, "sm", t?.photo)}<span><b>${ui.esc(cls?.name || c.name)}</b><small>${ui.esc(teacher)}${t ? ` <span class="badge ok">Verified teacher</span>` : ""} · ${ui.esc(c.code)}</small></span></span><button class="btn small" type="button" data-leave="${ui.esc(c.code)}">Leave</button>${cls?.note ? `<p class="cl-note"><b>From your teacher:</b> ${ui.esc(cls.note)}</p>` : ""}</li>`;
+        }).join("")}</ul>` : ""}
       </section>
       <section class="card class-card">
         <h2>${ui.icon("student", 22)} For teachers</h2>
@@ -209,17 +248,26 @@ export async function teacherPage(ui, code) {
   people.sort((a, b) => (b.passed || 0) - (a.passed || 0) || String(a.name || "").localeCompare(String(b.name || "")));
   const total = lessons.length, avg = people.length ? Math.round(people.reduce((n, p) => n + (p.passed || 0), 0) / people.length) : 0;
   const link = `${location.origin}${location.pathname}#/class/join/${code}`;
+  const pro = A.isTeacher(); // verified teachers: lesson-by-lesson progress, a spreadsheet and announcements
+  const lessonStrip = (d = "") => `<span class="lgrid" role="img" aria-label="${ui.esc(lessons.filter((l, i) => d[i] === "1").map((l) => l.title).join(", ") || "No lessons passed yet")}">${lessons.map((l, i) => `<i class="${d[i] === "1" ? "on" : ""}" title="${ui.esc(`${i + 1}. ${l.title}`)}"></i>`).join("")}</span>`;
   ui.view(`${ui.head(cls.name, `${people.length} student${people.length === 1 ? "" : "s"}${people.length ? ` · on average ${avg} of ${total} lessons passed` : ""}`, "", "Classroom")}
     <section class="card class-share">
       <div><p class="small muted">Class code</p><p class="class-code">${ui.esc(code)}</p></div>
       <div class="class-how"><p>Students sign in (Google or email), open <b>Classes</b> from their account menu and type the code. Or send them this link:</p>
         <div class="row"><input class="input" id="jlink" readonly value="${ui.esc(link)}" aria-label="Join link"><button class="btn small" type="button" id="copy">Copy link</button></div></div>
     </section>
+    ${pro ? `<section class="card class-note">
+      <h2>Announcement</h2>
+      <p class="small muted">Your students see this in their Classes page. Keep it short, and don't include personal details.</p>
+      <textarea class="input" id="note" maxlength="280" rows="2" placeholder="e.g. Finish lesson 4 before Friday's class.">${ui.esc(cls.note || "")}</textarea>
+      <div class="row"><button class="btn small primary" type="button" id="note-save">Save announcement</button>${cls.note ? `<button class="btn small ghost" type="button" id="note-clear">Remove it</button>` : ""}<button class="btn small" type="button" id="csv"${people.length ? "" : " disabled"}>${ui.icon("download", 16)} Download progress (CSV)</button></div>
+    </section>` : `<aside class="callout"><strong>Teacher tools</strong><p>Verified teachers also see each student's progress lesson by lesson, can download it as a spreadsheet, and can post announcements for the class. <a href="#/account">Ask to be verified on Your account.</a></p></aside>`}
     ${people.length ? `<div class="table-wrap"><table class="roster">
-      <thead><tr><th scope="col">Student</th><th scope="col">Lessons passed</th><th scope="col">XP</th><th scope="col">Last active</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+      <thead><tr><th scope="col">Student</th><th scope="col">Lessons passed</th>${pro ? `<th scope="col">Lesson by lesson</th>` : ""}<th scope="col">XP</th><th scope="col">Last active</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
       <tbody>${people.map((p) => `<tr>
         <th scope="row">${p.emoji ? `<span class="r-emo" aria-hidden="true">${ui.esc(p.emoji)}</span> ` : ""}${ui.esc(p.name)}</th>
         <td><span class="rbar"><i style="width:${Math.round(((p.passed || 0) / total) * 100)}%"></i></span> ${p.passed || 0} / ${total}</td>
+        ${pro ? `<td>${lessonStrip(p.done)}</td>` : ""}
         <td>${(p.xp || 0).toLocaleString("en-AU")}</td>
         <td>${ago(ui, ms(p.updatedAt))}</td>
         <td><button class="btn small ghost" type="button" data-remove="${ui.esc(p.uid)}" data-name="${ui.esc(p.name)}">Remove</button></td>
@@ -228,6 +276,19 @@ export async function teacherPage(ui, code) {
     <p class="small muted">Students see this: "${PRIVACY}"</p>`, cls.name);
   ui.$("#copy").onclick = async () => { try { await navigator.clipboard.writeText(link); ui.notify("Link copied", "Send it to your students."); } catch { ui.$("#jlink").select(); } };
   ui.$("#refresh").onclick = () => teacherPage(ui, code);
+  if (pro) {
+    const save = async (note) => {
+      try { await setNote(code, note); ui.notify(note ? "Announcement saved" : "Announcement removed", note ? "Your students will see it in Classes." : ""); teacherPage(ui, code); }
+      catch (e) { ui.notify("Couldn't save it", fail(e), "alert", "info"); }
+    };
+    ui.$("#note-save").onclick = () => {
+      const note = ui.$("#note").value.trim().replace(/\s+/g, " ");
+      if (ui.findSensitive(note).length) return ui.notify("Please remove personal details", "Announcements are seen by the whole class.", "alert", "info");
+      save(note);
+    };
+    ui.$("#note-clear")?.addEventListener("click", () => save(""));
+    ui.$("#csv").onclick = () => downloadCsv(cls.name, people);
+  }
   ui.$("#del").onclick = async () => {
     if (!confirm(`Delete "${cls.name}"? Students will be removed from it. Their own progress stays with them.`)) return;
     try { await deleteClass(code); ui.notify("Class deleted", cls.name); location.hash = "#/class"; } catch (e) { ui.notify("Couldn't delete", fail(e), "alert", "info"); }

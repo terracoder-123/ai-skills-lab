@@ -157,7 +157,16 @@ export async function listUsers() {
   return snap.docs.map((d) => ({ uid: d.id, ...d.data(), createdAt: ms(d.data().createdAt) })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
-export async function setRole(uid, role) {
+// Change someone's role. Taking teacher status away also removes their photo and public teacher card.
+export async function setRole(uid, role, extra = {}) {
   const { sdk, db } = await firebase();
-  await sdk.updateDoc(sdk.doc(db, "users", uid), { role });
+  const change = { role, ...extra };
+  if (role === "user") change.photo = "";
+  await sdk.updateDoc(sdk.doc(db, "users", uid), change);
+  if (role === "user") await sdk.deleteDoc(sdk.doc(db, "teachers", uid)).catch(() => {});
+}
+// Turn down a teacher request (the school name is cleared, so it leaves the list)
+export async function declineTeacher(uid) {
+  const { sdk, db } = await firebase();
+  await sdk.updateDoc(sdk.doc(db, "users", uid), { school: "" });
 }

@@ -14,6 +14,7 @@ import { indexHtml, worksheetHtml, slidesFor } from "./teach.js";
 import * as account from "./account.js";
 import { cachedKai, fetchKai, online } from "./community.js";
 import * as CU from "./community-ui.js";
+import { safeBack } from "./profile.js";
 import * as CL from "./classroom.js";
 import { issueCertificate, getCertificate, certificatePng } from "./certificate.js";
 import { count } from "./stats.js";
@@ -1512,12 +1513,12 @@ function renderAccount(st) {
   el.hidden = !account.enabled() || !st.ready;
   if (el.hidden) return;
   if (!st.user) return void (el.innerHTML = `<a class="btn small acct-in" href="#/signin">${icon("user", 16)}<span>Sign in</span></a>`);
-  const name = st.profile?.name || "Learner", emoji = st.profile?.emoji || "";
+  const name = st.profile?.name || "Learner", emoji = st.profile?.emoji || "", photo = account.isTeacher() ? st.profile?.photo : "";
   const role = account.role();
   el.innerHTML = `
-    <button class="acct-me" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your account: ${esc(name)}">${CU.avatar(UI, name, emoji)}</button>
+    <button class="acct-me" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your account: ${esc(name)}">${CU.avatar(UI, name, emoji, "", photo)}</button>
     <div class="acct-menu" hidden>
-      <div class="acct-who">${CU.avatar(UI, name, emoji)}<div><b>${esc(name)}</b><span>${role === "super" ? "Super admin" : role === "admin" ? "Admin" : account.needsConfirm() ? "Email not confirmed" : "Signed in"}</span></div></div>
+      <div class="acct-who">${CU.avatar(UI, name, emoji, "", photo)}<div><b>${esc(name)}</b><span>${role === "super" ? "Super admin" : role === "admin" ? "Admin" : role === "teacher" ? "Verified teacher" : account.needsConfirm() ? "Email not confirmed" : "Signed in"}</span></div></div>
       <a href="#/write">${icon("pencil", 16)} Write a post</a>
       <a href="#/my-posts">${icon("doc", 16)} My posts</a>
       <a href="#/class">${icon("users", 16)} Classes</a>
@@ -1599,7 +1600,8 @@ function render() {
   const h = location.hash;
   const hit = routes.find(([re]) => re.test(h));
   const mine = ++navId;
-  pageUI = { ...UI, view: (...a) => { if (mine === navId) view(...a); } };
+  // once you have moved on, a slow page neither draws nor finds anything (its setup code then does nothing)
+  pageUI = { ...UI, view: (...a) => { if (mine === navId) view(...a); }, $: (s) => (mine === navId ? $(s) : document.createElement("div")) };
   hit ? hit[1](...h.match(hit[0]).slice(1)) : notFound();
   const seg = (h.match(/^#\/([a-z-]+)/) || [])[1] || "home";
   count(`view:${hit ? seg : "not-found"}`);
@@ -1684,7 +1686,7 @@ if (typeof document !== "undefined") {
     if (st.ready && st.user && location.hash === "#/signin") {
       let back = "#/";
       try { back = sessionStorage.getItem("asl-back") || "#/"; sessionStorage.removeItem("asl-back"); } catch {}
-      location.replace(location.pathname + location.search + (back === "#/signin" ? "#/" : back));
+      location.replace(location.pathname + location.search + safeBack(back));
     }
   });
   CU.initAuthForms(UI);

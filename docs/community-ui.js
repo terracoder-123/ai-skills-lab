@@ -5,16 +5,19 @@ import * as C from "./community.js";
 import { readStats, count } from "./stats.js";
 import { deleteEverything } from "./cloud.js";
 import { lessons } from "./content.js";
-import { avatarPicker, usernameField, checkUsername } from "./profile.js";
+import { avatarPicker, usernameField, checkUsername, passwordProblem, safeBack, photoFromFile, isPhoto } from "./profile.js";
 
 const STATUS = { pending: ["Waiting for review", "wait"], published: ["Published", "ok"], rejected: ["Not approved", "no"] };
 const badge = (s) => `<span class="badge st-${(STATUS[s] || STATUS.pending)[1]}">${(STATUS[s] || STATUS.pending)[0]}</span>`;
 const when = (ui, t) => (t ? ui.fmtDate(new Date(t)) : "just now");
 const excerpt = (body) => body.replace(/^## /gm, "").replace(/\*\*/g, "").replace(/^- /gm, "").replace(/\s+/g, " ").trim().slice(0, 140);
-// A person's picture: the emoji they chose, or the first letter of their name (we never show real photos)
-export const avatar = (ui, name, emoji, cls = "") => emoji
-  ? `<span class="av emo ${cls}" aria-hidden="true">${ui.esc(emoji)}</span>`
-  : `<span class="av ${cls}" aria-hidden="true">${ui.esc(((name || "?").trim()[0] || "?").toUpperCase())}</span>`;
+// A person's picture: a verified teacher's own photo, else the emoji they chose, else the first letter of
+// their name (nobody's Google photo is ever shown)
+export const avatar = (ui, name, emoji, cls = "", photo = "") => isPhoto(photo)
+  ? `<img class="av ${cls}" src="${photo}" alt="" width="36" height="36">`
+  : emoji
+    ? `<span class="av emo ${cls}" aria-hidden="true">${ui.esc(emoji)}</span>`
+    : `<span class="av ${cls}" aria-hidden="true">${ui.esc(((name || "?").trim()[0] || "?").toUpperCase())}</span>`;
 const failed = (e) => (e?.code === "permission-denied" ? "You don't have permission to do that." : e?.code === "unavailable" || !navigator.onLine ? "You seem to be offline. Try again when you're connected." : "Something went wrong. Please try again.");
 const loading = (ui, title) => ui.view(`${ui.head(title, "Loading...", "", "Community")}<p class="muted">One moment...</p>`, title);
 
@@ -95,7 +98,8 @@ async function submitAuth(ui, form) {
   if (kind === "signup") {
     const bad = checkUsername(username);
     if (bad) return say(bad);
-    if (password.length < 8) return say("Use at least 8 characters for your password.");
+    const weak = passwordProblem(password, { email, username });
+    if (weak) return say(weak);
     if (!f.get("age")) return say("Please tick the box to confirm you're 13 or older, or have a parent's or guardian's permission.");
   }
   btn.disabled = true;
@@ -179,7 +183,7 @@ export function welcomePage(ui) {
     ui.notify("All set", `Welcome, ${username}!`);
     let back = "#/";
     try { back = sessionStorage.getItem("asl-back") || "#/"; sessionStorage.removeItem("asl-back"); } catch {}
-    location.replace(location.pathname + location.search + (/^#\/(welcome|signin)/.test(back) ? "#/" : back));
+    location.replace(location.pathname + location.search + safeBack(back));
   });
 }
 
@@ -191,7 +195,7 @@ export function accountPage(ui) {
   const u = st.user, google = u.providerData.some((p) => p.providerId === "google.com");
   ui.view(`${ui.head(title, "What's saved in your account, and how to delete it.", "", "Community")}
     <section class="card signin-card">
-      ${avatar(ui, st.profile?.name, st.profile?.emoji, "big")}
+      ${avatar(ui, st.profile?.name, st.profile?.emoji, "big", A.isTeacher() ? st.profile?.photo : "")}
       <div class="auth">
         <h2>${ui.esc(st.profile?.name || "Learner")}</h2>
         <p class="small muted">${ui.esc(u.email || "")} · ${google ? "Signs in with Google" : "Signs in with email and password"}${A.needsConfirm() ? " · email not confirmed yet" : ""}</p>
@@ -202,6 +206,7 @@ export function accountPage(ui) {
       <h2>Your username and picture</h2>
       ${profileForm(ui, st, "Save changes")}
     </section>
+    ${teacherSection(ui, st)}
     <section class="card danger-zone">
       <h2>Delete my account</h2>
       <p>This deletes your account and everything saved in it: your progress, classes (as a student you leave them; as a teacher they're deleted for everyone), your certificate link and your blog posts. It can't be undone.</p>
@@ -211,6 +216,7 @@ export function accountPage(ui) {
       <p class="auth-msg" id="del-msg" role="alert" hidden></p>`}
     </section>`, title);
   wireProfileForm(ui, (username) => { ui.notify("Saved", `You're now ${username}.`); accountPage(ui); });
+  wireTeacherSection(ui);
   const box = ui.$("#confirm-del");
   if (!box) return;
   const btn = ui.$("#do-del"), msg = ui.$("#del-msg");
@@ -231,6 +237,57 @@ export function accountPage(ui) {
       say(e?.code === "auth/requires-recent-login" ? "For your safety, please sign out and sign in again, then try once more." : failed(e));
     }
   };
+}
+
+// Verified teachers: ask for it (an admin checks the school), then add a photo for your students to see
+function teacherSection(ui, st) {
+  const school = st.profile?.school || "";
+  if (A.isTeacher()) return `<section class="card teacher-card" id="teacher">
+      <h2>${A.role() === "teacher" ? "You're a verified teacher" : "Your photo"}</h2>
+      <p>Add a photo of yourself to use instead of an emoji. Your students see it in Classes, next to your name. Students use emoji pictures only.</p>
+      <div class="row photo-row">${avatar(ui, st.profile?.name, st.profile?.emoji, "big", st.profile?.photo)}
+        <label class="btn small"><input type="file" id="photo-in" accept="image/jpeg,image/png,image/webp" hidden> Choose a photo</label>
+        ${isPhoto(st.profile?.photo) ? `<button class="btn small ghost" type="button" id="photo-del">Remove photo</button>` : ""}</div>
+      <p class="auth-msg" id="photo-msg" role="alert" hidden></p>
+      ${A.role() === "teacher" ? `<p class="small muted">Verified teachers also see each student's progress lesson by lesson, can download it as a spreadsheet, and can post announcements for their classes.</p>` : ""}
+    </section>`;
+  if (school) return `<section class="card teacher-card" id="teacher">
+      <h2>Teacher account: waiting for a check</h2>
+      <p>Thanks! We'll check <b>${ui.esc(school)}</b> and verify your account soon. You can use classes as normal in the meantime.</p>
+      <button class="btn small ghost" type="button" id="teach-cancel">Withdraw my request</button>
+    </section>`;
+  return `<section class="card teacher-card" id="teacher">
+      <h2>Are you a teacher?</h2>
+      <p>Verified teachers can add a photo, see each student's progress lesson by lesson, download it as a spreadsheet, and post announcements for their classes. Tell us your school and we'll check it.</p>
+      <form class="row" id="teach-ask" novalidate>
+        <label class="sr" for="school">Your school</label>
+        <input class="input" id="school" maxlength="100" placeholder="Your school's name" autocomplete="organization">
+        <button class="btn primary" type="submit">Ask to be verified</button>
+      </form>
+      <p class="auth-msg" id="teach-msg" role="alert" hidden></p>
+    </section>`;
+}
+function wireTeacherSection(ui) {
+  const say = (id, t) => { const m = ui.$(id); if (m) { m.textContent = t; m.hidden = false; } };
+  const ask = ui.$("#teach-ask");
+  if (ask) ask.onsubmit = async (e) => {
+    e.preventDefault();
+    const school = ui.$("#school").value.trim().replace(/\s+/g, " ");
+    if (school.length < 3) return say("#teach-msg", "Enter your school's name.");
+    if (ui.findSensitive(school).length) return say("#teach-msg", "Just the school's name, please, without contact details.");
+    try { await A.requestTeacher(school); ui.notify("Request sent", "We'll check it soon."); accountPage(ui); } catch (err) { say("#teach-msg", failed(err)); }
+  };
+  const cancel = ui.$("#teach-cancel");
+  if (cancel) cancel.onclick = async () => { try { await A.requestTeacher(""); accountPage(ui); } catch (err) { ui.notify("That didn't work", failed(err), "alert", "info"); } };
+  const pick = ui.$("#photo-in");
+  if (pick) pick.onchange = async () => {
+    const file = pick.files?.[0];
+    if (!file) return;
+    try { await A.savePhoto(await photoFromFile(file)); ui.notify("Photo saved", "Your students will see it in Classes."); accountPage(ui); }
+    catch (err) { console.warn(err); say("#photo-msg", err?.code ? failed(err) : err.message); }
+  };
+  const del = ui.$("#photo-del");
+  if (del) del.onclick = async () => { try { await A.savePhoto(""); accountPage(ui); } catch (err) { say("#photo-msg", failed(err)); } };
 }
 
 // Email accounts confirm their address before they can post (the database rules check it too)
@@ -410,7 +467,7 @@ export async function communityPostPage(ui, id) {
 }
 
 // ---------- admin panel ----------
-const TABS = [["review", "Review"], ["posts", "Posts"], ["new", "New post"], ["kai", "Control Kai"], ["stats", "Visitors"], ["users", "Users", true]];
+const TABS = [["review", "Review"], ["posts", "Posts"], ["new", "New post"], ["kai", "Control Kai"], ["stats", "Visitors"], ["users", "Users"]];
 
 export async function adminPage(ui, tab = "review", arg) {
   const st = gate(ui, "Admin panel", "For admins only.", "Sign in with your admin account to open the admin panel.");
@@ -422,7 +479,6 @@ export async function adminPage(ui, tab = "review", arg) {
     if (A.role() !== before) return; // the page redraws itself for the new role
     if (!A.isAdmin()) return void ui.view(`${ui.head("Admin panel", "Your account doesn't have admin access. Ask the super admin if you need it.", "", "Admin")}`, "Admin panel");
   }
-  if (tab === "users" && !A.isSuper()) tab = "review";
   const sup = A.isSuper();
   const nav = `<nav class="subnav admin-tabs" aria-label="Admin">${TABS.filter(([, , s]) => !s || sup).map(([k, t]) => `<a href="#/admin/${k}"${k === tab || (tab === "edit" && k === "posts") ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
   const page = (inner, lead) => ui.view(`${nav}${ui.head("Admin panel", lead, "", sup ? "Super admin" : "Admin")}${inner}`, "Admin panel");
@@ -595,18 +651,34 @@ async function users(ui, page) {
   let list;
   try { list = await C.listUsers(); } catch (e) { return void page(`<p class="warn">${failed(e)}</p>`, "People."); }
   if (location.hash !== "#/admin/users") return;
-  const me = A.current().user.uid;
-  const ROLE = { user: "User", admin: "Admin", super: "Super admin" };
-  page(`<div class="table-wrap"><table class="sync-table users-table">
+  const me = A.current().user.uid, sup = A.isSuper();
+  const ROLE = { user: "User", teacher: "Verified teacher", admin: "Admin", super: "Super admin" };
+  const asks = list.filter((u) => u.role === "user" && u.school);
+  // which roles can I give this person? (admins verify teachers; only the super admin makes admins)
+  const options = (u) => (sup ? ["user", "teacher", "admin"] : ["user", "teacher"]);
+  const editable = (u) => u.uid !== me && u.role !== "super" && (sup || ["user", "teacher"].includes(u.role || "user"));
+  page(`${asks.length ? `<section class="card teach-asks"><h2>Teacher requests</h2><ul class="class-list">${asks.map((u) => `<li><span>${avatar(ui, u.name, u.emoji, "sm")} <b>${ui.esc(u.name || "Learner")}</b><small>${ui.esc(u.school)}</small></span><span class="row"><button class="btn small primary" type="button" data-verify="${ui.esc(u.uid)}">Verify</button><button class="btn small ghost" type="button" data-decline="${ui.esc(u.uid)}">Decline</button></span></li>`).join("")}</ul><p class="small muted">Check the school is real before you verify. Verified teachers can add a photo and see their students' lesson-by-lesson progress.</p></section>` : ""}
+  <div class="table-wrap"><table class="sync-table users-table">
     <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Joined</th></tr></thead>
     <tbody>${list.map((u) => `<tr>
-      <td class="u-name">${avatar(ui, u.name, u.emoji, "sm")}<span>${ui.esc(u.name || "Learner")}${u.uid === me ? " (you)" : ""}</span></td>
-      <td>${u.role === "super" || u.uid === me ? `<span class="badge${u.role === "super" ? " ok" : ""}">${ROLE[u.role] || "User"}</span>`
-        : `<select class="input role-pick" data-uid="${u.uid}" aria-label="Role for ${ui.esc(u.name || "Learner")}"><option value="user"${u.role !== "admin" ? " selected" : ""}>User</option><option value="admin"${u.role === "admin" ? " selected" : ""}>Admin</option></select>`}</td>
+      <td class="u-name">${avatar(ui, u.name, u.emoji, "sm", u.role === "teacher" ? u.photo : "")}<span>${ui.esc(u.name || "Learner")}${u.uid === me ? " (you)" : ""}${u.school ? `<small class="muted"> · ${ui.esc(u.school)}</small>` : ""}</span></td>
+      <td>${!editable(u) ? `<span class="badge${u.role === "super" ? " ok" : ""}">${ROLE[u.role] || "User"}</span>`
+        : `<select class="input role-pick" data-uid="${ui.esc(u.uid)}" aria-label="Role for ${ui.esc(u.name || "Learner")}">${options(u).map((r) => `<option value="${r}"${(u.role || "user") === r ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select>`}</td>
       <td class="small muted">${u.createdAt ? when(ui, u.createdAt) : ""}</td></tr>`).join("")}</tbody>
-  </table></div>`, `${list.length} ${list.length === 1 ? "person has" : "people have"} signed in. Admins can review posts and control Kai. Only you, the super admin, can change roles.`);
+  </table></div>`, `${list.length} ${list.length === 1 ? "person has" : "people have"} signed in. Admins review posts, control Kai and verify teachers. ${sup ? "Only you, the super admin, can make admins." : "Only the super admin can make admins."}`);
+  const done = { admin: "They can now review posts, control Kai and verify teachers.", teacher: "They're now a verified teacher.", user: "They're a regular user again." };
   document.querySelectorAll(".role-pick").forEach((s) => (s.onchange = async () => {
-    try { await C.setRole(s.dataset.uid, s.value); ui.notify("Role updated", s.value === "admin" ? "They can now review posts and control Kai." : "They're a regular user again."); }
+    try { await C.setRole(s.dataset.uid, s.value); ui.notify("Role updated", done[s.value]); }
     catch (e) { ui.notify("That didn't work", failed(e), "alert", "info"); users(ui, page); }
+  }));
+  document.querySelectorAll("[data-verify]").forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try { await C.setRole(b.dataset.verify, "teacher"); ui.notify("Teacher verified", done.teacher); users(ui, page); }
+    catch (e) { b.disabled = false; ui.notify("That didn't work", failed(e), "alert", "info"); }
+  }));
+  document.querySelectorAll("[data-decline]").forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try { await C.declineTeacher(b.dataset.decline); ui.notify("Request declined", "It's been removed from the list."); users(ui, page); }
+    catch (e) { b.disabled = false; ui.notify("That didn't work", failed(e), "alert", "info"); }
   }));
 }

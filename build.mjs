@@ -293,7 +293,8 @@ urls.push(page({
         <li><strong>Your username and emoji picture.</strong> We don't keep your real name or photo, even if you sign in with Google.</li>
         <li><strong>Your email address</strong>, to sign you in and send account emails, like confirming your address or resetting your password. We don't send newsletters or marketing.</li>
         <li><strong>Your progress</strong>, so it follows you between devices.</li>
-        <li><strong>Classes</strong> you join or teach. A teacher sees each student's username and picture, how many lessons they've passed, their XP and when they were last active. Nothing else.</li>
+        <li><strong>Classes</strong> you join or teach. A teacher sees each student's username and picture, which lessons they've passed, their XP and when they were last active. Nothing else.</li>
+        <li><strong>For verified teachers</strong>: the school name you give us when you ask to be verified, any announcements you post for your classes, and the photo you choose to add. Your username, picture and school are shown to the students in your classes.</li>
         <li><strong>Your certificate</strong>, if you make a share link: your name, the lessons passed and the date. Anyone with the link can see it.</li>
         <li><strong>Blog posts</strong> you write. An admin reads each post and, if it's approved, it appears on the blog with your name.</li></ul></section>
       <section><h2>Who can see what</h2><ul>
@@ -352,7 +353,8 @@ const SCHOOL_FAQ = [
   ["Is it really free?", "Yes. Every lesson, quiz, game, worksheet and slide deck is free, with no ads."],
   ["Do students need accounts?", "Not for the lessons. Accounts are only needed for classroom mode, and students can sign in with Google or an email address. Under-13s need a parent's or guardian's permission to make one. You can also teach from the front of the room with the slides, with no student accounts at all."],
   ["What devices does it work on?", "Any modern browser on laptops, Chromebooks, iPads and phones. It can be installed like an app, and works offline once installed."],
-  ["What can teachers see?", "In classroom mode, each student's username and picture, how many lessons they've passed, their XP and when they were last active. Nothing else."],
+  ["What can teachers see?", "In classroom mode, each student's username and picture, how many lessons they've passed, their XP and when they were last active. Verified teachers also see which lessons each student has passed, and can download it as a spreadsheet. Nothing else."],
+  ["What does a verified teacher account add?", "Ask from Your account and tell us your school. Once we've checked it, you can add a photo of yourself (students only use emoji pictures), see each student's progress lesson by lesson, download it, and post short announcements for your classes."],
   ["Where is data stored?", "On Google Firebase, which may store data outside Australia. There are no ads, no tracking cookies, and students and teachers can delete their account and everything in it at any time."],
   ["Who made it?", `AI Skills Lab was designed and built by ${AUTHOR}. Email ${CONTACT} with any questions.`],
 ];
@@ -519,5 +521,45 @@ const sw = readFileSync(new URL("sw.js", DOCS), "utf8")
   .replace(/^const VERSION = .*\/\/ build:version$/m, `const VERSION = "${version}"; // build:version`)
   .replace(/^const PRECACHE = .*\/\/ build:precache$/m, `const PRECACHE = ${JSON.stringify(["./", ...SHELL])}; // build:precache`);
 writeFileSync(new URL("sw.js", DOCS), sw);
+
+// Security headers for Firebase Hosting (firebase.json). The Content-Security-Policy only lets the
+// browser run the site's own scripts (plus the few inline ones, by their SHA-256 fingerprint, found in
+// the built pages) and Google's sign-in code; data only goes to the site and Google's Firebase services.
+// Pictures can be data: or blob: (teacher photos, the certificate picture). Nothing can frame the site.
+export const INLINE_HASHES = [...new Set(walk(DOCS).filter((p) => p.endsWith(".html")).flatMap((p) =>
+  [...readFileSync(new URL(p, DOCS), "utf8").matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`)))].sort();
+export const CSP = [
+  "default-src 'self'",
+  `script-src 'self' ${INLINE_HASHES.join(" ")} https://apis.google.com https://www.gstatic.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self' https://*.googleapis.com https://apis.google.com",
+  "frame-src https://ai-skills-lab-ar26.firebaseapp.com https://accounts.google.com",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+  "upgrade-insecure-requests",
+].join("; ");
+const SECURITY = [
+  { key: "Content-Security-Policy", value: CSP },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }, // the Google sign-in pop-up needs to talk back
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+];
+const FIREBASE_JSON = new URL("firebase.json", import.meta.url);
+const fbConf = JSON.parse(readFileSync(FIREBASE_JSON, "utf8"));
+fbConf.hosting.headers = [
+  { source: "**", headers: [{ key: "Cache-Control", value: "no-cache" }, ...SECURITY] },
+  { source: "**/*.ics", headers: [{ key: "Content-Type", value: "text/calendar; charset=utf-8" }] },
+];
+writeFileSync(FIREBASE_JSON, JSON.stringify(fbConf, null, 2) + "\n");
 
 console.log(`built ${urls.length - 1} pages + sitemap.xml (${urls.length} URLs) + robots.txt + llms.txt, and sw.js (${SHELL.length + 1} files saved for offline, version ${version})`);
