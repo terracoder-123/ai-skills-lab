@@ -275,6 +275,26 @@ for (const [f, tab] of [["parents", "Parents"], ["schools", "Teachers"], [`lesso
 assert.ok(!/teacher/i.test(parents.title + parents.lead) && !parents.body.includes("Classroom activities"), "the parents guide is for parents");
 assert.ok(ACTIVITIES.length >= 5 && ACTIVITIES.every(([t]) => indexHtml(String).includes(`<b>${t}</b>`)), "the teacher pack lists the classroom activities");
 
+// Quiz standards: four different options, one answer, an explanation; the right answer spread evenly over A to D,
+// never given away by being much longer, and no "all/none of the above"
+{
+  const qs = lessons.flatMap((l) => l.quiz.map((q) => ({ ...q, id: l.id })));
+  const pos = [0, 0, 0, 0];
+  let longest = 0;
+  for (const q of qs) {
+    assert.ok(q.options.length === 4 && new Set(q.options).size === 4, `${q.id}: needs 4 different options`);
+    assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4 && q.why.length > 20, `${q.id}: answer or explanation missing`);
+    assert.ok(!q.options.some((o) => /\b(all|none) of the above\b/i.test(o)), `${q.id}: no "all/none of the above"`);
+    const others = Math.max(...q.options.filter((_, k) => k !== q.answer).map((o) => o.length));
+    assert.ok(q.options[q.answer].length - others < 10, `${q.id}: the right answer gives itself away by being much longer: ${q.q}`);
+    if (q.options[q.answer].length > others) longest++;
+    pos[q.answer]++;
+  }
+  pos.forEach((n, k) => assert.ok(n >= qs.length * 0.2 && n <= qs.length * 0.3, `answer ${"ABCD"[k]} is right in ${n} of ${qs.length} questions: spread them evenly`));
+  assert.ok(longest <= qs.length * 0.35, `the right answer is the longest option in ${longest} of ${qs.length} questions`);
+  for (const l of lessons) assert.ok(new Set(l.quiz.map((q) => q.answer)).size > 1, `${l.id}: all answers are the same letter`);
+}
+
 // Curriculum: real v9.0 Digital Technologies codes, each used by a lesson, printed on worksheets and listed for schools
 const bandOf = { 4: "Years 3 and 4", 6: "Years 5 and 6", 8: "Years 7 and 8", 10: "Years 9 and 10" };
 for (const [code, [band]] of Object.entries(CURRICULUM)) {
