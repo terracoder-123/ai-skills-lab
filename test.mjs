@@ -313,16 +313,37 @@ for (const [id, codes] of Object.entries(LESSON_CODES)) {
   }
 }
 
-// Usernames and emoji pictures: sensible names pass, contact details and rude or reserved names don't,
-// every emoji is a single real emoji with a name for screen readers, and the picker escapes nothing odd
+// Usernames and profile pictures: sensible names pass, contact details and rude or reserved names don't,
+// every picture is an initial on a colour or a plain drawing, with a short id and a name for screen
+// readers, new accounts start on the grey initial, and people who chose an emoji before keep a match
 {
-  const { checkUsername, AVATARS, isAvatar, avatarPicker, usernameKey } = await import("./docs/profile.js");
+  const { checkUsername, AVATARS, INITIALS, DEFAULT_PICTURE, isAvatar, avatarPicker, avatarArt, avatarId, initialOf, usernameKey } = await import("./docs/profile.js");
   for (const ok of ["Sam_K", "koala42", "Blue_Fox", "Sussex_Kid", "abc"]) assert.equal(checkUsername(ok), "", `${ok} should be allowed`);
   for (const bad of ["ab", "a".repeat(21), "Sam K", "sam@mail", "kid0412345678", "admin", "Kai", "f" + "uck_off"]) assert.ok(checkUsername(bad), `${bad} should be refused`);
   assert.equal(usernameKey("  Sam_K "), "sam_k");
-  assert.equal(new Set(AVATARS.map(([e]) => e)).size, AVATARS.length, "each emoji once");
-  for (const [e, label] of AVATARS) assert.ok(/^\p{Extended_Pictographic}$/u.test(e) && label.length > 1 && isAvatar(e), `avatar ${label}`);
-  assert.ok(!isAvatar("<b>") && avatarPicker(esc).includes('type="radio"') && avatarPicker(esc, AVATARS[3][0]).includes(`value="${AVATARS[3][0]}" checked`), "the picker works");
+  const all = [...INITIALS, ...AVATARS];
+  assert.equal(new Set(all.map(([id]) => id)).size, all.length, "each picture once");
+  for (const [id, label, top, bottom, art] of all) {
+    // ids fit the database rule (text of at most 16 characters); drawings are shapes only, nothing that runs
+    assert.ok(/^(initial-)?[a-z]{2,16}$/.test(id) && id.length <= 16 && label.length > 1 && isAvatar(id) && /^#[0-9a-f]{6}$/.test(top) && /^#[0-9a-f]{6}$/.test(bottom), `picture ${id}`);
+    if (id.startsWith("initial-")) assert.equal(art, undefined, `${id} is a letter, not a drawing`);
+    else assert.ok(/^(<(path|circle|ellipse|rect) [^<>]*\/>)+$/.test(art) && !/\bon\w+=|href|url\(/i.test(art), `picture ${id} is plain shapes`);
+  }
+  assert.equal(INITIALS.length % 6, 0, "the colours fill whole rows of the picker (6 across on phones)");
+  assert.equal(AVATARS.length % 24, 0, "the drawings fill whole rows (6 or 8 across)");
+  // the picker: a radio for each picture, on the grey initial unless the person chose something else
+  const fresh = avatarPicker(esc);
+  assert.ok(DEFAULT_PICTURE === "initial-grey" && fresh.includes('value="initial-grey" checked') && (fresh.match(/type="radio"/g) || []).length === all.length, "new accounts start on the grey initial");
+  assert.ok(!fresh.includes("<details open") && fresh.includes("Your initial") && fresh.includes("<svg"), "the choices start closed, with a plain person shape until there's a username");
+  assert.ok(avatarPicker(esc, AVATARS[3][0], "Sam").includes(`value="${AVATARS[3][0]}" checked`) && avatarPicker(esc, "initial-blue", "sam_k").includes('aria-hidden="true">S</span>'), "the picker shows the chosen picture and the letter");
+  assert.ok(!isAvatar("<b>") && !isAvatar(""), "only real pictures can be saved");
+  assert.equal(avatarId("\u{1F428}"), "koala", "an old emoji choice maps to a drawing");
+  assert.ok(avatarPicker(esc, "\u{1F428}").includes('value="koala" checked') && !isAvatar("\u{1F428}"), "the picker starts on the matching drawing, and new saves use ids");
+  // the letter: the first letter or number, upper case; no letter gives the person shape
+  assert.deepEqual(["sam_k", "_x9", "42go", "___", ""].map(initialOf), ["S", "X", "4", "", ""]);
+  assert.ok(avatarArt("initial-green", "av", "zoe").endsWith('aria-hidden="true">Z</span>') && avatarArt("initial-green", "", "___").includes("<svg"), "initial pictures draw the letter");
+  assert.ok(!avatarArt("initial-blue", "", '<img src=x onerror=alert(1)>').includes("<img"), "only a letter or number is ever drawn from a name");
+  assert.ok(avatarArt("fox").includes('aria-hidden="true"') && avatarArt("nope") === "" && avatarArt("<b>") === "", "unknown pictures draw nothing");
 }
 
 // Security: every inline script on every page is allowed by its fingerprint in the Content-Security-Policy,

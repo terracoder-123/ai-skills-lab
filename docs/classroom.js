@@ -265,7 +265,7 @@ export async function teacherPage(ui, code) {
     ${people.length ? `<div class="table-wrap"><table class="roster">
       <thead><tr><th scope="col">Student</th><th scope="col">Lessons passed</th>${pro ? `<th scope="col">Lesson by lesson</th>` : ""}<th scope="col">XP</th><th scope="col">Last active</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
       <tbody>${people.map((p) => `<tr>
-        <th scope="row">${p.emoji ? `<span class="r-emo" aria-hidden="true">${ui.esc(p.emoji)}</span> ` : ""}${ui.esc(p.name)}</th>
+        <th scope="row"><span class="r-who">${avatar(ui, p.name, p.emoji, "sm")}${ui.esc(p.name)}</span></th>
         <td><span class="rbar"><i style="width:${Math.round(((p.passed || 0) / total) * 100)}%"></i></span> ${p.passed || 0} / ${total}</td>
         ${pro ? `<td>${lessonStrip(p.done)}</td>` : ""}
         <td>${(p.xp || 0).toLocaleString("en-AU")}</td>

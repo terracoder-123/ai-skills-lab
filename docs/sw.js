@@ -2,7 +2,7 @@
 // Online, every request goes to the network first, so updates show up straight away, and a copy is kept.
 // Offline (or on a very slow connection) the copies are used. The file list and version below are
 // written by build.mjs, so run it after changing files; the version changes whenever a file does.
-const VERSION = "31c10b8ea796"; // build:version
+const VERSION = "30bf044d7f58"; // build:version
 const PRECACHE = ["./","account.js","app.js","assets/guide-hoodie.webp","assets/guide-mouth.webp","assets/guide.webp","buddy.js","certificate.js","classroom.js","cloud.js","community-ui.js","community.js","content.js","core.js","daily.js","extras.js","firebase-config.js","fonts/jetbrains-mono.woff2","fonts/manrope.woff2","fonts/orbitron.woff2","fonts/space-grotesk.woff2","fx.js","guide-tips.js","guide.js","looks.js","manifest.webmanifest","nebula.js","profile.js","pwa.js","stats.js","store.js","style.css","sync.js","teach.js","theme.js","vendor/three/addons/postprocessing/EffectComposer.js","vendor/three/addons/postprocessing/MaskPass.js","vendor/three/addons/postprocessing/Pass.js","vendor/three/addons/postprocessing/RenderPass.js","vendor/three/addons/postprocessing/ShaderPass.js","vendor/three/addons/postprocessing/UnrealBloomPass.js","vendor/three/addons/shaders/CopyShader.js","vendor/three/addons/shaders/LuminosityHighPassShader.js","vendor/three/three.module.min.js","vendor/uqr/qr.js","visuals.js","xp.js"]; // build:precache
 const CACHE = "asl-" + VERSION;
 const FONTS = "asl-fonts";

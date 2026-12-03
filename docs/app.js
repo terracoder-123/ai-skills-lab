@@ -793,7 +793,7 @@ async function syncPage(code) {
 // ----- Kai's wardrobe -----
 const WEAR_LINES = ["Looking sharp!", "Ooh, I like this one!", "How do I look?", "Very stylish, thanks!"];
 const tileArt = (x) => x.slot
-  ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[x.id]}</svg>`
+  ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[x.id]}</svg>`
   : `<i class="sw" style="--sw:${x.swatch}"></i>`;
 
 function wardrobe() {
@@ -1590,7 +1590,9 @@ const routes = [
   [/^#\/teach\/([\w-]+)\/slides$/, slidesPage, "teachers"],
 ];
 
+let drawnEarly = false; // a page was drawn before sign-in had finished starting up
 function render() {
+  drawnEarly = !account.current().ready;
   core?.destroy();
   core = null;
   buddy.hide();
@@ -1675,7 +1677,8 @@ if (typeof document !== "undefined") {
   account.onAccount((st) => {
     renderAccount(st);
     const key = st.ready ? `${st.user?.uid || ""}:${account.role() || ""}` : undefined;
-    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin|signin|class|certificate|account|welcome)/.test(location.hash)) render();
+    // (also when sign-in first finishes, if the page was drawn before then and is still showing "Loading...")
+    if (key !== undefined && key !== seen && (seen !== undefined || drawnEarly) && /^#\/(write|my-posts|admin|signin|class|certificate|account|welcome)/.test(location.hash)) render();
     if (key !== undefined) seen = key;
     // signed in without a username yet: choose one first, then carry on where you were
     if (account.needsUsername() && location.hash !== "#/welcome") {

@@ -1,6 +1,6 @@
 // Signing in is optional: the course works without an account. Accounts save progress, join classes and
 // write blog posts. Sign-in is with Google, or with an email address and password, through Firebase
-// Authentication; each person has a profile in Firestore (users/{uid}) with their username, emoji
+// Authentication; each person has a profile in Firestore (users/{uid}) with their username,
 // picture (profile.js) and role: "user", "admin" or "super" (super admin). We never keep a real name or
 // photo from Google. Email accounts confirm their address before they can post.
 // The Firebase SDK (vendor/firebase) only loads when someone signs in, or returns already signed in.
@@ -91,7 +91,7 @@ export async function usernameFree(name) {
   return !snap.exists() || snap.data().uid === state.user?.uid;
 }
 
-// Choose or change the username and emoji. The username is claimed in the same transaction that saves
+// Choose or change the username and picture. The username is claimed in the same transaction that saves
 // the profile, and the old one is let go. Throws { code: "username-taken" } if someone else has it.
 export async function saveProfile(username, emoji) {
   const { sdk, db, auth } = await firebase();

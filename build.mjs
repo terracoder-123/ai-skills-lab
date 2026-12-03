@@ -93,7 +93,7 @@ function page({ path, title, desc, type = "article", body, schema, image = `${BA
     <div class="wrap bar">
       <a class="brand" href="${pre}">
         ${LOGO}
-        <span>AI Skills <span class="grad">Lab</span></span>
+        <span>AI Skills Lab</span>
       </a>
       <nav class="nav nav-static" aria-label="Main">
         ${tabs(pre, sec)}
@@ -281,7 +281,7 @@ urls.push(page({
       <section><h2>The short version</h2><ul>
         <li>No ads, no tracking cookies, and nothing is sold or shared for advertising.</li>
         <li>You don't need an account. Without one, your progress stays in your browser.</li>
-        <li>With an account, we keep only what the site needs: your username and emoji picture, your sign-in, your progress, and things you choose to make, like a class or a blog post.</li>
+        <li>With an account, we keep only what the site needs: your username and profile picture, your sign-in, your progress, and things you choose to make, like a class or a blog post.</li>
         <li>You can delete your account and everything in it at any time.</li></ul></section>
       <section><h2>Without an account</h2><ul>
         <li><strong>Your progress</strong> (lessons, quiz scores, XP, streaks and Kai's outfits) is saved in your browser, on your device. It isn't sent to us.</li>
@@ -290,7 +290,7 @@ urls.push(page({
         <li><strong>Moving progress</strong> with the QR code or link: the progress travels inside the link itself, not through our servers.</li>
         <li>The site's fonts, pictures and code all come from the site itself. Nothing is loaded from advertising or tracking companies.</li></ul></section>
       <section><h2>With an account</h2><p>Signing in is optional. You can sign in with Google, or with an email address and password. We keep:</p><ul>
-        <li><strong>Your username and emoji picture.</strong> We don't keep your real name or photo, even if you sign in with Google.</li>
+        <li><strong>Your username and your picture: your initial on a colour, or one of our drawings.</strong> We don't keep your real name or photo, even if you sign in with Google.</li>
         <li><strong>Your email address</strong>, to sign you in and send account emails, like confirming your address or resetting your password. We don't send newsletters or marketing.</li>
         <li><strong>Your progress</strong>, so it follows you between devices.</li>
         <li><strong>Classes</strong> you join or teach. A teacher sees each student's username and picture, which lessons they've passed, their XP and when they were last active. Nothing else.</li>
@@ -354,7 +354,7 @@ const SCHOOL_FAQ = [
   ["Do students need accounts?", "Not for the lessons. Accounts are only needed for classroom mode, and students can sign in with Google or an email address. Under-13s need a parent's or guardian's permission to make one. You can also teach from the front of the room with the slides, with no student accounts at all."],
   ["What devices does it work on?", "Any modern browser on laptops, Chromebooks, iPads and phones. It can be installed like an app, and works offline once installed."],
   ["What can teachers see?", "In classroom mode, each student's username and picture, how many lessons they've passed, their XP and when they were last active. Verified teachers also see which lessons each student has passed, and can download it as a spreadsheet. Nothing else."],
-  ["What does a verified teacher account add?", "Ask from Your account and tell us your school. Once we've checked it, you can add a photo of yourself (students only use emoji pictures), see each student's progress lesson by lesson, download it, and post short announcements for your classes."],
+  ["What does a verified teacher account add?", "Ask from Your account and tell us your school. Once we've checked it, you can add a photo of yourself (students use their initial or one of our drawings), see each student's progress lesson by lesson, download it, and post short announcements for your classes."],
   ["Where is data stored?", "On Google Firebase, which may store data outside Australia. There are no ads, no tracking cookies, and students and teachers can delete their account and everything in it at any time."],
   ["Who made it?", `AI Skills Lab was designed and built by ${AUTHOR}. Email ${CONTACT} with any questions.`],
 ];
@@ -389,7 +389,7 @@ urls.push(page({
         <li><strong>See how they're going.</strong> Each student's lessons passed, XP and when they were last active. Remove a student or delete the class at any time.</li></ol></section>
       <section><h2>Privacy, in plain words</h2><ul>
         <li>No ads, no tracking cookies, and nothing is sold.</li>
-        <li>Students don't need an account for the lessons. Accounts use a username and an emoji picture, never a real name or photo.</li>
+        <li>Students don't need an account for the lessons. Accounts use a username and an initial or one of our drawings, never a real name or photo.</li>
         <li>Teachers see only a username and picture, lessons passed, XP and last active.</li>
         <li>Anyone can delete their account and everything in it at any time.</li>
         <li>Hosted on Google Firebase. Read the full <a href="${pre}privacy/">privacy policy</a>.</li></ul></section>

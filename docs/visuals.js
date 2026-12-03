@@ -60,8 +60,10 @@ const ICON = {
   instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
   print: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
 };
+// One line weight at every size: thin, even strokes of about 1.5 to 1.8 screen pixels
+export const weight = (s) => +((s <= 14 ? 1.4 : s <= 20 ? 1.6 : s <= 28 ? 1.7 : 1.8) * 24 / s).toFixed(2);
 export const icon = (k, s = 24, cls = "") =>
-  `<svg class="${cls}" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${s < 18 ? 2.6 : 1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  `<svg class="${cls}" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${weight(s)}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 
 // ---------- Lesson diagrams ----------
 const flow = (steps, caption, tone = "") => `
@@ -176,13 +178,20 @@ export const ART = {
     <g class="float d2"><path class="pulse" d="M100 30c-6-10-22-6-18 6 3 7 18 14 18 14s15-7 18-14c4-12-12-16-18-6z" fill="url(#gF)"/></g>`),
 };
 
-// The logo: a chat bubble with an AI spark. Its colours come from the theme (--logo-* in style.css);
-// the fill attributes are the fallback where the stylesheet isn't loaded. Also on the printable worksheets.
-export const BUBBLE = "M9 3h14a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6h-8l-6 5v-5.3A6 6 0 0 1 3 18V9a6 6 0 0 1 6-6z";
-export const SPARK = "M16 6.8l1.9 4.8 4.8 1.9-4.8 1.9-1.9 4.8-1.9-4.8-4.8-1.9 4.8-1.9z";
-export const LOGO = `<svg class="logo" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="lg1" stop-color="#2563eb"/><stop offset="1" class="lg2" stop-color="#06b6d4"/></linearGradient></defs><path class="lgb" fill="url(#lgo)" d="${BUBBLE}"/><path class="lgf" fill="#fff" d="${SPARK}"/><circle class="lgf" fill="#fff" cx="23.6" cy="7.6" r="1.5"/></svg>`;
-// The same mark with fixed colours, for the browser tab and the app icons
-export const LOGO_FLAT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><path fill="url(#g)" d="${BUBBLE}"/><path fill="#fff" d="${SPARK}"/><circle fill="#fff" cx="23.6" cy="7.6" r="1.5"/></svg>`;
+// The logo: a lowercase "ai" drawn as one mark. The "a" is a speech bubble (a ring with a tail) and its
+// stem is also the "i". One colour, the text colour: black in light mode, white in dark mode, and on the
+// printable worksheets it's always black.
+export const MARK = {
+  bowl: "M6.61 22.47A8.4 8.4 0 1 1 10.95 27.21L5.3 28.8Z M18.7 19.6a4.2 4.2 0 1 0-8.4 0a4.2 4.2 0 1 0 8.4 0Z",
+  stem: "M24.45 11.2a2.15 2.15 0 0 1 2.15 2.15v12.5a2.15 2.15 0 0 1-4.3 0v-12.5a2.15 2.15 0 0 1 2.15-2.15z",
+  dot: [24.45, 5.6, 2.55],
+};
+export const MARK_PATHS = `<path fill-rule="evenodd" d="${MARK.bowl}"/><path d="${MARK.stem}"/><circle cx="${MARK.dot[0]}" cy="${MARK.dot[1]}" r="${MARK.dot[2]}"/>`;
+export const LOGO = `<svg class="logo" viewBox="0 0 32 32" width="34" height="34" fill="currentColor" aria-hidden="true">${MARK_PATHS}</svg>`;
+// The browser tab icon: the same mark in near-black, or near-white when the browser is in dark mode
+export const LOGO_FLAT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><style>*{fill:#1d1d1f}@media (prefers-color-scheme:dark){*{fill:#f5f5f7}}</style>${MARK_PATHS}</svg>`;
+// The app icon: a white mark on a black tile. rx 0 for the phone home screen, which rounds the corners itself
+export const logoTile = (size = 512, rx = 0, scale = 0.72) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}"><defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c2e"/><stop offset="1" stop-color="#000"/></linearGradient></defs><rect width="32" height="32" rx="${rx}" fill="url(#t)"/><g fill="#fff" transform="translate(16 16) scale(${scale}) translate(-16 -16.6)">${MARK_PATHS}</g></svg>`;
 
 // The light/dark switch in the top bar (theme.js makes it work)
 export const THEME_BTN = '<button class="theme-btn" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode" data-theme-toggle><span class="tb-ic tb-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></span><span class="tb-ic tb-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></span><span class="tb-knob" aria-hidden="true"><span class="tb-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></span><span class="tb-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></span></span></button>';
