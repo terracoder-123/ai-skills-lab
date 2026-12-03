@@ -186,7 +186,7 @@ assert.ok(manifest.icons.some((i) => i.sizes === "512x512") && manifest.icons.so
 assert.ok(home.includes('rel="manifest"'), "index.html must link the manifest");
 // the home page carries a readable copy for search engines and AI tools without JavaScript
 const pre = (home.match(/<!--seo:home-->([\s\S]*?)<!--\/seo:home-->/) || [])[1] || "";
-assert.ok(pre.includes("<h1>Learn to use AI safely and smartly</h1>"), "index.html needs the readable home copy: run node build.mjs");
+assert.ok(pre.includes("<h1>Learn to use AI safely and well</h1>"), "index.html needs the readable home copy: run node build.mjs");
 assert.ok(new Set(pre.match(/href="lesson\/[\w-]+\/"/g)).size === lessons.length, "the readable home copy links every lesson");
 assert.ok(/html\.js \.prerender\s*\{\s*display:\s*none/.test(readFileSync(new URL("./docs/style.css", import.meta.url), "utf8")), "visitors with JavaScript must not see the readable copy");
 // the AI for kids page and llms.txt (a plain summary for AI assistants) are built, complete and linked
@@ -200,7 +200,7 @@ assert.ok(llms.startsWith("# AI Skills Lab\n\n> "), "llms.txt needs a title and 
 for (const l of lessons) assert.ok(llms.includes(`/lesson/${l.id}/)`), `llms.txt is missing ${l.id}: run node build.mjs`);
 for (const p of posts) assert.ok(llms.includes(`/blog/${p.slug}/)`), `llms.txt is missing ${p.slug}: run node build.mjs`);
 
-for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js", "theme.js", "cloud.js", "classroom.js", "certificate.js", "stats.js"]) {
+for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js", "theme.js", "cloud.js", "classroom.js", "certificate.js", "stats.js", "profile.js"]) {
   const hit = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8").replace(/©/g, "").match(/\p{Extended_Pictographic}/u);
   assert.ok(!hit, `${f}: contains emoji ${hit}`);
 }
@@ -224,7 +224,7 @@ for (const part of ["data-signin", 'data-auth="login"', 'data-auth="signup"', 'd
   assert.ok(card.includes(part), `the sign-in card is missing ${part}`);
 assert.ok(readFileSync(new URL("./firestore.rules", import.meta.url), "utf8").includes("signedIn() && confirmed()"), "email accounts must confirm their address before posting");
 const fbBundle = readFileSync(new URL("./docs/vendor/firebase/firebase.js", import.meta.url), "utf8");
-for (const fn of ["createUserWithEmailAndPassword", "signInWithEmailAndPassword", "sendPasswordResetEmail", "sendEmailVerification", "updateProfile", "reload"])
+for (const fn of ["createUserWithEmailAndPassword", "signInWithEmailAndPassword", "sendPasswordResetEmail", "sendEmailVerification", "updateProfile", "reload", "runTransaction"])
   assert.ok(new RegExp(`as ${fn}[,}]`).test(fbBundle), `the Firebase bundle needs ${fn}`);
 
 // Classes, certificates, reminders and visitor counts
@@ -275,6 +275,26 @@ for (const [f, tab] of [["parents", "Parents"], ["schools", "Teachers"], [`lesso
 assert.ok(!/teacher/i.test(parents.title + parents.lead) && !parents.body.includes("Classroom activities"), "the parents guide is for parents");
 assert.ok(ACTIVITIES.length >= 5 && ACTIVITIES.every(([t]) => indexHtml(String).includes(`<b>${t}</b>`)), "the teacher pack lists the classroom activities");
 
+// Quiz standards: four different options, one answer, an explanation; the right answer spread evenly over A to D,
+// never given away by being much longer, and no "all/none of the above"
+{
+  const qs = lessons.flatMap((l) => l.quiz.map((q) => ({ ...q, id: l.id })));
+  const pos = [0, 0, 0, 0];
+  let longest = 0;
+  for (const q of qs) {
+    assert.ok(q.options.length === 4 && new Set(q.options).size === 4, `${q.id}: needs 4 different options`);
+    assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4 && q.why.length > 20, `${q.id}: answer or explanation missing`);
+    assert.ok(!q.options.some((o) => /\b(all|none) of the above\b/i.test(o)), `${q.id}: no "all/none of the above"`);
+    const others = Math.max(...q.options.filter((_, k) => k !== q.answer).map((o) => o.length));
+    assert.ok(q.options[q.answer].length - others < 10, `${q.id}: the right answer gives itself away by being much longer: ${q.q}`);
+    if (q.options[q.answer].length > others) longest++;
+    pos[q.answer]++;
+  }
+  pos.forEach((n, k) => assert.ok(n >= qs.length * 0.2 && n <= qs.length * 0.3, `answer ${"ABCD"[k]} is right in ${n} of ${qs.length} questions: spread them evenly`));
+  assert.ok(longest <= qs.length * 0.35, `the right answer is the longest option in ${longest} of ${qs.length} questions`);
+  for (const l of lessons) assert.ok(new Set(l.quiz.map((q) => q.answer)).size > 1, `${l.id}: all answers are the same letter`);
+}
+
 // Curriculum: real v9.0 Digital Technologies codes, each used by a lesson, printed on worksheets and listed for schools
 const bandOf = { 4: "Years 3 and 4", 6: "Years 5 and 6", 8: "Years 7 and 8", 10: "Years 9 and 10" };
 for (const [code, [band]] of Object.entries(CURRICULUM)) {
@@ -291,6 +311,38 @@ for (const [id, codes] of Object.entries(LESSON_CODES)) {
     assert.ok(worksheetHtml(l, "example.org").includes(c), `${id}: worksheet is missing ${c}`);
     assert.ok(schoolsHtml.includes(c), `schools page is missing ${c}`);
   }
+}
+
+// Usernames and emoji pictures: sensible names pass, contact details and rude or reserved names don't,
+// every emoji is a single real emoji with a name for screen readers, and the picker escapes nothing odd
+{
+  const { checkUsername, AVATARS, isAvatar, avatarPicker, usernameKey } = await import("./docs/profile.js");
+  for (const ok of ["Sam_K", "koala42", "Blue_Fox", "Sussex_Kid", "abc"]) assert.equal(checkUsername(ok), "", `${ok} should be allowed`);
+  for (const bad of ["ab", "a".repeat(21), "Sam K", "sam@mail", "kid0412345678", "admin", "Kai", "f" + "uck_off"]) assert.ok(checkUsername(bad), `${bad} should be refused`);
+  assert.equal(usernameKey("  Sam_K "), "sam_k");
+  assert.equal(new Set(AVATARS.map(([e]) => e)).size, AVATARS.length, "each emoji once");
+  for (const [e, label] of AVATARS) assert.ok(/^\p{Extended_Pictographic}$/u.test(e) && label.length > 1 && isAvatar(e), `avatar ${label}`);
+  assert.ok(!isAvatar("<b>") && avatarPicker(esc).includes('type="radio"') && avatarPicker(esc, AVATARS[3][0]).includes(`value="${AVATARS[3][0]}" checked`), "the picker works");
+}
+
+// Security: every inline script on every page is allowed by its fingerprint in the Content-Security-Policy,
+// the hosting config sends the security headers, and the password, photo and return-link checks hold
+{
+  const { createHash } = await import("node:crypto");
+  const hosting = JSON.parse(readFileSync(new URL("./firebase.json", import.meta.url), "utf8")).hosting;
+  const hdr = Object.fromEntries(hosting.headers.find((h) => h.source === "**").headers.map((h) => [h.key, h.value]));
+  for (const k of ["Content-Security-Policy", "X-Content-Type-Options", "Referrer-Policy", "X-Frame-Options", "Permissions-Policy", "Strict-Transport-Security"]) assert.ok(hdr[k], `firebase.json needs ${k}: run node build.mjs`);
+  const csp = hdr["Content-Security-Policy"];
+  assert.ok(/object-src 'none'/.test(csp) && /frame-ancestors 'self'/.test(csp) && !/'unsafe-eval'/.test(csp) && !/script-src[^;]*'unsafe-inline'/.test(csp), "the CSP must stay strict");
+  const pages = (dir) => readdirSync(new URL(dir, import.meta.url), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "vendor" ? [] : pages(dir + e.name + "/")) : e.name.endsWith(".html") ? [dir + e.name] : []));
+  for (const f of pages("./docs/")) for (const m of readFileSync(new URL(f, import.meta.url), "utf8").matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g))
+    assert.ok(csp.includes(`'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`), `${f}: an inline script isn't in the CSP: run node build.mjs`);
+  const { passwordProblem, safeBack, isPhoto } = await import("./docs/profile.js");
+  for (const bad of ["short1", "password123", "qwerty123", "aaaaaaaaaa", "sam_k_rocks!", "jane.doe2026"]) assert.ok(passwordProblem(bad, { email: "jane.doe@example.com", username: "Sam_K" }), `${bad} should be refused`);
+  for (const good of ["correct-horse-battery", "Purple Koala Jumps 42"]) assert.equal(passwordProblem(good, { email: "jane@example.com", username: "Sam_K" }), "", `${good} should be fine`);
+  assert.equal(safeBack("#/learn"), "#/learn");
+  for (const bad of ["//evil.example", "https://evil.example", "#/welcome", "javascript:alert(1)", "#/x\"onload"]) assert.equal(safeBack(bad), "#/", `return link ${bad}`);
+  assert.ok(isPhoto("data:image/jpeg;base64,AAAA") && !isPhoto("https://example.com/a.jpg") && !isPhoto("data:image/svg+xml;base64,AAAA") && !isPhoto("data:image/jpeg;base64,AA\"onerror=x"), "only small JPEG photos");
 }
 
 // Misc

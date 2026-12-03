@@ -12,7 +12,7 @@ import { CURRICULUM, codesFor, AC_URL } from "./docs/teach.js";
 
 export const BASE = "https://ai-skills-lab.online";
 export const CONTACT = "hello@ai-skills-lab.online"; // public contact for privacy questions and schools
-const POLICY_DATE = "30 November 2026"; // when the privacy policy and terms last changed // canonical host (ai-skills-lab-ar26.web.app and GitHub Pages are mirrors)
+const POLICY_DATE = "3 December 2026"; // when the privacy policy and terms last changed // canonical host (ai-skills-lab-ar26.web.app and GitHub Pages are mirrors)
 const DOCS = new URL("./docs/", import.meta.url);
 const today = new Date().toISOString().slice(0, 10);
 const SITE = "AI Skills Lab";
@@ -142,7 +142,7 @@ for (const [i, l] of lessons.entries()) {
       ${kids[l.id] ? `<aside class="kids">${KAI_FACE}<div><b>Kai says, in simple words</b><p>${esc(kids[l.id])}</p></div></aside>` : ""}
       ${l.sections.map((s) => `<section><h2>${esc(s.h)}</h2>${md(s.body)}${FIGS[l.id + "|" + s.h]?.() || ""}</section>`).join("")}
       ${simBlock(l.sim)}
-      <aside class="callout"><strong>Key takeaways</strong><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></aside>
+      <aside class="callout"><strong>Remember</strong><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></aside>
       <aside class="callout try"><strong>Test yourself</strong>
         <ul>${l.quiz.map((q) => `<li>${esc(q.q)}</li>`).join("")}</ul>
         <p>Answer these in the interactive lesson to get instant feedback and earn progress.</p>
@@ -281,7 +281,7 @@ urls.push(page({
       <section><h2>The short version</h2><ul>
         <li>No ads, no tracking cookies, and nothing is sold or shared for advertising.</li>
         <li>You don't need an account. Without one, your progress stays in your browser.</li>
-        <li>With an account, we keep only what the site needs: your name or nickname, your sign-in, your progress, and things you choose to make, like a class or a blog post.</li>
+        <li>With an account, we keep only what the site needs: your username and emoji picture, your sign-in, your progress, and things you choose to make, like a class or a blog post.</li>
         <li>You can delete your account and everything in it at any time.</li></ul></section>
       <section><h2>Without an account</h2><ul>
         <li><strong>Your progress</strong> (lessons, quiz scores, XP, streaks and Kai's outfits) is saved in your browser, on your device. It isn't sent to us.</li>
@@ -290,10 +290,11 @@ urls.push(page({
         <li><strong>Moving progress</strong> with the QR code or link: the progress travels inside the link itself, not through our servers.</li>
         <li>The site's fonts, pictures and code all come from the site itself. Nothing is loaded from advertising or tracking companies.</li></ul></section>
       <section><h2>With an account</h2><p>Signing in is optional. You can sign in with Google, or with an email address and password. We keep:</p><ul>
-        <li><strong>Your name or nickname</strong>, and for Google sign-in, your profile picture.</li>
+        <li><strong>Your username and emoji picture.</strong> We don't keep your real name or photo, even if you sign in with Google.</li>
         <li><strong>Your email address</strong>, to sign you in and send account emails, like confirming your address or resetting your password. We don't send newsletters or marketing.</li>
         <li><strong>Your progress</strong>, so it follows you between devices.</li>
-        <li><strong>Classes</strong> you join or teach. A teacher sees each student's nickname, how many lessons they've passed, their XP and when they were last active. Nothing else.</li>
+        <li><strong>Classes</strong> you join or teach. A teacher sees each student's username and picture, which lessons they've passed, their XP and when they were last active. Nothing else.</li>
+        <li><strong>For verified teachers</strong>: the school name you give us when you ask to be verified, any announcements you post for your classes, and the photo you choose to add. Your username, picture and school are shown to the students in your classes.</li>
         <li><strong>Your certificate</strong>, if you make a share link: your name, the lessons passed and the date. Anyone with the link can see it.</li>
         <li><strong>Blog posts</strong> you write. An admin reads each post and, if it's approved, it appears on the blog with your name.</li></ul></section>
       <section><h2>Who can see what</h2><ul>
@@ -302,7 +303,7 @@ urls.push(page({
         <li><strong>Admins</strong> review blog posts and can see account names and roles. They can't see your progress.</li>
         <li><strong>Everyone</strong> can see published blog posts, and certificate links you share.</li></ul></section>
       <section><h2>Where your information is kept</h2><p>The site and its data are hosted by Google Firebase (Firebase Hosting, Authentication and Cloud Firestore). Google processes this information for us as our service provider, and it may be stored on servers outside Australia. Database rules make sure people can only reach what they're allowed to see. When you sign in with Google, Google's own privacy policy also applies to that sign-in.</p></section>
-      <section><h2>Children</h2><p>AI Skills Lab is made for learners from about 8 years old, and nobody needs an account to use the lessons. To create an account, people confirm they're 13 or older, or that a parent or guardian has said yes. We ask for a first name or nickname, never a full name, and we never show ads or build profiles of children. Parents and guardians can ask us to delete a child's account at any time.</p></section>
+      <section><h2>Children</h2><p>AI Skills Lab is made for learners from about 8 years old, and nobody needs an account to use the lessons. To create an account, people confirm they're 13 or older, or that a parent or guardian has said yes. Accounts use a username, never a real name, and we never show ads or build profiles of children. Parents and guardians can ask us to delete a child's account at any time.</p></section>
       <section><h2>Your choices</h2><ul>
         <li><strong>Delete your account</strong> and everything saved in it at any time: open your account menu, then <a href="${pre}#/account">Your account</a>.</li>
         <li><strong>Leave a class</strong> from the <a href="${pre}#/class">Classes</a> page.</li>
@@ -326,7 +327,7 @@ urls.push(page({
         <li>Lessons are general guidance about using AI safely and well, not professional, legal or medical advice. AI tools change quickly, so always check important information.</li></ul></section>
       <section><h2>Accounts</h2><ul>
         <li>Accounts are optional. To create one, you need to be 13 or older, or have a parent's or guardian's permission.</li>
-        <li>Use a first name or nickname, keep your password to yourself, and tell us if you think someone else has used your account.</li>
+        <li>Choose a username that isn't your real name, keep your password to yourself, and tell us if you think someone else has used your account.</li>
         <li>You can delete your account at any time from <a href="${pre}#/account">Your account</a>.</li></ul></section>
       <section><h2>Blog posts</h2><ul>
         <li>Posts must be your own work, kind, honest and about using AI well. Never include personal details, yours or anyone else's.</li>
@@ -352,7 +353,8 @@ const SCHOOL_FAQ = [
   ["Is it really free?", "Yes. Every lesson, quiz, game, worksheet and slide deck is free, with no ads."],
   ["Do students need accounts?", "Not for the lessons. Accounts are only needed for classroom mode, and students can sign in with Google or an email address. Under-13s need a parent's or guardian's permission to make one. You can also teach from the front of the room with the slides, with no student accounts at all."],
   ["What devices does it work on?", "Any modern browser on laptops, Chromebooks, iPads and phones. It can be installed like an app, and works offline once installed."],
-  ["What can teachers see?", "In classroom mode, each student's nickname, how many lessons they've passed, their XP and when they were last active. Nothing else."],
+  ["What can teachers see?", "In classroom mode, each student's username and picture, how many lessons they've passed, their XP and when they were last active. Verified teachers also see which lessons each student has passed, and can download it as a spreadsheet. Nothing else."],
+  ["What does a verified teacher account add?", "Ask from Your account and tell us your school. Once we've checked it, you can add a photo of yourself (students only use emoji pictures), see each student's progress lesson by lesson, download it, and post short announcements for your classes."],
   ["Where is data stored?", "On Google Firebase, which may store data outside Australia. There are no ads, no tracking cookies, and students and teachers can delete their account and everything in it at any time."],
   ["Who made it?", `AI Skills Lab was designed and built by ${AUTHOR}. Email ${CONTACT} with any questions.`],
 ];
@@ -387,8 +389,8 @@ urls.push(page({
         <li><strong>See how they're going.</strong> Each student's lessons passed, XP and when they were last active. Remove a student or delete the class at any time.</li></ol></section>
       <section><h2>Privacy, in plain words</h2><ul>
         <li>No ads, no tracking cookies, and nothing is sold.</li>
-        <li>Students don't need an account for the lessons. Accounts for classes use a first name or nickname.</li>
-        <li>Teachers see only nickname, lessons passed, XP and last active.</li>
+        <li>Students don't need an account for the lessons. Accounts use a username and an emoji picture, never a real name or photo.</li>
+        <li>Teachers see only a username and picture, lessons passed, XP and last active.</li>
         <li>Anyone can delete their account and everything in it at any time.</li>
         <li>Hosted on Google Firebase. Read the full <a href="${pre}privacy/">privacy policy</a>.</li></ul></section>
       <section><h2>Ready-made lesson plans</h2><ul>
@@ -465,7 +467,7 @@ function homeCopy() {
   const ms = lessons.map((l) => l.mins), quizTotal = lessons.reduce((n, l) => n + l.quiz.length, 0);
   const promptTotal = library.reduce((n, c) => n + c.items.length, 0);
   return `<div class="prerender">
-    <section class="page-head"><p class="eyebrow">${esc(HOME.tag)}</p><h1>Learn to use AI safely and smartly</h1><p class="lead">${esc(HOME.lead)}</p>
+    <section class="page-head"><p class="eyebrow">${esc(HOME.tag)}</p><h1>Learn to use AI safely and well</h1><p class="lead">${esc(HOME.lead)}</p>
       <div class="row"><a class="btn primary" href="lesson/${lessons[0].id}/">Start the first lesson</a><a class="btn" href="#/learn">See the course</a></div></section>
     <section><h2>Meet Kai, your friendly AI guide</h2><p>${esc(HOME.kai)}</p></section>
     <section><h2>Hi, I'm Althaf</h2>${HOME.about.map((t) => `<p>${esc(t)}</p>`).join("")}<p><a href="blog/why-i-built-ai-skills-lab/">Read why I built AI Skills Lab</a></p></section>
@@ -519,5 +521,45 @@ const sw = readFileSync(new URL("sw.js", DOCS), "utf8")
   .replace(/^const VERSION = .*\/\/ build:version$/m, `const VERSION = "${version}"; // build:version`)
   .replace(/^const PRECACHE = .*\/\/ build:precache$/m, `const PRECACHE = ${JSON.stringify(["./", ...SHELL])}; // build:precache`);
 writeFileSync(new URL("sw.js", DOCS), sw);
+
+// Security headers for Firebase Hosting (firebase.json). The Content-Security-Policy only lets the
+// browser run the site's own scripts (plus the few inline ones, by their SHA-256 fingerprint, found in
+// the built pages) and Google's sign-in code; data only goes to the site and Google's Firebase services.
+// Pictures can be data: or blob: (teacher photos, the certificate picture). Nothing can frame the site.
+export const INLINE_HASHES = [...new Set(walk(DOCS).filter((p) => p.endsWith(".html")).flatMap((p) =>
+  [...readFileSync(new URL(p, DOCS), "utf8").matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`)))].sort();
+export const CSP = [
+  "default-src 'self'",
+  `script-src 'self' ${INLINE_HASHES.join(" ")} https://apis.google.com https://www.gstatic.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self' https://*.googleapis.com https://apis.google.com",
+  "frame-src https://ai-skills-lab-ar26.firebaseapp.com https://accounts.google.com",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+  "upgrade-insecure-requests",
+].join("; ");
+const SECURITY = [
+  { key: "Content-Security-Policy", value: CSP },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }, // the Google sign-in pop-up needs to talk back
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+];
+const FIREBASE_JSON = new URL("firebase.json", import.meta.url);
+const fbConf = JSON.parse(readFileSync(FIREBASE_JSON, "utf8"));
+fbConf.hosting.headers = [
+  { source: "**", headers: [{ key: "Cache-Control", value: "no-cache" }, ...SECURITY] },
+  { source: "**/*.ics", headers: [{ key: "Content-Type", value: "text/calendar; charset=utf-8" }] },
+];
+writeFileSync(FIREBASE_JSON, JSON.stringify(fbConf, null, 2) + "\n");
 
 console.log(`built ${urls.length - 1} pages + sitemap.xml (${urls.length} URLs) + robots.txt + llms.txt, and sw.js (${SHELL.length + 1} files saved for offline, version ${version})`);

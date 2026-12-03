@@ -14,6 +14,7 @@ import { indexHtml, worksheetHtml, slidesFor } from "./teach.js";
 import * as account from "./account.js";
 import { cachedKai, fetchKai, online } from "./community.js";
 import * as CU from "./community-ui.js";
+import { safeBack } from "./profile.js";
 import * as CL from "./classroom.js";
 import { issueCertificate, getCertificate, certificatePng } from "./certificate.js";
 import { count } from "./stats.js";
@@ -356,7 +357,7 @@ export const HOME = {
   kai: "Kai explains every lesson in simple words, cheers you on when you pass a quiz, and answers your questions in Talk to Kai. Nothing you type there leaves your browser.",
   about: [
     "Most people I know use AI the same way. They type a short question, get a long answer, and then either trust all of it or none of it. Both are mistakes.",
-    "So I built a place where anyone can start from zero and get properly good at this. Not magic prompts that go stale every few months, but the habits underneath: what to share, what to ask, and when to double-check.",
+    "So I built a place where anyone can start from zero and get properly good at this. I don't mean magic prompts that go stale every few months. I mean the habits underneath: what to share, what to ask, and when to double-check.",
     "It's free, and your progress stays on your own device unless you choose to sign in. I'd rather you spend five minutes learning something than five minutes filling in a sign-up form.",
   ],
 };
@@ -444,7 +445,7 @@ function home() {
   <section class="hero" data-core="sphere" data-side="hero">
     <div class="hero-copy">
       <p class="eyebrow" data-decode><span class="live"></span>${HOME.tag}</p>
-      <h1 class="split">Learn to use AI <span class="grad shine">safely and smartly</span></h1>
+      <h1 class="split">Learn to use AI <span class="grad shine">safely and well</span></h1>
       <p class="lead">${HOME.lead}</p>
       <div class="row">
         <a class="btn primary big" href="#/lesson/${next.id}">${done ? "Continue learning" : "Start learning"} <span class="arr">→</span></a>
@@ -901,7 +902,7 @@ function lesson(id) {
     ${W ? W.html(l) : ""}
     ${simBlock(l.sim)}
     <aside class="callout try"><strong>Try it</strong><p>${esc(l.tryIt)}</p><a class="btn small" href="#/builder">Open Prompt Builder</a></aside>
-    <aside class="callout"><strong>Key takeaways</strong><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></aside>
+    <aside class="callout"><strong>Remember</strong><ul>${l.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></aside>
     <section class="quiz"><h2>Quiz</h2>${quizHtml(l.quiz)}</section>
     <nav class="pager">
       ${prev ? `<a class="btn" href="#/lesson/${prev.id}">← ${esc(prev.title)}</a>` : "<span></span>"}
@@ -914,7 +915,7 @@ function lesson(id) {
   if (canSpeak) $("#listen").onclick = (e) => {
     const b = e.currentTarget;
     if (speechSynthesis.speaking) return speechSynthesis.cancel();
-    const text = [l.title, kids[l.id] && "In simple words. " + kids[l.id], l.intro, ...l.sections.map((s) => s.h + ". " + plain(s.body)), "Key takeaways. " + l.takeaways.join(" ")]
+    const text = [l.title, kids[l.id] && "In simple words. " + kids[l.id], l.intro, ...l.sections.map((s) => s.h + ". " + plain(s.body)), "Remember. " + l.takeaways.join(" ")]
       .filter(Boolean).join("\n\n").replace(/[•~]/g, "");
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 0.95;
@@ -950,7 +951,7 @@ function lesson(id) {
 
 // ----- Practice area -----
 function practice() {
-  view(`${head("Practice", "Games, tools and challenges that turn what you've learned into real skills.", "practice", "Train your skills")}<div class="grid3">${practiceCards(progress.get()).join("")}</div>`, "Practice");
+  view(`${head("Practice", "Games, tools and challenges that turn what you've learned into real skills.", "practice", "Games and tools")}<div class="grid3">${practiceCards(progress.get()).join("")}</div>`, "Practice");
 }
 
 // ----- Daily challenge -----
@@ -1082,7 +1083,7 @@ function playGame() {
 
 function finalChallenge() {
   const qs = shuffle(lessons.flatMap((l) => l.quiz.map((q) => ({ ...q, from: l.title })))).slice(0, 10);
-  view(`${head("Final Challenge", "10 random questions from across the whole course. Score 8 or more to earn the Challenge champion badge.", "advanced", "Boss level")}
+  view(`${head("Final Challenge", "10 random questions from across the whole course. Score 8 or more to earn the Challenge champion badge.", "advanced", "The whole course")}
     <div class="lesson quiz">${quizHtml(qs)}<p class="center"><button class="btn" id="fresh" type="button">Try 10 new questions</button></p></div>`, "Final Challenge");
   $("#fresh").onclick = finalChallenge;
   onQuiz(qs, (score) => {
@@ -1148,7 +1149,7 @@ function checkHtml(r) {
 
 function builder() {
   view(`
-  ${head("Prompt Builder", "Fill in the CRAFT parts and your prompt builds itself. Copy it into any AI tool. The checker scores your prompt and warns you about private data.", "intermediate", "CRAFT studio")}
+  ${head("Prompt Builder", "Fill in the CRAFT parts and your prompt builds itself. Copy it into any AI tool. The checker scores your prompt and warns you about private data.", "intermediate", "Build a prompt")}
   <div class="builder">
     <form class="card" id="bform">
       ${FIELDS.map(([k, label, hint]) => `<label class="field"><span><b>${label[0]}</b>${label.slice(1)} <small>${hint}</small></span><textarea name="${k}" rows="2"></textarea></label>`).join("")}
@@ -1494,7 +1495,7 @@ async function doSignIn(btn) {
   btn.disabled = true;
   try {
     const r = await account.signIn();
-    if (r?.user) notify("Signed in", `Welcome, ${r.user.displayName || "friend"}!`);
+    if (r?.user) notify("Signed in", "Welcome to AI Skills Lab!");
   } catch (e) {
     console.warn(e);
     const why = e?.code === "auth/unauthorized-domain" ? "Sign-in isn't switched on for this address yet."
@@ -1512,12 +1513,12 @@ function renderAccount(st) {
   el.hidden = !account.enabled() || !st.ready;
   if (el.hidden) return;
   if (!st.user) return void (el.innerHTML = `<a class="btn small acct-in" href="#/signin">${icon("user", 16)}<span>Sign in</span></a>`);
-  const name = st.profile?.name || st.user.displayName || "Learner", photo = st.profile?.photo || st.user.photoURL || "";
+  const name = st.profile?.name || "Learner", emoji = st.profile?.emoji || "", photo = account.isTeacher() ? st.profile?.photo : "";
   const role = account.role();
   el.innerHTML = `
-    <button class="acct-me" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your account: ${esc(name)}">${CU.avatar(UI, name, photo)}</button>
+    <button class="acct-me" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your account: ${esc(name)}">${CU.avatar(UI, name, emoji, "", photo)}</button>
     <div class="acct-menu" hidden>
-      <div class="acct-who">${CU.avatar(UI, name, photo)}<div><b>${esc(name)}</b><span>${role === "super" ? "Super admin" : role === "admin" ? "Admin" : account.needsConfirm() ? "Email not confirmed" : "Signed in"}</span></div></div>
+      <div class="acct-who">${CU.avatar(UI, name, emoji, "", photo)}<div><b>${esc(name)}</b><span>${role === "super" ? "Super admin" : role === "admin" ? "Admin" : role === "teacher" ? "Verified teacher" : account.needsConfirm() ? "Email not confirmed" : "Signed in"}</span></div></div>
       <a href="#/write">${icon("pencil", 16)} Write a post</a>
       <a href="#/my-posts">${icon("doc", 16)} My posts</a>
       <a href="#/class">${icon("users", 16)} Classes</a>
@@ -1574,6 +1575,7 @@ const routes = [
   [/^#\/blog\/c\/([\w-]+)$/, (id) => CU.communityPostPage(pageUI, id), "blog"],
   [/^#\/signin$/, () => CU.signInPage(pageUI), "blog"],
   [/^#\/account$/, () => CU.accountPage(pageUI), "blog"],
+  [/^#\/welcome$/, () => CU.welcomePage(pageUI), "blog"],
   [/^#\/class$/, () => CL.classPage(pageUI), "teachers"],
   [/^#\/class\/join\/([A-Za-z0-9]{6})$/, (code) => CL.classPage(pageUI, code), "teachers"],
   [/^#\/class\/([A-Za-z0-9]{6})$/, (code) => CL.teacherPage(pageUI, code), "teachers"],
@@ -1598,7 +1600,8 @@ function render() {
   const h = location.hash;
   const hit = routes.find(([re]) => re.test(h));
   const mine = ++navId;
-  pageUI = { ...UI, view: (...a) => { if (mine === navId) view(...a); } };
+  // once you have moved on, a slow page neither draws nor finds anything (its setup code then does nothing)
+  pageUI = { ...UI, view: (...a) => { if (mine === navId) view(...a); }, $: (s) => (mine === navId ? $(s) : document.createElement("div")) };
   hit ? hit[1](...h.match(hit[0]).slice(1)) : notFound();
   const seg = (h.match(/^#\/([a-z-]+)/) || [])[1] || "home";
   count(`view:${hit ? seg : "not-found"}`);
@@ -1672,13 +1675,18 @@ if (typeof document !== "undefined") {
   account.onAccount((st) => {
     renderAccount(st);
     const key = st.ready ? `${st.user?.uid || ""}:${account.role() || ""}` : undefined;
-    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin|signin|class|certificate|account)/.test(location.hash)) render();
+    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin|signin|class|certificate|account|welcome)/.test(location.hash)) render();
     if (key !== undefined) seen = key;
+    // signed in without a username yet: choose one first, then carry on where you were
+    if (account.needsUsername() && location.hash !== "#/welcome") {
+      try { if (!sessionStorage.getItem("asl-back")) sessionStorage.setItem("asl-back", location.hash === "#/signin" ? "#/" : location.hash || "#/"); } catch {}
+      return void (location.hash = "#/welcome");
+    }
     // signed in from the sign-in page: back to where you were
     if (st.ready && st.user && location.hash === "#/signin") {
       let back = "#/";
       try { back = sessionStorage.getItem("asl-back") || "#/"; sessionStorage.removeItem("asl-back"); } catch {}
-      location.replace(location.pathname + location.search + (back === "#/signin" ? "#/" : back));
+      location.replace(location.pathname + location.search + safeBack(back));
     }
   });
   CU.initAuthForms(UI);

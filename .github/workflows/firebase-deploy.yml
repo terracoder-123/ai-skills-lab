@@ -45,3 +45,11 @@ jobs:
 
       - name: Publish the site and the database rules
         run: npx --yes firebase-tools@15.37.0 deploy --only hosting,firestore:rules --project "$PROJECT" --non-interactive
+
+      - name: Check the live site sends its security headers
+        run: |
+          sleep 20
+          curl -sSfI https://ai-skills-lab.online/ | tee headers.txt
+          grep -qi '^content-security-policy:' headers.txt
+          grep -qi '^x-content-type-options: nosniff' headers.txt
+          grep -qi '^x-frame-options: sameorigin' headers.txt

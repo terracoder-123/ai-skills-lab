@@ -17,6 +17,22 @@ service cloud.firestore {
     function text(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     // Google accounts come confirmed; email accounts confirm their address by the link we email them
     function confirmed() { return request.auth.token.email_verified == true; }
+    // Verified teachers (and admins) get a few extra classroom tools and may use a photo as their picture
+    function isTeacher() { return hasProfile() && profile().role in ['teacher', 'admin', 'super']; }
+    function me() { return getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    // A profile picture is an emoji (field "emoji"); verified teachers may also add a small JPEG photo
+    function photoOk(d, role) {
+      return d.get('photo', '') == ''
+        || (role in ['teacher', 'admin', 'super'] && d.photo is string && d.photo.size() <= 60000
+          && d.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$'));
+    }
+    // Admins can take a photo away (with teacher status), but never put one in
+    function photoCleared(d, before) { return d.get('photo', '') == '' || d.get('photo', '') == before.get('photo', ''); }
+    // The name people see: "Learner" until they choose a username, then the username as they typed it
+    function nameOk(d) {
+      return (d.name == 'Learner' && !('username' in d))
+        || ('username' in d && d.username.matches('^[a-z0-9_]{3,20}$') && d.name.lower() == d.username);
+    }
 
     match /users/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
@@ -24,19 +40,32 @@ service cloud.firestore {
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'photo', 'role', 'createdAt'])
         && request.resource.data.role == 'user'
-        && text(request.resource.data.name, 1, 80)
-        && text(request.resource.data.get('photo', ''), 0, 2048)
+        && request.resource.data.name == 'Learner'
+        && request.resource.data.get('photo', '') == ''
         && request.resource.data.createdAt == request.time;
       allow update: if signedIn() && (
-        // people may update their own name and photo
+        // people may change their own username and picture, and ask to be a verified teacher (school). The
+        // username must be claimed by them in usernames/ in the same write (profile.js).
         (request.auth.uid == uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'photo'])
-          && text(request.resource.data.name, 1, 80)
-          && text(request.resource.data.get('photo', ''), 0, 2048))
-        // a super admin may make someone an admin or a user again, but not change themselves or another super admin
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'photo', 'username', 'emoji', 'school'])
+          && nameOk(request.resource.data)
+          && photoOk(request.resource.data, resource.data.role)
+          && text(request.resource.data.get('emoji', ''), 0, 16)
+          && text(request.resource.data.get('school', ''), 0, 100)
+          && (!('username' in request.resource.data)
+            || getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid))
+        // admins verify teachers, or turn them back into ordinary users (their photo goes too)
+        || (isAdmin() && request.auth.uid != uid && resource.data.role in ['user', 'teacher']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'school', 'photo'])
+          && request.resource.data.role in ['user', 'teacher']
+          && photoCleared(request.resource.data, resource.data)
+          && (request.resource.data.role == 'teacher' || request.resource.data.get('photo', '') == ''))
+        // a super admin may also make someone an admin; never themselves or another super admin
         || (isSuper() && request.auth.uid != uid && resource.data.role != 'super'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
-          && request.resource.data.role in ['user', 'admin'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'school', 'photo'])
+          && request.resource.data.role in ['user', 'teacher', 'admin']
+          && photoCleared(request.resource.data, resource.data)
+          && (request.resource.data.role != 'user' || request.resource.data.get('photo', '') == ''))
       );
       allow delete: if (signedIn() && request.auth.uid == uid && resource.data.role != 'super')
         || (isSuper() && request.auth.uid != uid && resource.data.role != 'super');
@@ -46,16 +75,41 @@ service cloud.firestore {
         allow read, delete: if signedIn() && request.auth.uid == uid;
         allow create, update: if signedIn() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['name', 'teacherName', 'joinedAt'])
-          && text(request.resource.data.name, 1, 60) && text(request.resource.data.teacherName, 1, 80);
+          && request.resource.data.name == get(/databases/$(database)/documents/classes/$(code)).data.name
+          && request.resource.data.teacherName == get(/databases/$(database)/documents/classes/$(code)).data.teacherName;
       }
     }
 
+    // A verified teacher's public card (name, picture, school), so their students can see who teaches them
+    match /teachers/{uid} {
+      allow get: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid && isTeacher()
+        && request.resource.data.keys().hasOnly(['name', 'emoji', 'photo', 'school'])
+        && request.resource.data.name == me().name
+        && text(request.resource.data.get('emoji', ''), 0, 16)
+        && text(request.resource.data.get('school', ''), 0, 100)
+        && photoOk(request.resource.data, profile().role);
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
+    // Usernames are unique: usernames/{lowercase name} holds the uid of whoever claimed it. Anyone can check
+    // whether a name is free; a claim only counts when the person's profile takes that username in the
+    // same write, and only its owner (or a super admin) can let it go.
+    match /usernames/{name} {
+      allow get: if true;
+      allow create: if signedIn() && name.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == name;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isSuper());
+    }
+
     function validPost(d) {
-      return d.keys().hasOnly(['title', 'body', 'authorUid', 'authorName', 'authorPhoto', 'status', 'official', 'note', 'createdAt', 'updatedAt', 'publishedAt'])
+      return d.keys().hasOnly(['title', 'body', 'authorUid', 'authorName', 'authorPhoto', 'authorEmoji', 'status', 'official', 'note', 'createdAt', 'updatedAt', 'publishedAt'])
         && text(d.title, 4, 120)
         && text(d.body, 80, 20000)
         && text(d.authorName, 1, 80)
         && text(d.get('authorPhoto', ''), 0, 2048)
+        && text(d.get('authorEmoji', ''), 0, 16)
         && text(d.get('note', ''), 0, 300)
         && d.status in ['pending', 'published', 'rejected']
         && d.official is bool;
@@ -67,6 +121,9 @@ service cloud.firestore {
       allow create: if signedIn() && confirmed()
         && validPost(request.resource.data)
         && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.authorName == profile().name
+        && request.resource.data.get('authorEmoji', '') == profile().get('emoji', '')
+        && request.resource.data.get('authorPhoto', '') == ''
         && request.resource.data.createdAt == request.time
         && ((request.resource.data.status == 'pending' && request.resource.data.official == false)
           || (isAdmin() && request.resource.data.status == 'published'));
@@ -100,7 +157,9 @@ service cloud.firestore {
     // Classroom mode: a teacher's class (the code is the document id) and what they see of each student
     function teaches(code) { return signedIn() && get(/databases/$(database)/documents/classes/$(code)).data.teacherUid == request.auth.uid; }
     function summary(d) {
-      return text(d.name, 1, 80) && d.passed is int && d.passed >= 0 && d.passed <= 100 && d.xp is int && d.xp >= 0 && d.xp <= 10000000;
+      return d.name == profile().name && d.get('emoji', '') == profile().get('emoji', '')
+        && (!('done' in d) || (d.done is string && d.done.matches('^[01]{0,100}$')))
+        && d.passed is int && d.passed >= 0 && d.passed <= 100 && d.xp is int && d.xp >= 0 && d.xp <= 10000000;
     }
     match /classes/{code} {
       allow get: if signedIn(); // knowing the code is what lets someone join
@@ -108,10 +167,15 @@ service cloud.firestore {
       allow create: if signedIn() && confirmed() && code.matches('^[A-HJ-NP-Z2-9]{6}$')
         && request.resource.data.keys().hasOnly(['name', 'teacherUid', 'teacherName', 'createdAt'])
         && request.resource.data.teacherUid == request.auth.uid
-        && text(request.resource.data.name, 2, 60) && text(request.resource.data.teacherName, 1, 80)
+        && text(request.resource.data.name, 2, 60) && request.resource.data.teacherName == profile().name
         && request.resource.data.createdAt == request.time;
+      // the teacher may rename the class; verified teachers may also post a short announcement for it
       allow update: if signedIn() && resource.data.teacherUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']) && text(request.resource.data.name, 2, 60);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'note', 'teacherName'])
+        && text(request.resource.data.name, 2, 60)
+        && request.resource.data.teacherName == profile().name
+        && text(request.resource.data.get('note', ''), 0, 280)
+        && (request.resource.data.get('note', '') == resource.data.get('note', '') || isTeacher());
       allow delete: if signedIn() && resource.data.teacherUid == request.auth.uid;
 
       match /members/{uid} {
@@ -119,11 +183,11 @@ service cloud.firestore {
         allow list: if teaches(code);
         allow create: if signedIn() && request.auth.uid == uid
           && exists(/databases/$(database)/documents/classes/$(code))
-          && request.resource.data.keys().hasOnly(['name', 'passed', 'xp', 'joinedAt', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['name', 'emoji', 'passed', 'xp', 'done', 'joinedAt', 'updatedAt'])
           && summary(request.resource.data)
           && request.resource.data.joinedAt == request.time && request.resource.data.updatedAt == request.time;
         allow update: if signedIn() && request.auth.uid == uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'passed', 'xp', 'updatedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'emoji', 'passed', 'xp', 'done', 'updatedAt'])
           && summary(request.resource.data) && request.resource.data.updatedAt == request.time;
         allow delete: if signedIn() && (request.auth.uid == uid || teaches(code));
       }
