@@ -325,6 +325,26 @@ for (const [id, codes] of Object.entries(LESSON_CODES)) {
   assert.ok(!isAvatar("<b>") && avatarPicker(esc).includes('type="radio"') && avatarPicker(esc, AVATARS[3][0]).includes(`value="${AVATARS[3][0]}" checked`), "the picker works");
 }
 
+// Security: every inline script on every page is allowed by its fingerprint in the Content-Security-Policy,
+// the hosting config sends the security headers, and the password, photo and return-link checks hold
+{
+  const { createHash } = await import("node:crypto");
+  const hosting = JSON.parse(readFileSync(new URL("./firebase.json", import.meta.url), "utf8")).hosting;
+  const hdr = Object.fromEntries(hosting.headers.find((h) => h.source === "**").headers.map((h) => [h.key, h.value]));
+  for (const k of ["Content-Security-Policy", "X-Content-Type-Options", "Referrer-Policy", "X-Frame-Options", "Permissions-Policy", "Strict-Transport-Security"]) assert.ok(hdr[k], `firebase.json needs ${k}: run node build.mjs`);
+  const csp = hdr["Content-Security-Policy"];
+  assert.ok(/object-src 'none'/.test(csp) && /frame-ancestors 'self'/.test(csp) && !/'unsafe-eval'/.test(csp) && !/script-src[^;]*'unsafe-inline'/.test(csp), "the CSP must stay strict");
+  const pages = (dir) => readdirSync(new URL(dir, import.meta.url), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "vendor" ? [] : pages(dir + e.name + "/")) : e.name.endsWith(".html") ? [dir + e.name] : []));
+  for (const f of pages("./docs/")) for (const m of readFileSync(new URL(f, import.meta.url), "utf8").matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g))
+    assert.ok(csp.includes(`'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`), `${f}: an inline script isn't in the CSP: run node build.mjs`);
+  const { passwordProblem, safeBack, isPhoto } = await import("./docs/profile.js");
+  for (const bad of ["short1", "password123", "qwerty123", "aaaaaaaaaa", "sam_k_rocks!", "jane.doe2026"]) assert.ok(passwordProblem(bad, { email: "jane.doe@example.com", username: "Sam_K" }), `${bad} should be refused`);
+  for (const good of ["correct-horse-battery", "Purple Koala Jumps 42"]) assert.equal(passwordProblem(good, { email: "jane@example.com", username: "Sam_K" }), "", `${good} should be fine`);
+  assert.equal(safeBack("#/learn"), "#/learn");
+  for (const bad of ["//evil.example", "https://evil.example", "#/welcome", "javascript:alert(1)", "#/x\"onload"]) assert.equal(safeBack(bad), "#/", `return link ${bad}`);
+  assert.ok(isPhoto("data:image/jpeg;base64,AAAA") && !isPhoto("https://example.com/a.jpg") && !isPhoto("data:image/svg+xml;base64,AAAA") && !isPhoto("data:image/jpeg;base64,AA\"onerror=x"), "only small JPEG photos");
+}
+
 // Misc
 assert.deepEqual([...shuffle([1, 2, 3, 4])].sort(), [1, 2, 3, 4]);
 assert.equal(cover("abc"), cover("abc"), "covers must be stable per post");
