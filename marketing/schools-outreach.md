@@ -65,7 +65,7 @@ Many schools are working out how to teach students to use generative AI safely a
 - **Covers all six principles** of the Australian Framework for Generative AI in Schools, and supports Digital Technologies and the Digital Literacy capability
 - **24 short lessons**, Years 3 to 12, each with a quiz, a printable worksheet and slides
 - **Classroom mode** for teachers to see student progress
-- **Privacy first:** no ads, no tracking cookies; students can do the lessons without an account; classes use first names or nicknames; anyone can delete their account and data at any time
+- **Privacy first:** no ads, no tracking cookies; students can do the lessons without an account; accounts use usernames and emoji pictures, never real names or photos; anyone can delete their account and data at any time
 
 A one-page overview is attached (or: https://ai-skills-lab.online/schools/ai-skills-lab-flyer.pdf), and the privacy policy is at https://ai-skills-lab.online/privacy/.
 
@@ -119,7 +119,7 @@ I'm the maker of AI Skills Lab (https://ai-skills-lab.online/schools/), a free c
 
 - 24 lessons, Years 3 to 12, each with a quiz, a printable worksheet and slides
 - Covers all six principles of the Australian Framework for Generative AI in Schools
-- Classroom mode, and a privacy-first design (no ads, no tracking cookies, nickname-only classes)
+- Classroom mode, and a privacy-first design (no ads, no tracking cookies, usernames instead of real names)
 
 Would it be useful to share it with your members in a newsletter, or would a short session at a meet-up or conference be helpful? I'm happy to provide a write-up, screenshots or a demo.
 

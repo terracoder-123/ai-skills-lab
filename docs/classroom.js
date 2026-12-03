@@ -1,5 +1,5 @@
 // Classroom mode. A teacher starts a class and shares its 6-letter code; students sign in and join with it.
-// The teacher sees each student's nickname, lessons passed, XP and when they were last active, nothing more.
+// The teacher sees each student's username and picture, lessons passed, XP and when they were last active, nothing more.
 // Firestore: classes/{code} (name, teacher), classes/{code}/members/{uid} (what the teacher sees), and
 // users/{uid}/classes/{code} (each student's own list, so their progress reaches every class they're in).
 import * as A from "./account.js";
@@ -13,7 +13,7 @@ const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I to mix up
 export const CODE = /^[A-HJ-NP-Z2-9]{6}$/;
 export const cleanCode = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => ALPHABET[b % ALPHABET.length]).join("");
-const nameOf = (st) => (st.profile?.name || st.user?.displayName || "Learner").slice(0, 80);
+const nameOf = (st) => (st.profile?.name || "Learner").slice(0, 80);
 const fail = (e) => (e?.code === "permission-denied" ? "You don't have permission to do that." : e?.code === "unavailable" || !navigator.onLine ? "You seem to be offline. Try again when you're connected." : "Something went wrong. Please try again.");
 
 // ---------- data ----------
@@ -57,7 +57,7 @@ export async function joinClass(code) {
   const s = summary(progress.get());
   const ref = sdk.doc(db, "classes", code, "members", uid);
   const there = await sdk.getDoc(ref).then((x) => x.exists()).catch(() => false);
-  if (!there) await sdk.setDoc(ref, { name: nameOf(st), ...s, joinedAt: sdk.serverTimestamp(), updatedAt: sdk.serverTimestamp() });
+  if (!there) await sdk.setDoc(ref, { name: nameOf(st), emoji: st.profile?.emoji || "", ...s, joinedAt: sdk.serverTimestamp(), updatedAt: sdk.serverTimestamp() });
   await sdk.setDoc(sdk.doc(db, "users", uid, "classes", code), { name: c.name, teacherName: c.teacherName, joinedAt: sdk.serverTimestamp() });
   return c;
 }
@@ -92,10 +92,10 @@ onCloudSave(async (s, uid) => {
   try {
     const { sdk, db } = await fs();
     joined ??= (await myClasses()).map((c) => c.code);
-    const name = nameOf(A.current());
+    const name = nameOf(A.current()), emoji = A.current().profile?.emoji || "";
     for (const code of joined) {
       try {
-        await sdk.updateDoc(sdk.doc(db, "classes", code, "members", uid), { name, ...s, updatedAt: sdk.serverTimestamp() });
+        await sdk.updateDoc(sdk.doc(db, "classes", code, "members", uid), { name, emoji, ...s, updatedAt: sdk.serverTimestamp() });
       } catch (e) {
         if (e?.code === "not-found" || e?.code === "permission-denied") {
           await sdk.deleteDoc(sdk.doc(db, "users", uid, "classes", code)).catch(() => {});
@@ -114,7 +114,7 @@ const ago = (ui, t) => {
   return s < 90 ? "just now" : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : s < 86400 * 14 ? `${Math.round(s / 86400)} days ago` : ui.fmtDate(new Date(t));
 };
 const ms = (v) => (v?.toMillis ? v.toMillis() : typeof v === "number" ? v : 0);
-const PRIVACY = "Your teacher sees your nickname, how many lessons you've passed, your XP and when you were last active. Nothing else.";
+const PRIVACY = "Your teacher sees your username and picture, how many lessons you've passed, your XP and when you were last active. Nothing else.";
 
 function gate(ui, title, lead) {
   const st = A.current();
@@ -218,7 +218,7 @@ export async function teacherPage(ui, code) {
     ${people.length ? `<div class="table-wrap"><table class="roster">
       <thead><tr><th scope="col">Student</th><th scope="col">Lessons passed</th><th scope="col">XP</th><th scope="col">Last active</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
       <tbody>${people.map((p) => `<tr>
-        <th scope="row">${ui.esc(p.name)}</th>
+        <th scope="row">${p.emoji ? `<span class="r-emo" aria-hidden="true">${ui.esc(p.emoji)}</span> ` : ""}${ui.esc(p.name)}</th>
         <td><span class="rbar"><i style="width:${Math.round(((p.passed || 0) / total) * 100)}%"></i></span> ${p.passed || 0} / ${total}</td>
         <td>${(p.xp || 0).toLocaleString("en-AU")}</td>
         <td>${ago(ui, ms(p.updatedAt))}</td>

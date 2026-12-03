@@ -1776,7 +1776,7 @@ The lesson links to the Privacy and security sub-strand of the Australian Curric
 
 ## Want to keep going?
 
-If your class enjoys it, the six Beginner lessons make a tidy one-a-week unit for the rest of the term. Classroom mode lets you see who has passed each quiz, and it only shows a nickname, lessons passed, XP and when each student was last active.
+If your class enjoys it, the six Beginner lessons make a tidy one-a-week unit for the rest of the term. Classroom mode lets you see who has passed each quiz, and it only shows each student's username and picture, lessons passed, XP and when they were last active.
 
 I'd love to hear how it goes in your classroom, even if it's just one thing to change.`,
   },

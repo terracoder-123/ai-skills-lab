@@ -1494,7 +1494,7 @@ async function doSignIn(btn) {
   btn.disabled = true;
   try {
     const r = await account.signIn();
-    if (r?.user) notify("Signed in", `Welcome, ${r.user.displayName || "friend"}!`);
+    if (r?.user) notify("Signed in", "Welcome to AI Skills Lab!");
   } catch (e) {
     console.warn(e);
     const why = e?.code === "auth/unauthorized-domain" ? "Sign-in isn't switched on for this address yet."
@@ -1512,12 +1512,12 @@ function renderAccount(st) {
   el.hidden = !account.enabled() || !st.ready;
   if (el.hidden) return;
   if (!st.user) return void (el.innerHTML = `<a class="btn small acct-in" href="#/signin">${icon("user", 16)}<span>Sign in</span></a>`);
-  const name = st.profile?.name || st.user.displayName || "Learner", photo = st.profile?.photo || st.user.photoURL || "";
+  const name = st.profile?.name || "Learner", emoji = st.profile?.emoji || "";
   const role = account.role();
   el.innerHTML = `
-    <button class="acct-me" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your account: ${esc(name)}">${CU.avatar(UI, name, photo)}</button>
+    <button class="acct-me" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your account: ${esc(name)}">${CU.avatar(UI, name, emoji)}</button>
     <div class="acct-menu" hidden>
-      <div class="acct-who">${CU.avatar(UI, name, photo)}<div><b>${esc(name)}</b><span>${role === "super" ? "Super admin" : role === "admin" ? "Admin" : account.needsConfirm() ? "Email not confirmed" : "Signed in"}</span></div></div>
+      <div class="acct-who">${CU.avatar(UI, name, emoji)}<div><b>${esc(name)}</b><span>${role === "super" ? "Super admin" : role === "admin" ? "Admin" : account.needsConfirm() ? "Email not confirmed" : "Signed in"}</span></div></div>
       <a href="#/write">${icon("pencil", 16)} Write a post</a>
       <a href="#/my-posts">${icon("doc", 16)} My posts</a>
       <a href="#/class">${icon("users", 16)} Classes</a>
@@ -1574,6 +1574,7 @@ const routes = [
   [/^#\/blog\/c\/([\w-]+)$/, (id) => CU.communityPostPage(pageUI, id), "blog"],
   [/^#\/signin$/, () => CU.signInPage(pageUI), "blog"],
   [/^#\/account$/, () => CU.accountPage(pageUI), "blog"],
+  [/^#\/welcome$/, () => CU.welcomePage(pageUI), "blog"],
   [/^#\/class$/, () => CL.classPage(pageUI), "teachers"],
   [/^#\/class\/join\/([A-Za-z0-9]{6})$/, (code) => CL.classPage(pageUI, code), "teachers"],
   [/^#\/class\/([A-Za-z0-9]{6})$/, (code) => CL.teacherPage(pageUI, code), "teachers"],
@@ -1672,8 +1673,13 @@ if (typeof document !== "undefined") {
   account.onAccount((st) => {
     renderAccount(st);
     const key = st.ready ? `${st.user?.uid || ""}:${account.role() || ""}` : undefined;
-    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin|signin|class|certificate|account)/.test(location.hash)) render();
+    if (key !== undefined && seen !== undefined && key !== seen && /^#\/(write|my-posts|admin|signin|class|certificate|account|welcome)/.test(location.hash)) render();
     if (key !== undefined) seen = key;
+    // signed in without a username yet: choose one first, then carry on where you were
+    if (account.needsUsername() && location.hash !== "#/welcome") {
+      try { if (!sessionStorage.getItem("asl-back")) sessionStorage.setItem("asl-back", location.hash === "#/signin" ? "#/" : location.hash || "#/"); } catch {}
+      return void (location.hash = "#/welcome");
+    }
     // signed in from the sign-in page: back to where you were
     if (st.ready && st.user && location.hash === "#/signin") {
       let back = "#/";

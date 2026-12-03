@@ -200,7 +200,7 @@ assert.ok(llms.startsWith("# AI Skills Lab\n\n> "), "llms.txt needs a title and 
 for (const l of lessons) assert.ok(llms.includes(`/lesson/${l.id}/)`), `llms.txt is missing ${l.id}: run node build.mjs`);
 for (const p of posts) assert.ok(llms.includes(`/blog/${p.slug}/)`), `llms.txt is missing ${p.slug}: run node build.mjs`);
 
-for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js", "theme.js", "cloud.js", "classroom.js", "certificate.js", "stats.js"]) {
+for (const f of ["app.js", "content.js", "extras.js", "visuals.js", "index.html", "fx.js", "core.js", "guide.js", "buddy.js", "xp.js", "daily.js", "looks.js", "store.js", "sync.js", "pwa.js", "teach.js", "sw.js", "manifest.webmanifest", "account.js", "community.js", "community-ui.js", "firebase-config.js", "guide-tips.js", "theme.js", "cloud.js", "classroom.js", "certificate.js", "stats.js", "profile.js"]) {
   const hit = readFileSync(new URL("./docs/" + f, import.meta.url), "utf8").replace(/©/g, "").match(/\p{Extended_Pictographic}/u);
   assert.ok(!hit, `${f}: contains emoji ${hit}`);
 }
@@ -224,7 +224,7 @@ for (const part of ["data-signin", 'data-auth="login"', 'data-auth="signup"', 'd
   assert.ok(card.includes(part), `the sign-in card is missing ${part}`);
 assert.ok(readFileSync(new URL("./firestore.rules", import.meta.url), "utf8").includes("signedIn() && confirmed()"), "email accounts must confirm their address before posting");
 const fbBundle = readFileSync(new URL("./docs/vendor/firebase/firebase.js", import.meta.url), "utf8");
-for (const fn of ["createUserWithEmailAndPassword", "signInWithEmailAndPassword", "sendPasswordResetEmail", "sendEmailVerification", "updateProfile", "reload"])
+for (const fn of ["createUserWithEmailAndPassword", "signInWithEmailAndPassword", "sendPasswordResetEmail", "sendEmailVerification", "updateProfile", "reload", "runTransaction"])
   assert.ok(new RegExp(`as ${fn}[,}]`).test(fbBundle), `the Firebase bundle needs ${fn}`);
 
 // Classes, certificates, reminders and visitor counts
@@ -311,6 +311,18 @@ for (const [id, codes] of Object.entries(LESSON_CODES)) {
     assert.ok(worksheetHtml(l, "example.org").includes(c), `${id}: worksheet is missing ${c}`);
     assert.ok(schoolsHtml.includes(c), `schools page is missing ${c}`);
   }
+}
+
+// Usernames and emoji pictures: sensible names pass, contact details and rude or reserved names don't,
+// every emoji is a single real emoji with a name for screen readers, and the picker escapes nothing odd
+{
+  const { checkUsername, AVATARS, isAvatar, avatarPicker, usernameKey } = await import("./docs/profile.js");
+  for (const ok of ["Sam_K", "koala42", "Blue_Fox", "Sussex_Kid", "abc"]) assert.equal(checkUsername(ok), "", `${ok} should be allowed`);
+  for (const bad of ["ab", "a".repeat(21), "Sam K", "sam@mail", "kid0412345678", "admin", "Kai", "f" + "uck_off"]) assert.ok(checkUsername(bad), `${bad} should be refused`);
+  assert.equal(usernameKey("  Sam_K "), "sam_k");
+  assert.equal(new Set(AVATARS.map(([e]) => e)).size, AVATARS.length, "each emoji once");
+  for (const [e, label] of AVATARS) assert.ok(/^\p{Extended_Pictographic}$/u.test(e) && label.length > 1 && isAvatar(e), `avatar ${label}`);
+  assert.ok(!isAvatar("<b>") && avatarPicker(esc).includes('type="radio"') && avatarPicker(esc, AVATARS[3][0]).includes(`value="${AVATARS[3][0]}" checked`), "the picker works");
 }
 
 // Misc

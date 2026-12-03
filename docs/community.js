@@ -2,7 +2,7 @@
 // may do what). Public reads (published posts, Kai's settings) use Firestore's REST API, so visitors
 // never download the Firebase SDK; anything signed in goes through account.js.
 import { firebaseConfig, configured, emulators, EMU } from "./firebase-config.js";
-import { firebase, current, photoOf } from "./account.js";
+import { firebase, current } from "./account.js";
 
 // ---------- rules shared with firestore.rules (test.mjs and test-rules.mjs check them) ----------
 export const LIMITS = { title: [4, 120], body: [80, 20000], tips: 12, tip: [2, 140], greeting: [0, 220], announcement: [0, 180] };
@@ -89,14 +89,14 @@ const byNewest = (a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.crea
 const me = () => {
   const { user, profile } = current();
   if (!user) throw new Error("Please sign in first.");
-  return { uid: user.uid, name: (profile?.name || user.displayName || "Learner").slice(0, 80), photo: photoOf(profile?.photo || user.photoURL) };
+  return { uid: user.uid, name: (profile?.name || "Learner").slice(0, 80), emoji: profile?.emoji || "" };
 };
 
 // A new post: people's posts wait for review; admins can publish straight away as an official post
 export async function submitPost({ title, body }, { official = false } = {}) {
   const { sdk, db } = await firebase();
   const u = me(), now = sdk.serverTimestamp();
-  const post = { title: title.trim(), body: body.trim(), authorUid: u.uid, authorName: u.name, authorPhoto: u.photo, status: official ? "published" : "pending", official, createdAt: now, updatedAt: now };
+  const post = { title: title.trim(), body: body.trim(), authorUid: u.uid, authorName: u.name, authorEmoji: u.emoji, status: official ? "published" : "pending", official, createdAt: now, updatedAt: now };
   if (official) post.publishedAt = now;
   return (await sdk.addDoc(sdk.collection(db, "posts"), post)).id;
 }

@@ -26,16 +26,22 @@ const toFs = (v) => {
 };
 const NOW = Symbol("server time");
 
-// One write through :commit, so server timestamps and preconditions work like the SDK
-async function write(who, path, data, { update = false, merge = null } = {}) {
+// Writes through :commit, so server timestamps and preconditions work like the SDK. commit() sends several
+// at once, like a transaction: [{ path, data, update }, { delete: path }]
+function toWrite({ path, data, update = false, merge = null, any = false, delete: gone }) {
+  if (gone) return { delete: `${NAME}/${gone}` };
   const fields = {}, transforms = [];
   for (const [k, v] of Object.entries(data)) v === NOW ? transforms.push({ fieldPath: k, setToServerValue: "REQUEST_TIME" }) : (fields[k] = toFs(v));
   const w = { update: { name: `${NAME}/${path}`, fields }, updateTransforms: transforms };
   if (update) { w.currentDocument = { exists: true }; w.updateMask = { fieldPaths: (merge || Object.keys(data)).filter((k) => data[k] !== NOW) }; }
-  else w.currentDocument = { exists: false };
-  const r = await fetch(`${BASE}:commit`, { method: "POST", headers: { "Content-Type": "application/json", ...auth(who) }, body: JSON.stringify({ writes: [w] }) });
+  else if (!any) w.currentDocument = { exists: false }; // any: write whether or not it exists (an overwrite)
+  return w;
+}
+async function commit(who, ops) {
+  const r = await fetch(`${BASE}:commit`, { method: "POST", headers: { "Content-Type": "application/json", ...auth(who) }, body: JSON.stringify({ writes: ops.map(toWrite) }) });
   return r.status;
 }
+const write = (who, path, data, opts = {}) => commit(who, [{ path, data, ...opts }]);
 const get = async (who, path) => (await fetch(`${BASE}/${path}`, { headers: auth(who) })).status;
 const del = async (who, path) => (await fetch(`${BASE}/${path}`, { method: "DELETE", headers: auth(who) })).status;
 const list = async (who, collection, filter) => {
@@ -69,6 +75,31 @@ await test("people create their own profile, as a user only", async () => {
   no(await write("ana", "users/ana", { name: "Ana", photo: "", role: "admin", createdAt: NOW }), "profile as admin");
   no(await write("ana", "users/sam2", { name: "Ana", photo: "", role: "user", createdAt: NOW }), "someone else's profile");
   no(await write(null, "users/x", { name: "X", photo: "", role: "user", createdAt: NOW }), "signed out");
+});
+
+await test("usernames are unique, claimed with the profile, and only their owner lets them go", async () => {
+  for (const uid of ["sam", "ana"]) ok(await write("owner", `users/${uid}`, { name: "Learner", photo: "", role: "user", createdAt: NOW }), "seed " + uid);
+  const claim = (who, key, name, emoji = "\u{1F98A}") => commit(who, [
+    { path: `usernames/${key}`, data: { uid: who } },
+    { path: `users/${who}`, data: { name, username: key, emoji, photo: "" }, update: true },
+  ]);
+  ok(await claim("sam", "sam_k", "Sam_K"), "claim a username together with the profile");
+  no(await commit("ana", [{ path: "usernames/sam_k", data: { uid: "ana" }, any: true }, { path: "users/ana", data: { name: "SAM_K", username: "sam_k", emoji: "", photo: "" }, update: true }]), "taking over someone else's username");
+  no(await write("ana", "usernames/ana_b", { uid: "ana" }), "a claim on its own, without the profile");
+  no(await commit("ana", [{ path: "usernames/ana_b", data: { uid: "sam" } }, { path: "users/ana", data: { name: "ana_b", username: "ana_b", emoji: "", photo: "" }, update: true }]), "a claim in someone else's name");
+  no(await claim("ana", "ana-b", "ana-b"), "only letters, numbers and underscores");
+  no(await claim("ana", "ab", "ab"), "at least 3 characters");
+  no(await claim("ana", "ana_b", "Someone"), "the display name is the username");
+  no(await write("ana", "users/ana", { name: "sam_k", username: "sam_k" }, { update: true }), "taking a username without claiming it");
+  no(await write("ana", "users/ana", { role: "admin" }, { update: true }), "and still no promoting yourself");
+  ok(await write("sam", "users/sam", { emoji: "\u{1F428}" }, { update: true }), "change only the picture");
+  no(await write("sam", "users/sam", { emoji: "x".repeat(40) }, { update: true }), "a picture is a short emoji");
+  ok(await commit("sam", [{ path: "usernames/sammy", data: { uid: "sam" } }, { delete: "usernames/sam_k" }, { path: "users/sam", data: { name: "Sammy", username: "sammy" }, update: true }]), "change username, letting the old one go");
+  ok(await claim("ana", "sam_k", "Sam_K"), "a username that was let go is free again");
+  no(await del("ana", "usernames/sammy"), "letting go of someone else's username");
+  ok(await get(null, "usernames/sammy"), "anyone can check whether a username is taken");
+  no(await list(null, "usernames"), "but not list them all");
+  ok(await write("sam", "posts/p1", post("sam", { authorName: "Sammy", authorEmoji: "\u{1F428}" })), "posts carry the author's picture");
 });
 
 await test("nobody can promote themselves; only a super admin manages admins", async () => {
@@ -178,7 +209,7 @@ await test("classes: teachers start them, students join, only the teacher sees t
   ok(await list("sam", "classes", ["teacherUid", "sam"]), "a teacher lists their classes");
   no(await list("ana", "classes", ["teacherUid", "sam"]), "nobody lists someone else's classes");
   const me = { name: "Ana", passed: 2, xp: 120, joinedAt: NOW, updatedAt: NOW };
-  ok(await write("ana", "classes/ABC234/members/ana", me), "a student joins");
+  ok(await write("ana", "classes/ABC234/members/ana", { ...me, emoji: "\u{1F98A}" }), "a student joins, with their picture");
   no(await write("ana", "classes/ABC234/members/mod", { ...me, name: "Mod" }), "nobody joins as someone else");
   no(await write("ana", "classes/NOPE22/members/ana", me), "you can't join a class that doesn't exist");
   ok(await list("sam", "classes/ABC234/members"), "the teacher sees the roster");

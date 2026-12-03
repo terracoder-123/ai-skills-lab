@@ -5,13 +5,15 @@ import * as C from "./community.js";
 import { readStats, count } from "./stats.js";
 import { deleteEverything } from "./cloud.js";
 import { lessons } from "./content.js";
+import { avatarPicker, usernameField, checkUsername } from "./profile.js";
 
 const STATUS = { pending: ["Waiting for review", "wait"], published: ["Published", "ok"], rejected: ["Not approved", "no"] };
 const badge = (s) => `<span class="badge st-${(STATUS[s] || STATUS.pending)[1]}">${(STATUS[s] || STATUS.pending)[0]}</span>`;
 const when = (ui, t) => (t ? ui.fmtDate(new Date(t)) : "just now");
 const excerpt = (body) => body.replace(/^## /gm, "").replace(/\*\*/g, "").replace(/^- /gm, "").replace(/\s+/g, " ").trim().slice(0, 140);
-export const avatar = (ui, name, photo, cls = "") => photo
-  ? `<img class="av ${cls}" src="${ui.esc(photo)}" alt="" referrerpolicy="no-referrer" loading="lazy" width="36" height="36">`
+// A person's picture: the emoji they chose, or the first letter of their name (we never show real photos)
+export const avatar = (ui, name, emoji, cls = "") => emoji
+  ? `<span class="av emo ${cls}" aria-hidden="true">${ui.esc(emoji)}</span>`
   : `<span class="av ${cls}" aria-hidden="true">${ui.esc(((name || "?").trim()[0] || "?").toUpperCase())}</span>`;
 const failed = (e) => (e?.code === "permission-denied" ? "You don't have permission to do that." : e?.code === "unavailable" || !navigator.onLine ? "You seem to be offline. Try again when you're connected." : "Something went wrong. Please try again.");
 const loading = (ui, title) => ui.view(`${ui.head(title, "Loading...", "", "Community")}<p class="muted">One moment...</p>`, title);
@@ -38,7 +40,8 @@ export function signInCard(ui, title, text) {
         <div class="row"><button class="btn primary" type="submit">Log in</button><button class="link-btn" type="button" data-auth-tab="reset">Forgot your password?</button></div>
       </form>
       <form class="auth-form" data-auth="signup" novalidate hidden>
-        <label class="field"><span>First name or nickname</span><input class="input" name="name" autocomplete="nickname" maxlength="80" required><small>Shown on any blog posts you write. Please don't use your full name.</small></label>
+        ${usernameField(ui.esc)}
+        ${avatarPicker(ui.esc)}
         ${emailField()}
         <label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="new-password" minlength="8" required><small>At least 8 characters.</small></label>
         <label class="check"><input type="checkbox" name="age" required> <span>I'm 13 or older, or a parent or guardian has said I can make an account.</span></label>
@@ -52,7 +55,7 @@ export function signInCard(ui, title, text) {
         <p class="auth-msg" role="alert" hidden></p>
         <div class="row"><button class="btn primary" type="submit">Send reset link</button><button class="link-btn" type="button" data-auth-tab="login">Back to log in</button></div>
       </form>
-      <p class="small muted">Signing in is optional: the course works without it. With Google we keep your name and profile picture. With email we keep your name, and use your email address only to sign you in and send account emails.</p>
+      <p class="small muted">Signing in is optional: the course works without it. You choose a username and an emoji picture, and we never keep your real name or photo. Your email address is used only to sign you in and send account emails.</p>
     </div>
   </section>`;
 }
@@ -69,6 +72,7 @@ const AUTH_ERRORS = {
   "auth/network-request-failed": "Check your internet connection and try again.",
   "auth/operation-not-allowed": "Email sign-in isn't switched on yet. Please use Google for now.",
   "auth/user-disabled": "This account has been switched off.",
+  "username-taken": "That username is taken. Try adding a number or another word.",
 };
 const authError = (e) => AUTH_ERRORS[e?.code] || "Something went wrong. Please try again.";
 
@@ -85,12 +89,12 @@ function showAuth(box, kind) {
 async function submitAuth(ui, form) {
   const kind = form.dataset.auth, f = new FormData(form), msg = form.querySelector(".auth-msg"), btn = form.querySelector("[type=submit]");
   const say = (text, bad = true) => { msg.textContent = text; msg.classList.toggle("ok", !bad); msg.hidden = false; };
-  const email = String(f.get("email") || "").trim(), password = String(f.get("password") || ""), name = String(f.get("name") || "").trim().replace(/\s+/g, " ");
+  const email = String(f.get("email") || "").trim(), password = String(f.get("password") || ""), username = String(f.get("username") || "").trim(), emoji = String(f.get("emoji") || "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("Enter your email address.");
   if (kind === "login" && !password) return say("Enter your password.");
   if (kind === "signup") {
-    if (!name) return say("Enter a first name or nickname.");
-    if (ui.findSensitive(name).length) return say("Please use a first name or nickname, not contact details.");
+    const bad = checkUsername(username);
+    if (bad) return say(bad);
     if (password.length < 8) return say("Use at least 8 characters for your password.");
     if (!f.get("age")) return say("Please tick the box to confirm you're 13 or older, or have a parent's or guardian's permission.");
   }
@@ -100,8 +104,8 @@ async function submitAuth(ui, form) {
       const r = await A.logInWithEmail(email, password);
       ui.notify("Signed in", `Welcome back, ${r.user.displayName || "friend"}!`);
     } else if (kind === "signup") {
-      await A.signUpWithEmail(name.slice(0, 80), email, password);
-      ui.notify("Account created", `Welcome, ${name}! We've emailed you a link to confirm your address.`);
+      await A.signUpWithEmail(username, emoji, email, password);
+      ui.notify("Account created", `Welcome, ${username}! We've emailed you a link to confirm your address.`);
       count("signup");
     } else {
       await A.resetPassword(email);
@@ -138,8 +142,45 @@ export function signInPage(ui) {
   if (!A.enabled()) return void ui.view(`${ui.head(title, "Accounts are coming soon. Check back shortly!", "", "Community")}`, title);
   const st = A.current();
   if (!st.ready) return void loading(ui, title);
-  if (st.user) return void ui.view(`${ui.head(title, `You're signed in as ${ui.esc(st.profile?.name || st.user.displayName || "Learner")}.`, "", "Community")}<div class="row"><a class="btn primary" href="#/write">Write a post</a><a class="btn" href="#/my-posts">My posts</a></div>`, title);
-  ui.view(`${ui.head(title, "An account is optional. It lets you write for the AI Skills Lab blog.", "", "Community")}${signInCard(ui, "Welcome", "Log in, or create a free account in a minute.")}`, title);
+  if (st.user) return void ui.view(`${ui.head(title, `You're signed in as ${ui.esc(st.profile?.name || "Learner")}.`, "", "Community")}<div class="row"><a class="btn primary" href="#/learn">Go to the course</a><a class="btn" href="#/account">Your account</a></div>`, title);
+  ui.view(`${ui.head(title, "An account is optional. It saves your progress, lets you join a class and write for the blog.", "", "Community")}${signInCard(ui, "Welcome", "Log in, or create a free account in a minute.")}`, title);
+}
+
+// The username and emoji form, used on #/welcome and on Your account
+function profileForm(ui, st, button) {
+  return `<form class="auth-form profile-form" id="profile-form" novalidate>
+    ${usernameField(ui.esc, st.profile?.username ? st.profile.name : "")}
+    ${avatarPicker(ui.esc, st.profile?.emoji)}
+    <p class="auth-msg" role="alert" hidden></p>
+    <button class="btn primary" type="submit">${button}</button>
+  </form>`;
+}
+function wireProfileForm(ui, done) {
+  const form = ui.$("#profile-form"), msg = form.querySelector(".auth-msg"), btn = form.querySelector("[type=submit]");
+  const say = (text) => { msg.textContent = text; msg.hidden = false; };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(form), username = String(f.get("username") || "").trim(), bad = checkUsername(username);
+    if (bad) return say(bad);
+    btn.disabled = true;
+    try { await A.saveProfile(username, String(f.get("emoji") || "")); done(username); }
+    catch (err) { console.warn(err); say(err?.code === "username-taken" ? AUTH_ERRORS["username-taken"] : failed(err)); btn.disabled = false; }
+  };
+}
+
+// #/welcome: new Google sign-ins (and accounts from before usernames) choose a username and picture
+export function welcomePage(ui) {
+  const title = "Choose your username";
+  const st = gate(ui, title, "Sign in to set up your profile.", "Sign in to set up your profile.");
+  if (!st) return;
+  ui.view(`${ui.head(title, "Pick a username and a picture. They're shown on your posts and to your teacher, instead of your real name and photo.", "", "Your profile")}
+    <section class="card signin-card"><span class="sync-ic">${ui.icon("user", 26)}</span><div class="auth">${profileForm(ui, st, "Save and continue")}</div></section>`, title);
+  wireProfileForm(ui, (username) => {
+    ui.notify("All set", `Welcome, ${username}!`);
+    let back = "#/";
+    try { back = sessionStorage.getItem("asl-back") || "#/"; sessionStorage.removeItem("asl-back"); } catch {}
+    location.replace(location.pathname + location.search + (/^#\/(welcome|signin)/.test(back) ? "#/" : back));
+  });
 }
 
 // #/account: your account, and deleting it with everything saved in it
@@ -150,12 +191,16 @@ export function accountPage(ui) {
   const u = st.user, google = u.providerData.some((p) => p.providerId === "google.com");
   ui.view(`${ui.head(title, "What's saved in your account, and how to delete it.", "", "Community")}
     <section class="card signin-card">
-      ${avatar(ui, st.profile?.name || u.displayName, st.profile?.photo || "")}
+      ${avatar(ui, st.profile?.name, st.profile?.emoji, "big")}
       <div class="auth">
-        <h2>${ui.esc(st.profile?.name || u.displayName || "Learner")}</h2>
+        <h2>${ui.esc(st.profile?.name || "Learner")}</h2>
         <p class="small muted">${ui.esc(u.email || "")} · ${google ? "Signs in with Google" : "Signs in with email and password"}${A.needsConfirm() ? " · email not confirmed yet" : ""}</p>
-        <p>Your account keeps your name, your progress, the classes you've joined or teach, your certificate link if you made one, and any blog posts you wrote. <a href="privacy/">Privacy policy</a></p>
+        <p>Your account keeps your username and picture, your progress, the classes you've joined or teach, your certificate link if you made one, and any blog posts you wrote. <a href="privacy/">Privacy policy</a></p>
       </div>
+    </section>
+    <section class="card">
+      <h2>Your username and picture</h2>
+      ${profileForm(ui, st, "Save changes")}
     </section>
     <section class="card danger-zone">
       <h2>Delete my account</h2>
@@ -165,6 +210,7 @@ export function accountPage(ui) {
       <button class="btn danger" type="button" id="do-del" disabled>Delete my account and data</button>
       <p class="auth-msg" id="del-msg" role="alert" hidden></p>`}
     </section>`, title);
+  wireProfileForm(ui, (username) => { ui.notify("Saved", `You're now ${username}.`); accountPage(ui); });
   const box = ui.$("#confirm-del");
   if (!box) return;
   const btn = ui.$("#do-del"), msg = ui.$("#del-msg");
@@ -343,7 +389,7 @@ export async function communitySection(ui, el) {
       <a class="card post-card c-post" href="#/blog/c/${p.id}"><div class="pc-body">
         <span class="meta">${when(ui, p.publishedAt)} · ${p.official ? "From the team" : "Community post"}</span>
         <h3>${ui.esc(p.title)}</h3><p>${ui.esc(excerpt(p.body))}...</p>
-        <span class="c-by">${avatar(ui, p.authorName, p.authorPhoto, "sm")}${ui.esc(p.authorName)}</span>
+        <span class="c-by">${avatar(ui, p.authorName, p.authorEmoji, "sm")}${ui.esc(p.authorName)}</span>
       </div></a>`).join("")}${write}</div>
     ${posts.length ? "" : `<p class="muted small">No community posts yet. Yours could be the first!</p>`}`;
 }
@@ -357,7 +403,7 @@ export async function communityPostPage(ui, id) {
   <article class="post">
     <p class="crumb"><a href="#/blog">← All posts</a> <span class="tag">${p.official ? "From the team" : "Community post"}</span></p>
     <h1>${ui.esc(p.title)}</h1>
-    <div class="byline">${avatar(ui, p.authorName, p.authorPhoto)}<span>By ${ui.esc(p.authorName)} · ${when(ui, p.publishedAt)}</span></div>
+    <div class="byline">${avatar(ui, p.authorName, p.authorEmoji)}<span>By ${ui.esc(p.authorName)} · ${when(ui, p.publishedAt)}</span></div>
     ${ui.md(p.body)}
     <aside class="callout try"><strong>Want to write for the blog?</strong><p>Share what you've learned about using AI well. An admin reviews every post.</p><a class="btn small" href="#/write">Write a post</a></aside>
   </article>`, p.title, excerpt(p.body));
@@ -417,7 +463,7 @@ async function stats(ui, page) {
 const row = (ui, p, actions) => `
   <article class="card adm-post" data-id="${p.id}">
     <div class="adm-head">
-      ${avatar(ui, p.authorName, p.authorPhoto)}
+      ${avatar(ui, p.authorName, p.authorEmoji)}
       <div><h3>${ui.esc(p.title)}</h3><p class="small muted">${ui.esc(p.authorName)} · ${badge(p.status)}${p.official ? ' <span class="badge">Official</span>' : ""} · ${when(ui, p.updatedAt || p.createdAt)}</p></div>
     </div>
     <details class="adm-body"><summary>Read the post</summary><div class="lesson">${ui.md(p.body)}</div></details>
@@ -554,7 +600,7 @@ async function users(ui, page) {
   page(`<div class="table-wrap"><table class="sync-table users-table">
     <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Joined</th></tr></thead>
     <tbody>${list.map((u) => `<tr>
-      <td class="u-name">${avatar(ui, u.name, u.photo, "sm")}<span>${ui.esc(u.name || "Learner")}${u.uid === me ? " (you)" : ""}</span></td>
+      <td class="u-name">${avatar(ui, u.name, u.emoji, "sm")}<span>${ui.esc(u.name || "Learner")}${u.uid === me ? " (you)" : ""}</span></td>
       <td>${u.role === "super" || u.uid === me ? `<span class="badge${u.role === "super" ? " ok" : ""}">${ROLE[u.role] || "User"}</span>`
         : `<select class="input role-pick" data-uid="${u.uid}" aria-label="Role for ${ui.esc(u.name || "Learner")}"><option value="user"${u.role !== "admin" ? " selected" : ""}>User</option><option value="admin"${u.role === "admin" ? " selected" : ""}>Admin</option></select>`}</td>
       <td class="small muted">${u.createdAt ? when(ui, u.createdAt) : ""}</td></tr>`).join("")}</tbody>
