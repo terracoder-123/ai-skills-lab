@@ -1642,6 +1642,7 @@ html:not(.js) .boot { display: none; }
 .auth-form .input { width: 100%; max-width: none; }
 .auth-form .field small { margin: 0; font-weight: 500; }
 .auth-form .check { margin: 4px 0 14px; font-size: 0.94rem; }
+.auth-form .age-field .input { max-width: 120px; }
 .link-btn { padding: 0; border: 0; background: none; color: var(--a1); font: 700 0.92rem var(--f-body); cursor: pointer; }
 .link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
 .auth-msg { margin: 4px 0 12px; padding: 9px 12px; border-radius: 10px; font-size: 0.93rem; font-weight: 600; color: var(--t-ro); background: rgba(var(--c-ro), 0.1); border: 1px solid rgba(var(--c-ro), 0.35); }

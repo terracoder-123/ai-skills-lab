@@ -45,7 +45,8 @@ export function signInCard(ui, title, text) {
         ${avatarPicker(ui.esc)}
         ${emailField()}
         <label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="new-password" minlength="8" required><small>At least 8 characters.</small></label>
-        <label class="check"><input type="checkbox" name="age" required> <span>I'm 13 or older, or a parent or guardian has said I can make an account.</span></label>
+        <label class="field age-field"><span>Age</span><input class="input" name="age" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" required><small>We don't save it.</small></label>
+        <label class="check parent-ok" hidden><input type="checkbox" name="parentok"> <span>A parent or guardian has said I can make an account.</span></label>
         <p class="auth-msg" role="alert" hidden></p>
         <p class="small muted">By creating an account you agree to the <a href="terms/">terms</a> and <a href="privacy/">privacy policy</a>.</p>
         <button class="btn primary" type="submit">Create account</button>
@@ -87,6 +88,10 @@ function showAuth(box, kind) {
   ([...form.querySelectorAll("input:not([type=checkbox])")].find((i) => !i.value) || form.querySelector("input"))?.focus();
 }
 
+// The age typed at sign-up as a whole number of years (0 if it isn't one). It's only used for the check
+// below and is never saved or sent anywhere.
+const ageOf = (v) => (/^\d{1,3}$/.test(String(v || "").trim()) && +v >= 1 && +v <= 120 ? +v : 0);
+
 async function submitAuth(ui, form) {
   const kind = form.dataset.auth, f = new FormData(form), msg = form.querySelector(".auth-msg"), btn = form.querySelector("[type=submit]");
   const say = (text, bad = true) => { msg.textContent = text; msg.classList.toggle("ok", !bad); msg.hidden = false; };
@@ -98,7 +103,9 @@ async function submitAuth(ui, form) {
     if (bad) return say(bad);
     const weak = passwordProblem(password, { email, username });
     if (weak) return say(weak);
-    if (!f.get("age")) return say("Please tick the box to confirm you're 13 or older, or have a parent's or guardian's permission.");
+    const age = ageOf(f.get("age"));
+    if (!age) return say("Enter your age.");
+    if (age < 13 && !f.get("parentok")) return say("If you're under 13, ask a parent or guardian first, then tick the box to say they've said yes.");
   }
   btn.disabled = true;
   try {
@@ -127,6 +134,12 @@ export function initAuthForms(ui) {
   if (wired) return;
   wired = true;
   wirePictures();
+  // under 13: also ask whether a parent or guardian has said yes
+  document.addEventListener("input", (e) => {
+    if (e.target.name !== "age" || !e.target.form?.matches('[data-auth="signup"]')) return;
+    const n = ageOf(e.target.value);
+    e.target.form.querySelector(".parent-ok").hidden = !(n && n < 13);
+  });
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-auth-tab]");
     if (t) showAuth(t.closest(".auth"), t.dataset.authTab);
